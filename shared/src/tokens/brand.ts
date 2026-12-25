@@ -1,6 +1,6 @@
 /**
  * Canonical brand design tokens for Shyama Nails & Jewels.
- * Both @shyama/customer-web and @shyama/admin-web consume these tokens as the single source of truth.
+ * Consumed by @shyama/web (Customer PWA & Admin PWA) as the single source of truth.
  *
  * NOTE ON WARM GOLD:
  * No official logo image file was present in the repository at Phase 1 setup.

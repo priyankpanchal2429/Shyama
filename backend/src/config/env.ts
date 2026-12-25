@@ -26,7 +26,7 @@ const envSchema = z
     COOKIE_DOMAIN: z.string().trim().default(''),
 
     CUSTOMER_APP_ORIGINS: z.string().trim().default('http://localhost:3000'),
-    ADMIN_APP_ORIGINS: z.string().trim().default('http://localhost:3001'),
+    ADMIN_APP_ORIGINS: z.string().trim().default('http://localhost:3000'),
 
     OTP_PROVIDER: z.enum(['dev', 'msg91']).default('dev'),
     OTP_EXPIRY_SECONDS: z.coerce.number().int().min(60).max(900).default(300),
