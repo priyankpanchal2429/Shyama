@@ -20,17 +20,17 @@ export function SectionHeading({
   return (
     <div
       className={cx(
-        'max-w-2xl space-y-2',
+        'max-w-2xl space-y-1',
         align === 'center' ? 'mx-auto text-center' : 'text-left',
         className,
       )}
     >
       <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
-      <h2 className="font-serif text-display-4 font-medium tracking-tight text-text-primary sm:text-display-3">
+      <h2 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4">
         {title}
       </h2>
       {subtitle ? (
-        <p className="text-body-regular leading-relaxed text-text-secondary">{subtitle}</p>
+        <p className="text-body-regular text-text-secondary">{subtitle}</p>
       ) : null}
     </div>
   );
@@ -54,21 +54,22 @@ export function EditorialCard({
   children,
 }: EditorialCardProps) {
   return (
-    <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card transition-colors duration-150 hover:border-border-button-hover">
-      <div className="space-y-3">
+    <article className="flex flex-col justify-between rounded-3xl border border-separator-border bg-background-secondary-default p-6">
+      <div className="space-y-2">
         {eyebrow ? (
           <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
         ) : null}
-        <h3 className="font-serif text-title-1-medium text-text-primary">{title}</h3>
-        <p className="text-body-regular leading-relaxed text-text-secondary">{description}</p>
+        <h3 className="text-title-2-semibold text-text-primary">{title}</h3>
+        <p className="text-body-regular text-text-secondary">{description}</p>
         {children}
       </div>
-      <div className="mt-6 border-t border-separator-border pt-4">
+      <div className="mt-5 pt-3">
         <NavButton
           href={href}
-          variant="ghost"
+          variant="primary"
           size="small"
           trailingIconName="arrow-right"
+          className="rounded-full px-4"
         >
           {ctaLabel}
         </NavButton>

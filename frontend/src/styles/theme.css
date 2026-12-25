@@ -36,12 +36,12 @@
   --color-accent-950: #05100b;
 
   /* ----- Typography ----------------------------------------------------------
-   * Inter for BoardUI UI chrome + Cormorant Garamond for Shyama editorial headings.
+   * Geometric sans-serif (Plus Jakarta Sans) across all display & UI text.
    * --------------------------------------------------------------------------*/
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif,
                "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol",
                "Noto Color Emoji";
-  --font-serif: var(--font-serif-source), Georgia, "Times New Roman", serif;
+  --font-serif: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
   /* Monospace ramp for code blocks. Loaded via next/font in app/layout.tsx
    * (--font-mono-source → JetBrains Mono). Figma's spec uses IBM Plex Mono;
@@ -1079,56 +1079,64 @@
  * preserving every semantic token name across light and dark modes.
  * --------------------------------------------------------------------------- */
 :root {
-  --color-background-full:              #f8f5ef;
-  --color-background-secondary-default: #f3eee4;
-  --color-background-secondary-hover:   #ebe3d3;
-  --color-text-primary:                 #14241c;
-  --color-text-secondary:               #4a5a52;
-  --color-text-tertiary:                #6f7d75;
-  --color-border-button-default:        #e5dec9;
-  --color-border-button-hover:          #cfc3a6;
-  --color-separator-border:             rgb(20 36 28 / 0.08);
-  --color-separator-border-strong:      rgb(20 36 28 / 0.14);
+  --color-background-full:              #ffffff;
+  --color-background-primary-default:   #ffffff;
+  --color-background-secondary-default: #f5f6f7;
+  --color-background-secondary-hover:   #eceef0;
+  --color-background-tertiary-default:  #ebedef;
+  --color-text-primary:                 #141416;
+  --color-text-secondary:               #686d73;
+  --color-text-tertiary:                #8e949b;
+  --color-border-button-default:        #e6e8eb;
+  --color-border-button-hover:          #cfd4da;
+  --color-separator-border:             rgb(20 20 22 / 0.08);
+  --color-separator-border-strong:      rgb(20 20 22 / 0.14);
 
-  /* Brand highlights (provisional Warm Gold until official logo is sampled) */
+  /* Shyama Deep Forest Green + Dark Active Tile + Warm Gold */
   --color-brand-forest:       #143125;
-  --color-brand-forest-ink:   #f8f5ef;
+  --color-brand-forest-ink:   #ffffff;
+  --color-brand-tile-dark:    #161719;
+  --color-brand-tile-dark-ink:#ffffff;
   --color-brand-gold:         #c5a059;
-  --color-brand-gold-ink:     #8a6b2f;
-  --color-brand-gold-subtle:  #f2e8d0;
+  --color-brand-gold-ink:     #143125;
+  --color-brand-gold-subtle:  #eef5f1;
 }
 
 .dark {
-  --color-background-full:              #0d1512;
-  --color-background-primary-default:   #131e19;
-  --color-background-inner-default:     rgb(19 30 25 / 0.72);
-  --color-background-primary-hover:     #1a2922;
-  --color-background-primary-active:    #20332a;
-  --color-background-secondary-default: #17241e;
-  --color-background-secondary-hover:   #1e2f27;
-  --color-background-tertiary-default:  #20332a;
-  --color-text-primary:                 #f3efe6;
-  --color-text-secondary:               #b9c2bc;
-  --color-text-tertiary:                #88948d;
-  --color-border-button-default:        rgb(248 245 239 / 0.11);
-  --color-border-button-hover:          rgb(248 245 239 / 0.22);
-  --color-separator-border:             rgb(248 245 239 / 0.09);
-  --color-separator-border-strong:      rgb(248 245 239 / 0.16);
-  --color-stat-card-icon-background:    #1b2a23;
+  --color-background-full:              #0d100f;
+  --color-background-primary-default:   #151918;
+  --color-background-inner-default:     rgb(21 25 24 / 0.8);
+  --color-background-primary-hover:     #1d2321;
+  --color-background-primary-active:    #252d2a;
+  --color-background-secondary-default: #1c2220;
+  --color-background-secondary-hover:   #242c29;
+  --color-background-tertiary-default:  #262f2c;
+  --color-text-primary:                 #f5f6f7;
+  --color-text-secondary:               #a5adb3;
+  --color-text-tertiary:                #7d868d;
+  --color-border-button-default:        rgb(255 255 255 / 0.10);
+  --color-border-button-hover:          rgb(255 255 255 / 0.20);
+  --color-separator-border:             rgb(255 255 255 / 0.08);
+  --color-separator-border-strong:      rgb(255 255 255 / 0.15);
+  --color-stat-card-icon-background:    #1e2522;
 
-  --color-brand-forest:       #1b4030;
+  --color-brand-forest:       #143125;
   --color-brand-forest-ink:   #f8f5ef;
+  --color-brand-tile-dark:    #222826;
+  --color-brand-tile-dark-ink:#f5f6f7;
   --color-brand-gold:         #c5a059;
   --color-brand-gold-ink:     #dfc78f;
-  --color-brand-gold-subtle:  rgb(197 160 89 / 0.14);
+  --color-brand-gold-subtle:  rgb(20 49 37 / 0.5);
 }
 
 @theme inline {
-  --color-brand-forest:      var(--color-brand-forest);
-  --color-brand-forest-ink:  var(--color-brand-forest-ink);
-  --color-brand-gold:        var(--color-brand-gold);
-  --color-brand-gold-ink:    var(--color-brand-gold-ink);
-  --color-brand-gold-subtle: var(--color-brand-gold-subtle);
+  --color-brand-forest:        var(--color-brand-forest);
+  --color-brand-forest-ink:    var(--color-brand-forest-ink);
+  --color-brand-tile-dark:     var(--color-brand-tile-dark);
+  --color-brand-tile-dark-ink: var(--color-brand-tile-dark-ink);
+  --color-brand-gold:          var(--color-brand-gold);
+  --color-brand-gold-ink:      var(--color-brand-gold-ink);
+  --color-brand-gold-subtle:   var(--color-brand-gold-subtle);
 }
 
 @utility bg-button-danger {
@@ -1172,54 +1180,62 @@
  * preserving every semantic token name across light and dark modes.
  * --------------------------------------------------------------------------- */
 :root {
-  --color-background-full:              #f8f5ef;
-  --color-background-secondary-default: #f3eee4;
-  --color-background-secondary-hover:   #ebe3d3;
-  --color-text-primary:                 #14241c;
-  --color-text-secondary:               #4a5a52;
-  --color-text-tertiary:                #6f7d75;
-  --color-border-button-default:        #e5dec9;
-  --color-border-button-hover:          #cfc3a6;
-  --color-separator-border:             rgb(20 36 28 / 0.08);
-  --color-separator-border-strong:      rgb(20 36 28 / 0.14);
+  --color-background-full:              #ffffff;
+  --color-background-primary-default:   #ffffff;
+  --color-background-secondary-default: #f5f6f7;
+  --color-background-secondary-hover:   #eceef0;
+  --color-background-tertiary-default:  #ebedef;
+  --color-text-primary:                 #141416;
+  --color-text-secondary:               #686d73;
+  --color-text-tertiary:                #8e949b;
+  --color-border-button-default:        #e6e8eb;
+  --color-border-button-hover:          #cfd4da;
+  --color-separator-border:             rgb(20 20 22 / 0.08);
+  --color-separator-border-strong:      rgb(20 20 22 / 0.14);
 
-  /* Brand highlights (provisional Warm Gold until official logo is sampled) */
+  /* Shyama Deep Forest Green + Dark Active Tile + Warm Gold */
   --color-brand-forest:       #143125;
-  --color-brand-forest-ink:   #f8f5ef;
+  --color-brand-forest-ink:   #ffffff;
+  --color-brand-tile-dark:    #161719;
+  --color-brand-tile-dark-ink:#ffffff;
   --color-brand-gold:         #c5a059;
-  --color-brand-gold-ink:     #8a6b2f;
-  --color-brand-gold-subtle:  #f2e8d0;
+  --color-brand-gold-ink:     #143125;
+  --color-brand-gold-subtle:  #eef5f1;
 }
 
 .dark {
-  --color-background-full:              #0d1512;
-  --color-background-primary-default:   #131e19;
-  --color-background-inner-default:     rgb(19 30 25 / 0.72);
-  --color-background-primary-hover:     #1a2922;
-  --color-background-primary-active:    #20332a;
-  --color-background-secondary-default: #17241e;
-  --color-background-secondary-hover:   #1e2f27;
-  --color-background-tertiary-default:  #20332a;
-  --color-text-primary:                 #f3efe6;
-  --color-text-secondary:               #b9c2bc;
-  --color-text-tertiary:                #88948d;
-  --color-border-button-default:        rgb(248 245 239 / 0.11);
-  --color-border-button-hover:          rgb(248 245 239 / 0.22);
-  --color-separator-border:             rgb(248 245 239 / 0.09);
-  --color-separator-border-strong:      rgb(248 245 239 / 0.16);
-  --color-stat-card-icon-background:    #1b2a23;
+  --color-background-full:              #0d100f;
+  --color-background-primary-default:   #151918;
+  --color-background-inner-default:     rgb(21 25 24 / 0.8);
+  --color-background-primary-hover:     #1d2321;
+  --color-background-primary-active:    #252d2a;
+  --color-background-secondary-default: #1c2220;
+  --color-background-secondary-hover:   #242c29;
+  --color-background-tertiary-default:  #262f2c;
+  --color-text-primary:                 #f5f6f7;
+  --color-text-secondary:               #a5adb3;
+  --color-text-tertiary:                #7d868d;
+  --color-border-button-default:        rgb(255 255 255 / 0.10);
+  --color-border-button-hover:          rgb(255 255 255 / 0.20);
+  --color-separator-border:             rgb(255 255 255 / 0.08);
+  --color-separator-border-strong:      rgb(255 255 255 / 0.15);
+  --color-stat-card-icon-background:    #1e2522;
 
-  --color-brand-forest:       #1b4030;
+  --color-brand-forest:       #143125;
   --color-brand-forest-ink:   #f8f5ef;
+  --color-brand-tile-dark:    #222826;
+  --color-brand-tile-dark-ink:#f5f6f7;
   --color-brand-gold:         #c5a059;
   --color-brand-gold-ink:     #dfc78f;
-  --color-brand-gold-subtle:  rgb(197 160 89 / 0.14);
+  --color-brand-gold-subtle:  rgb(20 49 37 / 0.5);
 }
 
 @theme inline {
-  --color-brand-forest:      var(--color-brand-forest);
-  --color-brand-forest-ink:  var(--color-brand-forest-ink);
-  --color-brand-gold:        var(--color-brand-gold);
-  --color-brand-gold-ink:    var(--color-brand-gold-ink);
-  --color-brand-gold-subtle: var(--color-brand-gold-subtle);
+  --color-brand-forest:        var(--color-brand-forest);
+  --color-brand-forest-ink:    var(--color-brand-forest-ink);
+  --color-brand-tile-dark:     var(--color-brand-tile-dark);
+  --color-brand-tile-dark-ink: var(--color-brand-tile-dark-ink);
+  --color-brand-gold:          var(--color-brand-gold);
+  --color-brand-gold-ink:      var(--color-brand-gold-ink);
+  --color-brand-gold-subtle:   var(--color-brand-gold-subtle);
 }

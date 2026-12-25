@@ -11,6 +11,7 @@ import {
   RiCustomerService2Line,
   RiDashboardLine,
   RiDiamondLine,
+  RiExternalLinkLine,
   RiFolder3Line,
   RiGalleryLine,
   RiGroupLine,
@@ -107,6 +108,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
     </ul>
   );
 
+  const activeModule = ADMIN_NAV_ITEMS.find((item) => isActive(item.href)) ?? ADMIN_NAV_ITEMS[0];
+  const ActiveModuleIcon = activeModule.Icon;
+
   return (
     <div className="flex min-h-screen gap-4 bg-background-full p-0 text-text-primary lg:p-4">
       {/* BoardUI Floating Desktop Sidebar */}
@@ -195,19 +199,67 @@ export function AdminShell({ children }: { children: ReactNode }) {
             />
           </div>
 
-          <div className="hidden items-center gap-2 lg:flex">
-            <StatusDot color="green" />
-            <span className="text-caption-1-medium text-text-secondary">
-              Studio timezone: Asia/Kolkata
+          <div className="hidden items-center gap-3 lg:flex">
+            <span className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-text-primary">
+              <ActiveModuleIcon className="size-4" aria-hidden="true" />
+            </span>
+            <span className="text-body-medium text-text-primary">{activeModule.label}</span>
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-separator-border bg-background-secondary-default px-2.5 py-1 text-caption-1-medium text-text-secondary">
+              <StatusDot color="green" />
+              IST
             </span>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-1 rounded-full border border-separator-border bg-background-secondary-default p-1 lg:flex">
+              <Link
+                href="/admin/appointments"
+                className={cx(
+                  'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-caption-1-medium transition-colors duration-150',
+                  pathname.startsWith('/admin/appointments')
+                    ? 'bg-brand-forest text-brand-forest-ink'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                <RiCalendarCheckLine className="size-3.5" aria-hidden="true" />
+                <span>Appointments</span>
+              </Link>
+              <Link
+                href="/admin/inventory"
+                className={cx(
+                  'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-caption-1-medium transition-colors duration-150',
+                  pathname.startsWith('/admin/inventory')
+                    ? 'bg-brand-forest text-brand-forest-ink'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                <RiBox3Line className="size-3.5" aria-hidden="true" />
+                <span>Inventory</span>
+              </Link>
+              <Link
+                href="/admin/enquiries"
+                className={cx(
+                  'inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-caption-1-medium transition-colors duration-150',
+                  pathname.startsWith('/admin/enquiries')
+                    ? 'bg-brand-forest text-brand-forest-ink'
+                    : 'text-text-secondary hover:text-text-primary',
+                )}
+              >
+                <RiCustomerService2Line className="size-3.5" aria-hidden="true" />
+                <span>Enquiries</span>
+              </Link>
+            </div>
             <div className="lg:hidden">
               <ThemeToggle appearance="segmented" size="small" />
             </div>
-            <NavButton href="/" variant="ghost" size="small">
-              View storefront
+            <NavButton
+              href="/"
+              variant="secondary"
+              size="small"
+              trailingIcon={RiExternalLinkLine}
+              className="rounded-full px-3"
+            >
+              Storefront
             </NavButton>
           </div>
         </header>

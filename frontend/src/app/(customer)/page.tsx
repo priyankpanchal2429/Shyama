@@ -1,288 +1,319 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import {
   RiArrowRightLine,
   RiCalendarCheckLine,
   RiDiamondLine,
+  RiEqualizerLine,
+  RiHeartLine,
   RiMapPinLine,
+  RiSearchLine,
+  RiShoppingBag3Line,
   RiSparklingLine,
   RiWhatsappLine,
 } from '@remixicon/react';
-import { Chip } from '@/components/base/badges/chip';
-import { StatusDot } from '@/components/base/badges/status-dot';
-import { Divider } from '@/components/base/divider/divider';
-import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from '@/components/base/segmented-control/segmented-control';
 import { NavButton } from '@/components/ui/NavButton';
-import { SectionHeading } from '@/components/ui/LuxuryPrimitives';
+import { cx } from '@/utils/cx';
 
-type CollectionKey = 'all' | 'anti-tarnish' | 'gold-plated';
+type CategoryPill = 'All' | 'Nail Studio' | 'Earrings' | 'Necklaces' | 'Bracelets' | 'Pop-ups';
 
-const COLLECTION_OPTIONS: Array<{ id: CollectionKey; label: string }> = [
-  { id: 'all', label: 'All' },
-  { id: 'anti-tarnish', label: 'Anti-Tarnish' },
-  { id: 'gold-plated', label: '18K Gold-Plated' },
+const CATEGORY_PILLS: CategoryPill[] = [
+  'All',
+  'Nail Studio',
+  'Earrings',
+  'Necklaces',
+  'Bracelets',
+  'Pop-ups',
 ];
 
+const SHOWCASE_CARDS = [
+  {
+    id: 'nail-studio',
+    title: 'Private Nail Studio',
+    subtitle: 'By appointment',
+    meta: 'INR menu',
+    category: 'Nail Studio' as const,
+    href: '/nail-studio',
+    Icon: RiSparklingLine,
+    ctaIcon: RiCalendarCheckLine,
+  },
+  {
+    id: 'anti-tarnish',
+    title: 'Anti-Tarnish',
+    subtitle: 'Waterproof collection',
+    meta: 'Everyday wear',
+    category: 'Earrings' as const,
+    href: '/jewellery',
+    Icon: RiDiamondLine,
+    ctaIcon: RiWhatsappLine,
+  },
+  {
+    id: 'gold-plated',
+    title: '18K Gold-Plated',
+    subtitle: 'Signature editions',
+    meta: 'Curated pieces',
+    category: 'Necklaces' as const,
+    href: '/jewellery',
+    Icon: RiDiamondLine,
+    ctaIcon: RiShoppingBag3Line,
+  },
+  {
+    id: 'pop-ups',
+    title: 'Weekend Pop-ups',
+    subtitle: 'Live stalls & venues',
+    meta: 'Schedule',
+    category: 'Pop-ups' as const,
+    href: '/pop-ups',
+    Icon: RiMapPinLine,
+    ctaIcon: RiArrowRightLine,
+  },
+];
+
+const PREVIEW_VARIANTS = ['Size 6', 'Size 7', 'Size 8', 'Adjustable'] as const;
+
 export default function CustomerHomePage() {
-  const [selectedCollection, setSelectedCollection] = useState<CollectionKey>('all');
+  const [selectedCategory, setSelectedCategory] = useState<CategoryPill>('All');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedVariant, setSelectedVariant] = useState<string>('Size 6');
+
+  const visibleCards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return SHOWCASE_CARDS.filter((card) => {
+      const matchesCat =
+        selectedCategory === 'All' ||
+        card.category === selectedCategory ||
+        (selectedCategory === 'Bracelets' && card.id === 'anti-tarnish');
+      const matchesSearch =
+        !q ||
+        card.title.toLowerCase().includes(q) ||
+        card.subtitle.toLowerCase().includes(q) ||
+        card.category.toLowerCase().includes(q);
+      return matchesCat && matchesSearch;
+    });
+  }, [selectedCategory, searchQuery]);
 
   return (
-    <div>
-      {/* Editorial Asymmetric Hero */}
-      <section className="border-b border-separator-border bg-brand-forest text-brand-forest-ink">
-        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
-          <div className="space-y-6 lg:col-span-6">
-            <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-black/15 px-3 py-1 text-caption-1-medium text-brand-gold">
-              <StatusDot color="green" />
-              <span>Private Studio &amp; Jewellery</span>
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-6 md:px-6 md:py-6 lg:px-8">
+      {/* Curved Forest Green Header Banner (matches reference mobile & desktop hero) */}
+      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-7 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1.5">
+            <p className="text-caption-1-medium text-brand-forest-ink/75">
+              Shyama Nails &amp; Jewels
+            </p>
+            <h1 className="text-title-1-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
+              Discover Your Style
+            </h1>
+            <p className="text-body-regular text-brand-forest-ink/80">
+              Private nail studio &amp; curated jewellery
+            </p>
+          </div>
+
+          {/* Translucent Search Bar + Crisp Filter Action (reference style) */}
+          <div className="flex w-full max-w-md items-center gap-2.5">
+            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink backdrop-blur-xs focus-within:bg-white/20">
+              <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
+              <input
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search services or jewellery"
+                aria-label="Search services or jewellery"
+                className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
+              />
+            </label>
+            <Link
+              href="/jewellery"
+              aria-label="Open jewellery catalogue filters"
+              className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default"
+            >
+              <RiEqualizerLine className="size-5" aria-hidden="true" />
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <div className="space-y-6 px-4 md:px-0">
+        {/* Top Categories Pill Strip */}
+        <section aria-label="Top categories" className="space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-title-3-semibold text-text-primary">Top Categories</h2>
+            <Link
+              href="/jewellery"
+              className="text-caption-1-medium text-text-secondary hover:text-text-primary"
+            >
+              View all
+            </Link>
+          </div>
+
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            {CATEGORY_PILLS.map((pill) => {
+              const active = selectedCategory === pill;
+              return (
+                <button
+                  key={pill}
+                  type="button"
+                  onClick={() => setSelectedCategory(pill)}
+                  className={cx(
+                    'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                    active
+                      ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                      : 'border-separator-border bg-background-primary-default text-text-secondary hover:border-border-button-hover hover:text-text-primary',
+                  )}
+                >
+                  {pill}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* Main 2-Col Showcase + Right Detail Preview Sheet (reference dual-pane feel) */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          {/* Jewellery-Style 2-Column Card Grid */}
+          <div className="space-y-4 lg:col-span-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-title-3-semibold text-text-primary">Explore Shyama</h2>
+              <span className="text-caption-1-regular text-text-tertiary">
+                {visibleCards.length} experiences
+              </span>
             </div>
 
-            <h1 className="font-serif text-display-3 font-medium leading-[1.06] tracking-tight sm:text-display-1">
-              Nails &amp; Everyday Gold
-            </h1>
+            <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
+              {visibleCards.map((card) => {
+                const Icon = card.Icon;
+                const CtaIcon = card.ctaIcon;
+                return (
+                  <article
+                    key={card.id}
+                    className="group flex flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs transition-colors duration-150 hover:border-border-button-hover sm:p-4"
+                  >
+                    {/* Soft Neutral Visual Well with Top-Right Heart Chip */}
+                    <div className="relative flex h-36 items-center justify-center rounded-2xl bg-background-secondary-default sm:h-44">
+                      <Link
+                        href={card.href}
+                        aria-label={`Save ${card.title}`}
+                        className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-background-primary-default text-text-secondary shadow-2xs transition-colors duration-150 hover:text-text-primary"
+                      >
+                        <RiHeartLine className="size-4" aria-hidden="true" />
+                      </Link>
+                      <div className="flex size-14 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
+                        <Icon className="size-6" aria-hidden="true" />
+                      </div>
+                    </div>
 
-            <p className="max-w-md text-headline-regular text-brand-forest-ink/85">
-              Appointment-only nail artistry, waterproof jewellery, and weekend pop-ups.
-            </p>
+                    {/* Card Details + Compact Green Corner Action */}
+                    <div className="mt-3 flex items-end justify-between gap-2 px-1">
+                      <div className="min-w-0">
+                        <h3 className="truncate text-body-medium font-semibold text-text-primary sm:text-headline-semibold">
+                          {card.title}
+                        </h3>
+                        <p className="truncate text-caption-1-regular text-text-tertiary">
+                          {card.subtitle}
+                        </p>
+                        <p className="mt-1 text-caption-1-semibold text-text-primary">{card.meta}</p>
+                      </div>
 
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <NavButton
-                href="/nail-studio"
-                variant="secondary"
-                size="medium"
-                leadingIcon={RiCalendarCheckLine}
-              >
-                Book studio
-              </NavButton>
-              <NavButton
-                href="/jewellery"
-                variant="ghost"
-                size="medium"
-                trailingIcon={RiArrowRightLine}
-                className="text-brand-forest-ink hover:bg-white/10 hover:text-brand-forest-ink"
-              >
-                Browse jewellery
-              </NavButton>
+                      <Link
+                        href={card.href}
+                        aria-label={`Open ${card.title}`}
+                        className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-opacity duration-150 hover:opacity-90"
+                      >
+                        <CtaIcon className="size-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
           </div>
 
-          {/* Sculpted Visual Showcase Frame */}
-          <div className="lg:col-span-6">
-            <div className="rounded-3xl border border-border-button-default bg-background-primary-default p-5 text-text-primary shadow-lg sm:p-6">
-              <div className="grid gap-4 sm:grid-cols-12">
-                {/* Visual Botanical / Nail Motif Panel */}
-                <div className="flex min-h-[240px] flex-col justify-between rounded-2xl bg-brand-forest p-5 text-brand-forest-ink sm:col-span-7">
-                  <div className="flex items-center justify-between text-caption-1-medium text-brand-gold">
-                    <span>Nail Studio</span>
-                    <span>By appointment</span>
-                  </div>
+          {/* Right Column: Reference Product Detail & Variant Pill Pattern */}
+          <aside className="lg:col-span-4">
+            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-caption-1-semibold text-brand-gold-ink">
+                  WhatsApp Concierge
+                </span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-text-secondary">
+                  <RiHeartLine className="size-4" aria-hidden="true" />
+                </span>
+              </div>
 
-                  <div className="my-4 flex items-center justify-center">
-                    <svg
-                      viewBox="0 0 180 110"
-                      className="h-24 w-40"
-                      aria-label="Shyama botanical nail motif"
-                    >
-                      <ellipse
-                        cx="62"
-                        cy="56"
-                        rx="20"
-                        ry="36"
-                        fill="currentColor"
-                        opacity="0.12"
-                        stroke="#C5A059"
-                        strokeWidth="1.2"
-                      />
-                      <ellipse
-                        cx="90"
-                        cy="50"
-                        rx="20"
-                        ry="38"
-                        fill="currentColor"
-                        opacity="0.2"
-                        stroke="#C5A059"
-                        strokeWidth="1.2"
-                      />
-                      <ellipse
-                        cx="118"
-                        cy="58"
-                        rx="20"
-                        ry="34"
-                        fill="currentColor"
-                        opacity="0.12"
-                        stroke="#C5A059"
-                        strokeWidth="1.2"
-                      />
-                      <path
-                        d="M74 42 C82 32, 98 32, 106 42"
-                        fill="none"
-                        stroke="#C5A059"
-                        strokeWidth="1.5"
-                      />
-                    </svg>
-                  </div>
+              <div className="mt-4 flex h-36 items-center justify-center rounded-2xl bg-background-secondary-default">
+                <div className="flex flex-col items-center gap-2 text-center">
+                  <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-2xs">
+                    <RiDiamondLine className="size-6" aria-hidden="true" />
+                  </span>
+                  <span className="text-caption-1-regular text-text-secondary">
+                    Anti-Tarnish &amp; 18K Gold-Plated
+                  </span>
+                </div>
+              </div>
 
-                  <p className="font-serif text-title-2-medium">Private 1-on-1 Sessions</p>
+              <div className="mt-5 space-y-4">
+                <div>
+                  <h3 className="text-title-3-semibold text-text-primary">
+                    Jewellery &amp; Studio Booking
+                  </h3>
+                  <p className="mt-1 text-caption-1-regular text-text-secondary">
+                    Select variants directly and enquire via WhatsApp, or book private studio slots.
+                  </p>
                 </div>
 
-                {/* Right Compact Action Stack */}
-                <div className="flex flex-col justify-between gap-4 sm:col-span-5">
-                  <div className="flex flex-1 flex-col justify-between rounded-2xl border border-separator-border bg-background-secondary-default p-4">
-                    <div className="flex items-center justify-between">
-                      <span className="text-caption-1-medium text-text-secondary">Collections</span>
-                      <RiDiamondLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                    </div>
-                    <div className="my-3 space-y-2">
-                      <div className="rounded-xl border border-brand-gold bg-background-primary-default px-3 py-2 text-caption-1-medium text-text-primary">
-                        Anti-Tarnish
-                      </div>
-                      <div className="rounded-xl border border-separator-border bg-background-primary-default px-3 py-2 text-caption-1-medium text-text-primary">
-                        18K Gold-Plated
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1.5 text-caption-1-regular text-text-tertiary">
-                      <RiWhatsappLine className="size-4" aria-hidden="true" />
-                      WhatsApp concierge
-                    </span>
+                {/* Variant Pill Selector (Reference "Size" selector pattern) */}
+                <div className="space-y-2">
+                  <p className="text-caption-1-semibold text-text-primary">Variant</p>
+                  <div className="flex flex-wrap gap-2">
+                    {PREVIEW_VARIANTS.map((variant) => {
+                      const active = selectedVariant === variant;
+                      return (
+                        <button
+                          key={variant}
+                          type="button"
+                          onClick={() => setSelectedVariant(variant)}
+                          className={cx(
+                            'h-8 cursor-pointer rounded-full border px-3 text-caption-1-medium transition-colors duration-150',
+                            active
+                              ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                              : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary',
+                          )}
+                        >
+                          {variant}
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
 
+                {/* Full-Width Pill Primary Action Bar */}
+                <div className="grid grid-cols-2 gap-2.5 pt-2">
                   <NavButton
-                    href="/pop-ups"
+                    href="/jewellery"
+                    variant="primary"
+                    size="medium"
+                    leadingIcon={RiWhatsappLine}
+                    className="w-full rounded-full"
+                  >
+                    Jewellery
+                  </NavButton>
+                  <NavButton
+                    href="/nail-studio"
                     variant="secondary"
                     size="medium"
-                    trailingIcon={RiArrowRightLine}
-                    className="w-full justify-between"
+                    leadingIcon={RiCalendarCheckLine}
+                    className="w-full rounded-full"
                   >
-                    Weekend pop-ups
+                    Book studio
                   </NavButton>
                 </div>
               </div>
             </div>
-          </div>
+          </aside>
         </div>
-      </section>
-
-      {/* Curated Collections Grid */}
-      <section className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-        <div className="flex flex-wrap items-end justify-between gap-6">
-          <SectionHeading
-            eyebrow="Explore"
-            title="Curated for daily poise"
-          />
-
-          <SegmentedControl
-            aria-label="Filter jewellery showcase"
-            selectedKeys={[selectedCollection]}
-            onSelectionChange={(keys) => {
-              const first = keys.values().next().value;
-              if (typeof first === 'string') {
-                setSelectedCollection(first as CollectionKey);
-              }
-            }}
-          >
-            {COLLECTION_OPTIONS.map((opt) => (
-              <SegmentedControlItem key={opt.id} id={opt.id}>
-                {opt.label}
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
-        </div>
-
-        <Divider className="my-7" />
-
-        <div className="grid gap-6 md:grid-cols-3">
-          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <RiSparklingLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
-                <Chip variant="caption" color="soft">
-                  By appointment
-                </Chip>
-              </div>
-              <h3 className="font-serif text-title-1-medium text-text-primary">
-                Private Nail Studio
-              </h3>
-              <p className="text-body-regular text-text-secondary">
-                Custom nail art, extensions, and care.
-              </p>
-            </div>
-            <div className="mt-6 border-t border-separator-border pt-4">
-              <NavButton
-                href="/nail-studio"
-                variant="secondary"
-                size="small"
-                trailingIcon={RiArrowRightLine}
-              >
-                View services
-              </NavButton>
-            </div>
-          </article>
-
-          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <RiDiamondLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
-                <Chip variant="caption" color="lime">
-                  {selectedCollection === 'all'
-                    ? '2 editions'
-                    : selectedCollection === 'anti-tarnish'
-                      ? 'Anti-Tarnish'
-                      : '18K Gold-Plated'}
-                </Chip>
-              </div>
-              <h3 className="font-serif text-title-1-medium text-text-primary">
-                Jewellery
-              </h3>
-              <p className="text-body-regular text-text-secondary">
-                {selectedCollection === 'anti-tarnish'
-                  ? 'Waterproof everyday pieces.'
-                  : selectedCollection === 'gold-plated'
-                    ? 'Refined 18K gold-plated silhouettes.'
-                    : 'Anti-Tarnish and 18K Gold-Plated pieces.'}
-              </p>
-            </div>
-            <div className="mt-6 border-t border-separator-border pt-4">
-              <NavButton
-                href="/jewellery"
-                variant="primary"
-                size="small"
-                trailingIcon={RiArrowRightLine}
-              >
-                Browse catalogue
-              </NavButton>
-            </div>
-          </article>
-
-          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <RiMapPinLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
-                <Chip variant="caption" color="yellow">
-                  Weekends
-                </Chip>
-              </div>
-              <h3 className="font-serif text-title-1-medium text-text-primary">Pop-up Events</h3>
-              <p className="text-body-regular text-text-secondary">
-                Upcoming venues, dates, and directions.
-              </p>
-            </div>
-            <div className="mt-6 border-t border-separator-border pt-4">
-              <NavButton
-                href="/pop-ups"
-                variant="secondary"
-                size="small"
-                trailingIcon={RiArrowRightLine}
-              >
-                See schedule
-              </NavButton>
-            </div>
-          </article>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }
