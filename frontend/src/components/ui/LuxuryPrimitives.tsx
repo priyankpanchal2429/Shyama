@@ -1,11 +1,13 @@
 import type { ReactNode } from 'react';
-import Link from 'next/link';
+import { NavButton } from '@/components/ui/NavButton';
+import { cx } from '@/utils/cx';
 
 interface SectionHeadingProps {
   eyebrow: string;
   title: string;
   subtitle?: string;
   align?: 'left' | 'center';
+  className?: string;
 }
 
 export function SectionHeading({
@@ -13,21 +15,22 @@ export function SectionHeading({
   title,
   subtitle,
   align = 'left',
+  className,
 }: SectionHeadingProps) {
-  const alignment = align === 'center' ? 'text-center mx-auto' : 'text-left';
-
   return (
-    <div className={`max-w-2xl ${alignment}`}>
-      <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-ink">
-        {eyebrow}
-      </p>
-      <h2 className="mt-2 font-serif text-3xl font-normal tracking-tight text-forest sm:text-4xl">
+    <div
+      className={cx(
+        'max-w-2xl space-y-2',
+        align === 'center' ? 'mx-auto text-center' : 'text-left',
+        className,
+      )}
+    >
+      <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
+      <h2 className="font-serif text-display-4 font-medium tracking-tight text-text-primary sm:text-display-3">
         {title}
       </h2>
       {subtitle ? (
-        <p className="mt-3 text-sm leading-relaxed text-ink-secondary sm:text-base">
-          {subtitle}
-        </p>
+        <p className="text-body-regular leading-relaxed text-text-secondary">{subtitle}</p>
       ) : null}
     </div>
   );
@@ -51,25 +54,24 @@ export function EditorialCard({
   children,
 }: EditorialCardProps) {
   return (
-    <article className="group flex flex-col justify-between rounded-xl border border-hairline bg-white p-6 transition-colors hover:border-gold sm:p-8">
-      <div>
+    <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card transition-colors duration-150 hover:border-border-button-hover">
+      <div className="space-y-3">
         {eyebrow ? (
-          <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-ink">
-            {eyebrow}
-          </p>
+          <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
         ) : null}
-        <h3 className="mt-2 font-serif text-2xl font-normal text-forest">{title}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{description}</p>
+        <h3 className="font-serif text-title-1-medium text-text-primary">{title}</h3>
+        <p className="text-body-regular leading-relaxed text-text-secondary">{description}</p>
         {children}
       </div>
-      <div className="mt-6 border-t border-hairline pt-4">
-        <Link
+      <div className="mt-6 border-t border-separator-border pt-4">
+        <NavButton
           href={href}
-          className="inline-flex min-h-[44px] items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-forest transition-colors group-hover:text-gold-ink"
+          variant="ghost"
+          size="small"
+          trailingIconName="arrow-right"
         >
-          <span>{ctaLabel}</span>
-          <span aria-hidden="true">-&gt;</span>
-        </Link>
+          {ctaLabel}
+        </NavButton>
       </div>
     </article>
   );

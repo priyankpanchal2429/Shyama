@@ -1,37 +1,43 @@
-import Link from 'next/link';
+import { ThemeToggle } from '@/components/application/theme/theme-toggle';
+import { Chip } from '@/components/base/badges/chip';
+import { Divider } from '@/components/base/divider/divider';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { NavButton } from '@/components/ui/NavButton';
 
 export default function AdminLoginPage() {
   return (
-    <div className="flex min-h-screen items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-hairline bg-white p-8 shadow-sm">
-        <div className="flex justify-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-background-full px-4 py-12">
+      <div className="w-full max-w-md rounded-3xl border border-border-button-default bg-background-primary-default p-8 shadow-card">
+        <div className="flex items-center justify-between">
           <BrandLogo href="/admin" src="/brand/admin-logo-placeholder.svg" alt="Shyama Admin" />
+          <ThemeToggle appearance="segmented" size="small" />
         </div>
-        <div className="mt-6 text-center">
-          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-ink">
-            Restricted Access
-          </p>
-          <h1 className="mt-2 font-serif text-3xl text-forest">Admin Sign-In</h1>
-          <p className="mt-2 text-sm text-ink-secondary">
-            Authorized Owner, Administrator, and Staff accounts only. Authentication connects via
-            <code className="mx-1 rounded bg-cream px-1.5 py-0.5 text-xs">/api/admin/v1/admin/auth</code>
+
+        <Divider className="my-6" />
+
+        <div className="space-y-2 text-center">
+          <Chip variant="caption" color="soft">
+            Authorized staff only
+          </Chip>
+          <h1 className="font-serif text-display-4 font-medium text-text-primary">
+            Admin Sign-In
+          </h1>
+          <p className="text-body-regular text-text-secondary">
+            Owner, Administrator, and Staff accounts authenticate via{' '}
+            <code className="rounded-md bg-background-secondary-default px-1.5 py-0.5 font-mono text-caption-1-regular text-text-primary">
+              /api/admin/v1/admin/auth
+            </code>{' '}
             in Phases 2 &amp; 5.
           </p>
         </div>
-        <div className="mt-8 flex flex-col gap-3 border-t border-hairline pt-6 text-center">
-          <Link
-            href="/admin"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-forest px-6 text-xs font-medium uppercase tracking-[0.16em] text-cream hover:bg-forest-hover"
-          >
-            Open Admin Shell
-          </Link>
-          <Link
-            href="/"
-            className="inline-flex min-h-[44px] items-center justify-center text-xs font-medium uppercase tracking-[0.14em] text-ink-secondary hover:text-forest"
-          >
-            Return to Customer Storefront
-          </Link>
+
+        <div className="mt-8 flex flex-col gap-2.5">
+          <NavButton href="/admin" variant="primary" size="medium" className="w-full">
+            Open admin shell
+          </NavButton>
+          <NavButton href="/" variant="ghost" size="small" className="w-full">
+            Return to customer storefront
+          </NavButton>
         </div>
       </div>
     </div>

@@ -1,86 +1,258 @@
-import Link from 'next/link';
-import { EditorialCard, SectionHeading } from '@/components/ui/LuxuryPrimitives';
+'use client';
+
+import { useState } from 'react';
+import {
+  RiArrowRightLine,
+  RiCalendarCheckLine,
+  RiDiamondLine,
+  RiMapPinLine,
+  RiSparklingLine,
+  RiWhatsappLine,
+} from '@remixicon/react';
+import { Chip } from '@/components/base/badges/chip';
+import { StatusDot } from '@/components/base/badges/status-dot';
+import { Divider } from '@/components/base/divider/divider';
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from '@/components/base/segmented-control/segmented-control';
+import { NavButton } from '@/components/ui/NavButton';
+import { SectionHeading } from '@/components/ui/LuxuryPrimitives';
+
+type CollectionKey = 'all' | 'anti-tarnish' | 'gold-plated';
+
+const COLLECTION_OPTIONS: Array<{ id: CollectionKey; label: string }> = [
+  { id: 'all', label: 'Both collections' },
+  { id: 'anti-tarnish', label: 'Anti-Tarnish' },
+  { id: 'gold-plated', label: '18K Gold-Plated' },
+];
 
 export default function CustomerHomePage() {
+  const [selectedCollection, setSelectedCollection] = useState<CollectionKey>('all');
+
   return (
     <div>
-      <section className="border-b border-hairline bg-forest text-cream">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
-          <div className="max-w-3xl">
-            <p className="text-[11px] font-medium uppercase tracking-[0.26em] text-gold-soft">
-              Private Studio &amp; Curated Adornments
-            </p>
-            <h1 className="mt-4 font-serif text-4xl font-normal leading-[1.1] text-cream sm:text-6xl">
-              Bespoke Nail Artistry &amp; Timeless Everyday Jewellery
+      {/* Editorial Asymmetric Split Hero */}
+      <section className="border-b border-separator-border bg-brand-forest text-brand-forest-ink">
+        <div className="mx-auto grid max-w-[1440px] items-center gap-10 px-4 py-14 sm:px-6 sm:py-20 lg:grid-cols-12 lg:px-8">
+          <div className="space-y-6 lg:col-span-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-brand-gold/40 bg-black/15 px-3 py-1 text-caption-1-medium text-brand-gold">
+              <StatusDot color="green" />
+              <span>Private studio &amp; curated adornments</span>
+            </div>
+
+            <h1 className="font-serif text-display-3 font-medium leading-[1.06] tracking-tight sm:text-display-1">
+              Quiet nail artistry and everyday gold, shaped by hand
             </h1>
-            <p className="mt-6 max-w-xl text-sm leading-relaxed text-cream/85 sm:text-base">
-              An intimate, appointment-only nail atelier paired with curated Anti-Tarnish and 18K
-              Gold-Plated jewellery—crafted for quiet luxury and everyday poise.
+
+            <p className="max-w-xl text-headline-regular leading-relaxed text-brand-forest-ink/85">
+              Visit our appointment-only nail studio for bespoke gel sets, explore waterproof
+              anti-tarnish and 18K gold-plated jewellery, or meet us at weekend pop-up showcases.
             </p>
-            <div className="mt-8 flex flex-wrap gap-4">
-              <Link
+
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <NavButton
                 href="/nail-studio"
-                className="inline-flex min-h-[44px] items-center rounded-full bg-cream px-6 text-xs font-medium uppercase tracking-[0.18em] text-forest transition-colors hover:bg-gold-subtle"
+                variant="secondary"
+                size="medium"
+                leadingIcon={RiCalendarCheckLine}
               >
                 Explore Nail Studio
-              </Link>
-              <Link
+              </NavButton>
+              <NavButton
                 href="/jewellery"
-                className="inline-flex min-h-[44px] items-center rounded-full border border-gold/60 px-6 text-xs font-medium uppercase tracking-[0.18em] text-cream transition-colors hover:border-gold hover:bg-forest-hover"
+                variant="ghost"
+                size="medium"
+                trailingIcon={RiArrowRightLine}
+                className="text-brand-forest-ink hover:bg-white/10 hover:text-brand-forest-ink"
               >
                 Discover Jewellery
-              </Link>
+              </NavButton>
+            </div>
+          </div>
+
+          {/* Interactive BoardUI Studio & Boutique Preview Card */}
+          <div className="lg:col-span-6">
+            <div className="rounded-3xl border border-border-button-default bg-background-primary-default p-6 text-text-primary shadow-lg">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-separator-border pb-4">
+                <div>
+                  <p className="text-caption-1-semibold text-brand-gold-ink">Private Nail Studio</p>
+                  <p className="font-serif text-title-2-medium text-text-primary">
+                    One-on-one studio appointments
+                  </p>
+                </div>
+                <Chip variant="caption" color="lime">
+                  By appointment
+                </Chip>
+              </div>
+
+              <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                <div className="flex flex-col justify-between rounded-2xl border border-separator-border bg-background-secondary-default p-4">
+                  <div className="flex items-center justify-between text-caption-1-medium text-text-secondary">
+                    <span>Studio schedule</span>
+                    <span className="tabular-nums">Asia/Kolkata</span>
+                  </div>
+                  <div className="my-4 space-y-2">
+                    <div className="flex items-center justify-between rounded-xl border border-brand-gold bg-background-primary-default px-3 py-2 text-caption-1-medium text-text-primary">
+                      <span>Select nail service</span>
+                      <RiSparklingLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
+                    </div>
+                    <div className="flex items-center justify-between rounded-xl border border-separator-border bg-background-primary-default px-3 py-2 text-caption-1-regular text-text-secondary">
+                      <span>Pick verified slot</span>
+                      <span className="tabular-nums">INR menu</span>
+                    </div>
+                  </div>
+                  <p className="text-caption-2-regular text-text-tertiary">
+                    No auto-confirmation — admin verifies availability before confirming.
+                  </p>
+                </div>
+
+                <div className="flex flex-col justify-between rounded-2xl border border-separator-border bg-background-primary-default p-4">
+                  <div className="space-y-1">
+                    <p className="text-caption-1-semibold text-brand-gold-ink">WhatsApp Concierge</p>
+                    <p className="font-serif text-title-3-medium text-text-primary">
+                      Direct jewellery enquiries
+                    </p>
+                    <p className="text-caption-1-regular text-text-secondary">
+                      Browse Anti-Tarnish &amp; 18K Gold-Plated variants with live stock status and
+                      prefilled WhatsApp ordering.
+                    </p>
+                  </div>
+
+                  <div className="mt-4 pt-3 border-t border-separator-border flex items-center justify-between">
+                    <span className="inline-flex items-center gap-1.5 text-caption-1-medium text-text-secondary">
+                      <RiWhatsappLine className="size-4 text-foreground-icon-secondary" aria-hidden="true" />
+                      No login needed
+                    </span>
+                    <NavButton href="/jewellery" variant="primary" size="small">
+                      Browse
+                    </NavButton>
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
-        <SectionHeading
-          eyebrow="The Shyama World"
-          title="Crafted Across Four Experiences"
-          subtitle="Browse our studio services, jewellery collections, weekend pop-ups, and editorial portfolio freely. Registration is required only when requesting a private nail appointment."
-        />
+      {/* Curated Showcase Pillars */}
+      <section className="mx-auto max-w-[1440px] px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <SectionHeading
+            eyebrow="The Shyama Experience"
+            title="Crafted across studio, jewellery, and pop-ups"
+            subtitle="Browse every public collection without an account. Sign in with +91 OTP verification only when requesting a private nail appointment."
+          />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          <EditorialCard
-            eyebrow="By Appointment Only"
-            title="Private Nail Studio"
-            description="Individualized nail care, editorial nail art, and serene one-on-one sessions with transparent INR pricing and durations."
-            href="/nail-studio"
-            ctaLabel="View Studio Services"
-          />
-          <EditorialCard
-            eyebrow="Curated Editions"
-            title="Anti-Tarnish &amp; 18K Gold-Plated"
-            description="Everyday waterproof pieces and heirloom-inspired 18K gold-plated designs with direct WhatsApp concierge enquiries."
-            href="/jewellery"
-            ctaLabel="Browse Collections"
-          />
-          <EditorialCard
-            eyebrow="Weekend Showcases"
-            title="Pop-up Events"
-            description="Experience our jewellery in person at curated weekend pop-up stalls, complete with dates, timings, and directions."
-            href="/pop-ups"
-            ctaLabel="Upcoming Pop-ups"
-          />
+          <SegmentedControl
+            aria-label="Filter jewellery showcase"
+            selectedKeys={[selectedCollection]}
+            onSelectionChange={(keys) => {
+              const first = keys.values().next().value;
+              if (typeof first === 'string') {
+                setSelectedCollection(first as CollectionKey);
+              }
+            }}
+          >
+            {COLLECTION_OPTIONS.map((opt) => (
+              <SegmentedControlItem key={opt.id} id={opt.id}>
+                {opt.label}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
         </div>
-      </section>
 
-      <section className="border-t border-hairline bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-          <div className="rounded-xl border border-hairline bg-cream p-6 sm:p-8">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-ink">
-              Phase 1 — Unified Dual-PWA Foundation
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              This storefront runs alongside the protected Admin PWA at{' '}
-              <Link href="/admin/login" className="font-medium text-forest underline underline-offset-4">
-                /admin/login
-              </Link>{' '}
-              from one Next.js deployment with isolated manifests, service workers, and sessions.
-            </p>
-          </div>
+        <Divider className="my-8" />
+
+        <div className="grid gap-6 md:grid-cols-3">
+          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <RiSparklingLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
+                <Chip variant="caption" color="soft">
+                  Appointment only
+                </Chip>
+              </div>
+              <h3 className="font-serif text-title-1-medium text-text-primary">
+                Private Nail Studio
+              </h3>
+              <p className="text-body-regular text-text-secondary">
+                Transparent INR pricing, exact service durations, curated nail art portfolio, and
+                conflict-free studio slot booking.
+              </p>
+            </div>
+            <div className="mt-6 border-t border-separator-border pt-4">
+              <NavButton
+                href="/nail-studio"
+                variant="secondary"
+                size="small"
+                trailingIcon={RiArrowRightLine}
+              >
+                View services
+              </NavButton>
+            </div>
+          </article>
+
+          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <RiDiamondLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
+                <Chip variant="caption" color="lime">
+                  {selectedCollection === 'all'
+                    ? '2 collections'
+                    : selectedCollection === 'anti-tarnish'
+                      ? 'Anti-Tarnish'
+                      : '18K Gold-Plated'}
+                </Chip>
+              </div>
+              <h3 className="font-serif text-title-1-medium text-text-primary">
+                Jewellery Catalogue
+              </h3>
+              <p className="text-body-regular text-text-secondary">
+                {selectedCollection === 'anti-tarnish'
+                  ? 'Everyday waterproof Anti-Tarnish earrings, chains, rings, and bracelets.'
+                  : selectedCollection === 'gold-plated'
+                    ? 'Heirloom-inspired 18K Gold-Plated pieces with SKU & variant availability.'
+                    : 'Anti-Tarnish and 18K Gold-Plated editions with variant-level stock visibility and WhatsApp concierge enquiries.'}
+              </p>
+            </div>
+            <div className="mt-6 border-t border-separator-border pt-4">
+              <NavButton
+                href="/jewellery"
+                variant="primary"
+                size="small"
+                trailingIcon={RiArrowRightLine}
+              >
+                Open catalogue
+              </NavButton>
+            </div>
+          </article>
+
+          <article className="flex flex-col justify-between rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <RiMapPinLine className="size-5 text-brand-gold-ink" aria-hidden="true" />
+                <Chip variant="caption" color="yellow">
+                  Weekends
+                </Chip>
+              </div>
+              <h3 className="font-serif text-title-1-medium text-text-primary">Pop-up Events</h3>
+              <p className="text-body-regular text-text-secondary">
+                Discover upcoming and live weekend jewellery stalls with venue addresses, timings,
+                featured collections, and Google Maps directions.
+              </p>
+            </div>
+            <div className="mt-6 border-t border-separator-border pt-4">
+              <NavButton
+                href="/pop-ups"
+                variant="secondary"
+                size="small"
+                trailingIcon={RiArrowRightLine}
+              >
+                See pop-up schedule
+              </NavButton>
+            </div>
+          </article>
         </div>
       </section>
     </div>

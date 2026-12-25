@@ -1,57 +1,74 @@
-import Link from 'next/link';
+import { Chip } from '@/components/base/badges/chip';
+import { Divider } from '@/components/base/divider/divider';
+import { NavButton, type NavIconName } from '@/components/ui/NavButton';
 
-const QUICK_ACTIONS = [
-  { label: 'Review Appointments', href: '/admin/appointments' },
-  { label: 'Add Jewellery Product', href: '/admin/products' },
-  { label: 'View Low Stock', href: '/admin/inventory' },
-  { label: 'Add Nail Service', href: '/admin/nail-services' },
-  { label: 'Create Pop-up Event', href: '/admin/events' },
-] as const;
+const QUICK_ACTIONS: Array<{ label: string; href: string; iconName: NavIconName }> = [
+  { label: 'Review appointments', href: '/admin/appointments', iconName: 'calendar-check' },
+  { label: 'Add jewellery product', href: '/admin/products', iconName: 'add' },
+  { label: 'View low stock', href: '/admin/inventory', iconName: 'alert' },
+  { label: 'Add nail service', href: '/admin/nail-services', iconName: 'sparkling' },
+  { label: 'Create pop-up event', href: '/admin/events', iconName: 'calendar-event' },
+];
 
 export default function AdminDashboardPage() {
   return (
-    <div className="mx-auto max-w-6xl space-y-8">
-      <div className="border-b border-hairline pb-5">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-gold-ink">
-          Operations Overview
-        </p>
-        <h1 className="mt-2 font-serif text-3xl font-normal text-forest sm:text-4xl">
-          Business Dashboard
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-secondary">
-          Live MongoDB statistics (appointment counts, active jewellery SKUs, low-stock alerts,
-          registered customers, recent WhatsApp enquiries, and upcoming pop-ups) connect here in
-          Phase 5—no hardcoded metrics are displayed.
-        </p>
+    <div className="mx-auto max-w-6xl space-y-6">
+      <div className="rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <span className="text-caption-1-semibold text-brand-gold-ink">Operations overview</span>
+              <Chip variant="caption" color="soft">
+                Live telemetry pending Phase 2 &amp; 5
+              </Chip>
+            </div>
+            <h1 className="font-serif text-display-4 font-medium text-text-primary">
+              Business Dashboard
+            </h1>
+            <p className="max-w-2xl text-body-regular text-text-secondary">
+              MongoDB-backed counts for appointments, active jewellery SKUs, low-stock alerts,
+              registered customers, WhatsApp enquiries, and upcoming pop-ups connect here once
+              backend APIs are enabled.
+            </p>
+          </div>
+          <NavButton
+            href="/admin/appointments"
+            variant="primary"
+            size="medium"
+            trailingIconName="arrow-right"
+          >
+            Open appointments
+          </NavButton>
+        </div>
       </div>
 
-      <section aria-labelledby="quick-actions-heading" className="space-y-4">
-        <h2 id="quick-actions-heading" className="font-serif text-2xl text-forest">
-          Quick Actions
+      <section aria-labelledby="quick-actions-heading" className="space-y-3">
+        <h2 id="quick-actions-heading" className="text-title-2-medium text-text-primary">
+          Quick actions
         </h2>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {QUICK_ACTIONS.map((action) => (
-            <Link
+            <NavButton
               key={action.href}
               href={action.href}
-              className="flex min-h-[44px] items-center justify-between rounded-xl border border-hairline bg-white px-4 py-3 text-sm font-medium text-forest transition-colors hover:border-gold hover:bg-cream-elevated"
+              variant="secondary"
+              size="medium"
+              leadingIconName={action.iconName}
+              className="h-auto min-h-[44px] justify-start px-3.5 py-3 text-left"
             >
-              <span>{action.label}</span>
-              <span aria-hidden="true" className="text-gold-ink">
-                -&gt;
-              </span>
-            </Link>
+              {action.label}
+            </NavButton>
           ))}
         </div>
       </section>
 
-      <section className="rounded-xl border border-hairline bg-white p-6">
-        <p className="text-xs font-medium uppercase tracking-[0.18em] text-gold-ink">
-          Live Database Telemetry Pending Phases 2 &amp; 5
-        </p>
-        <p className="mt-2 text-sm text-ink-secondary">
-          Once backend authentication and MongoDB aggregation endpoints are wired in Phases 2 and 5,
-          this dashboard renders real-time operational figures guarded by role-based permissions.
+      <Divider />
+
+      <section className="rounded-3xl border border-border-button-default bg-background-primary-default p-6 shadow-card">
+        <p className="text-body-medium text-text-primary">Zero hardcoded metrics</p>
+        <p className="mt-1 text-body-regular text-text-secondary">
+          Real-time BoardUI `StatCards` and `DataTable` views populate exclusively from authenticated
+          MongoDB queries guarded by role-based permissions in Phases 2, 5, and 6.
         </p>
       </section>
     </div>

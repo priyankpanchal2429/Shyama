@@ -1,52 +1,75 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  ArrowLeftRight,
-  Boxes,
-  CalendarCheck,
-  CalendarHeart,
-  FolderTree,
-  Gem,
-  Image as ImageIcon,
-  LayoutDashboard,
-  Menu,
-  MessageSquareText,
-  Palette,
-  Settings,
-  ShieldCheck,
-  Sparkles,
-  Users,
-  X,
-} from 'lucide-react';
+  RiArrowLeftRightLine,
+  RiBox3Line,
+  RiCalendarCheckLine,
+  RiCalendarEventLine,
+  RiCustomerService2Line,
+  RiDashboardLine,
+  RiDiamondLine,
+  RiFolder3Line,
+  RiGalleryLine,
+  RiGroupLine,
+  RiMenuLine,
+  RiPaletteLine,
+  RiSettings3Line,
+  RiShieldCheckLine,
+  RiSparklingLine,
+} from '@remixicon/react';
+import { ThemeToggle } from '@/components/application/theme/theme-toggle';
+import { StatusDot } from '@/components/base/badges/status-dot';
+import { Button } from '@/components/base/buttons/button';
+import {
+  Drawer,
+  DrawerBody,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerTrigger,
+} from '@/components/base/drawer/drawer';
+import { SearchField } from '@/components/base/search-field/search-field';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { PageTransition } from '@/components/motion/PageTransition';
+import { NavButton } from '@/components/ui/NavButton';
+import { cx } from '@/utils/cx';
 
 export const ADMIN_NAV_ITEMS = [
-  { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/admin/appointments', label: 'Appointments', icon: CalendarCheck },
-  { href: '/admin/products', label: 'Jewellery Products', icon: Gem },
-  { href: '/admin/categories', label: 'Product Categories', icon: FolderTree },
-  { href: '/admin/inventory', label: 'Inventory', icon: Boxes },
-  { href: '/admin/stock-movements', label: 'Stock Movements', icon: ArrowLeftRight },
-  { href: '/admin/nail-services', label: 'Nail Services', icon: Sparkles },
-  { href: '/admin/nail-portfolio', label: 'Nail Portfolio', icon: Palette },
-  { href: '/admin/events', label: 'Pop-up Events', icon: CalendarHeart },
-  { href: '/admin/customers', label: 'Customers', icon: Users },
-  { href: '/admin/enquiries', label: 'Enquiries', icon: MessageSquareText },
-  { href: '/admin/gallery', label: 'Gallery', icon: ImageIcon },
-  { href: '/admin/settings', label: 'Business Settings', icon: Settings },
-  { href: '/admin/admins', label: 'Admin Management', icon: ShieldCheck },
+  { href: '/admin', label: 'Dashboard', Icon: RiDashboardLine },
+  { href: '/admin/appointments', label: 'Appointments', Icon: RiCalendarCheckLine },
+  { href: '/admin/products', label: 'Jewellery Products', Icon: RiDiamondLine },
+  { href: '/admin/categories', label: 'Product Categories', Icon: RiFolder3Line },
+  { href: '/admin/inventory', label: 'Inventory', Icon: RiBox3Line },
+  { href: '/admin/stock-movements', label: 'Stock Movements', Icon: RiArrowLeftRightLine },
+  { href: '/admin/nail-services', label: 'Nail Services', Icon: RiSparklingLine },
+  { href: '/admin/nail-portfolio', label: 'Nail Portfolio', Icon: RiPaletteLine },
+  { href: '/admin/events', label: 'Pop-up Events', Icon: RiCalendarEventLine },
+  { href: '/admin/customers', label: 'Customers', Icon: RiGroupLine },
+  { href: '/admin/enquiries', label: 'Enquiries', Icon: RiCustomerService2Line },
+  { href: '/admin/gallery', label: 'Gallery', Icon: RiGalleryLine },
+  { href: '/admin/settings', label: 'Business Settings', Icon: RiSettings3Line },
+  { href: '/admin/admins', label: 'Admin Management', Icon: RiShieldCheckLine },
 ] as const;
 
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [moduleQuery, setModuleQuery] = useState('');
+
+  const filteredItems = useMemo(() => {
+    const q = moduleQuery.trim().toLowerCase();
+    if (!q) return ADMIN_NAV_ITEMS;
+    return ADMIN_NAV_ITEMS.filter((item) => item.label.toLowerCase().includes(q));
+  }, [moduleQuery]);
 
   const isAuthStandalone = pathname === '/admin/login' || pathname === '/admin/offline';
   if (isAuthStandalone) {
-    return <div className="min-h-screen bg-cream text-ink">{children}</div>;
+    return (
+      <div className="min-h-screen bg-background-full text-text-primary">
+        <PageTransition>{children}</PageTransition>
+      </div>
+    );
   }
 
   const isActive = (href: string) =>
@@ -54,22 +77,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
   const renderLinks = (onNavigate?: () => void) => (
     <ul className="space-y-1">
-      {ADMIN_NAV_ITEMS.map((item) => {
-        const Icon = item.icon;
+      {filteredItems.map((item) => {
+        const Icon = item.Icon;
         const active = isActive(item.href);
         return (
           <li key={item.href}>
             <Link
               href={item.href}
               onClick={onNavigate}
-              className={`flex min-h-[44px] items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors ${
+              className={cx(
+                'flex min-h-[38px] items-center gap-2.5 rounded-xl px-3 py-1.5 text-body-medium transition-colors duration-150',
                 active
-                  ? 'bg-forest font-medium text-cream'
-                  : 'text-ink-secondary hover:bg-cream-elevated hover:text-forest'
-              }`}
+                  ? 'bg-accent-600 text-text-white shadow-nav-selected'
+                  : 'text-text-secondary hover:bg-background-secondary-default hover:text-text-primary',
+              )}
             >
-              <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-gold-soft' : ''}`} />
-              <span>{item.label}</span>
+              <Icon
+                className={cx(
+                  'size-[18px] shrink-0',
+                  active ? 'text-text-white' : 'text-foreground-icon-secondary',
+                )}
+                aria-hidden="true"
+              />
+              <span className="truncate">{item.label}</span>
             </Link>
           </li>
         );
@@ -78,81 +108,112 @@ export function AdminShell({ children }: { children: ReactNode }) {
   );
 
   return (
-    <div className="flex min-h-screen bg-cream text-ink">
-      <aside className="hidden w-[264px] shrink-0 flex-col border-r border-hairline bg-white lg:flex">
-        <div className="flex h-[72px] items-center border-b border-hairline px-5">
-          <BrandLogo href="/admin" src="/brand/admin-logo-placeholder.svg" alt="Shyama Admin" />
+    <div className="flex min-h-screen gap-4 bg-background-full p-0 text-text-primary lg:p-4">
+      {/* BoardUI Floating Desktop Sidebar */}
+      <aside className="hidden w-[264px] shrink-0 flex-col rounded-3xl bg-background-primary-default p-4 shadow-sidebar lg:flex">
+        <div className="flex items-center justify-between border-b border-separator-border pb-4">
+          <BrandLogo
+            href="/admin"
+            src="/brand/admin-logo-placeholder.svg"
+            alt="Shyama Admin"
+          />
         </div>
-        <nav aria-label="Admin modules" className="flex-1 overflow-y-auto px-3 py-4">
+
+        <div className="pt-3">
+          <SearchField
+            aria-label="Filter admin modules"
+            placeholder="Filter modules"
+            size="small"
+            value={moduleQuery}
+            onChange={setModuleQuery}
+          />
+        </div>
+
+        <nav aria-label="Admin modules" className="mt-3 flex-1 overflow-y-auto pr-1">
           {renderLinks()}
         </nav>
-        <div className="border-t border-hairline px-4 py-3">
-          <Link
-            href="/admin/login"
-            className="flex min-h-[44px] items-center justify-center rounded-lg border border-hairline-strong text-xs font-medium uppercase tracking-[0.16em] text-forest hover:bg-cream"
-          >
-            Admin Sign-In
-          </Link>
+
+        <div className="mt-3 space-y-3 border-t border-separator-border pt-3">
+          <ThemeToggle appearance="sidebar-segmented" />
+          <NavButton href="/admin/login" variant="secondary" size="small" className="w-full">
+            Admin sign-in
+          </NavButton>
         </div>
       </aside>
 
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-hairline bg-white/95 px-4 backdrop-blur-md sm:px-6">
+      {/* Fluid Operations Column */}
+      <div className="flex min-w-0 flex-1 flex-col gap-4">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-separator-border bg-background-primary-default/95 px-4 backdrop-blur-md lg:rounded-2xl lg:border lg:border-border-button-default lg:px-6 lg:shadow-card">
           <div className="flex items-center gap-3 lg:hidden">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open navigation menu"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-lg border border-hairline text-forest hover:bg-cream"
-            >
-              <Menu className="h-5 w-5" />
-            </button>
-            <BrandLogo href="/admin" src="/brand/admin-logo-placeholder.svg" alt="Shyama Admin" />
+            <DrawerTrigger>
+              <Button
+                variant="secondary"
+                size="medium"
+                iconOnly
+                leadingIcon={RiMenuLine}
+                aria-label="Open navigation menu"
+              />
+              <Drawer placement="start" size="sm">
+                {({ close }) => (
+                  <>
+                    <DrawerHeader
+                      title="Shyama Admin"
+                      description="Operations console"
+                    />
+                    <DrawerBody className="space-y-3">
+                      <SearchField
+                        aria-label="Filter admin modules"
+                        placeholder="Filter modules"
+                        size="small"
+                        value={moduleQuery}
+                        onChange={setModuleQuery}
+                      />
+                      <nav aria-label="Mobile admin navigation">
+                        {renderLinks(close)}
+                      </nav>
+                    </DrawerBody>
+                    <DrawerFooter className="flex-col items-stretch gap-3">
+                      <ThemeToggle appearance="sidebar-segmented" />
+                      <NavButton
+                        href="/admin/login"
+                        variant="secondary"
+                        size="medium"
+                        className="w-full"
+                      >
+                        Admin sign-in
+                      </NavButton>
+                    </DrawerFooter>
+                  </>
+                )}
+              </Drawer>
+            </DrawerTrigger>
+
+            <BrandLogo
+              href="/admin"
+              src="/brand/admin-logo-placeholder.svg"
+              alt="Shyama Admin"
+            />
           </div>
 
-          <div className="hidden lg:block">
-            <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-gold-ink">
-              Operations Console
-            </p>
+          <div className="hidden items-center gap-2 lg:flex">
+            <StatusDot color="green" />
+            <span className="text-caption-1-medium text-text-secondary">
+              Studio timezone: Asia/Kolkata
+            </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <Link
-              href="/admin/login"
-              className="rounded-full border border-hairline bg-cream px-3 py-1.5 text-xs font-medium text-forest hover:border-gold"
-            >
-              Admin Portal
-            </Link>
+          <div className="flex items-center gap-2.5">
+            <div className="lg:hidden">
+              <ThemeToggle appearance="segmented" size="small" />
+            </div>
+            <NavButton href="/" variant="ghost" size="small">
+              View storefront
+            </NavButton>
           </div>
         </header>
 
-        {mobileMenuOpen ? (
-          <div className="fixed inset-0 z-50 flex lg:hidden" role="dialog" aria-modal="true">
-            <div
-              className="fixed inset-0 bg-forest/40 backdrop-blur-xs"
-              onClick={() => setMobileMenuOpen(false)}
-            />
-            <div className="relative z-10 flex w-[280px] max-w-[85vw] flex-col bg-white shadow-xl">
-              <div className="flex h-16 items-center justify-between border-b border-hairline px-4">
-                <BrandLogo href="/admin" src="/brand/admin-logo-placeholder.svg" alt="Shyama Admin" />
-                <button
-                  type="button"
-                  onClick={() => setMobileMenuOpen(false)}
-                  aria-label="Close navigation menu"
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-forest hover:bg-cream"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </div>
-              <nav aria-label="Mobile admin navigation" className="flex-1 overflow-y-auto p-3">
-                {renderLinks(() => setMobileMenuOpen(false))}
-              </nav>
-            </div>
-          </div>
-        ) : null}
-
-        <main className="safe-bottom-pad flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          {children}
+        <main className="safe-bottom-pad flex-1 px-4 py-2 sm:px-6 lg:px-2 lg:py-1">
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </div>
