@@ -1,0 +1,22 @@
+{
+  "name": "@shyama/database",
+  "version": "1.0.0",
+  "private": true,
+  "description": "MongoDB/Mongoose schemas, indexes, connection management, and seeders for Shyama Nails & Jewels",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "tsx --test \"src/**/*.test.ts\""
+  },
+  "dependencies": {
+    "@shyama/shared": "*",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}

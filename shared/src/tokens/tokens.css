@@ -1,0 +1,55 @@
+/* ============================================================================
+ * Shyama Nails & Jewels — Shared CSS Design Tokens
+ * Single source of truth imported by both @shyama/customer-web and @shyama/admin-web.
+ * Mirrors shared/src/tokens/brand.ts.
+ * ========================================================================== */
+
+:root {
+  /* Core Brand Palette */
+  --shyama-forest: #143125;
+  --shyama-forest-hover: #1b4030;
+  --shyama-forest-muted: #264d3d;
+
+  /* Provisional Warm Gold (update from official logo sample once supplied) */
+  --shyama-gold: #c5a059;
+  --shyama-gold-soft: #dfc78f;
+  --shyama-gold-subtle: #f2e8d0;
+  --shyama-gold-ink: #8a6b2f;
+
+  --shyama-cream: #f8f5ef;
+  --shyama-cream-elevated: #f3eee4;
+  --shyama-white: #ffffff;
+
+  /* Typography & Ink */
+  --shyama-ink: #14241c;
+  --shyama-ink-secondary: #4a5a52;
+  --shyama-ink-muted: #6f7d75;
+
+  /* Borders & Hairlines */
+  --shyama-border: #e5dec9;
+  --shyama-border-strong: #cfc3a6;
+
+  /* Semantic Status */
+  --shyama-success-bg: #e6f2ec;
+  --shyama-success-fg: #143125;
+  --shyama-warning-bg: #fdf5e2;
+  --shyama-warning-fg: #8a5b14;
+  --shyama-danger-bg: #fcecec;
+  --shyama-danger-fg: #8f2424;
+  --shyama-neutral-bg: #efece4;
+  --shyama-neutral-fg: #4a5a52;
+
+  /* Radii & Subtle Elevation (restrained luxury aesthetic) */
+  --shyama-radius-sm: 4px;
+  --shyama-radius-md: 8px;
+  --shyama-radius-lg: 12px;
+  --shyama-radius-pill: 9999px;
+  --shyama-shadow-subtle: 0 2px 12px rgba(20, 49, 37, 0.05);
+  --shyama-shadow-card: 0 6px 24px rgba(20, 49, 37, 0.06);
+
+  /* Layout & iOS Safe Area Metrics */
+  --shyama-mobile-nav-height: 68px;
+  --shyama-header-height: 76px;
+  --shyama-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --shyama-safe-top: env(safe-area-inset-top, 0px);
+}

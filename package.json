@@ -1,0 +1,33 @@
+{
+  "name": "shyama-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Shyama Nails & Jewels dual-PWA platform (frontend/customer, frontend/admin, backend, database, shared)",
+  "workspaces": [
+    "shared",
+    "database",
+    "backend",
+    "frontend/customer",
+    "frontend/admin"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  },
+  "scripts": {
+    "dev:backend": "npm run dev --workspace=@shyama/backend",
+    "dev:customer": "npm run dev --workspace=@shyama/customer-web",
+    "dev:admin": "npm run dev --workspace=@shyama/admin-web",
+    "build:shared": "npm run build --workspace=@shyama/shared",
+    "build:database": "npm run build --workspace=@shyama/database",
+    "build:backend": "npm run build --workspace=@shyama/backend",
+    "build:customer": "npm run build --workspace=@shyama/customer-web",
+    "build:admin": "npm run build --workspace=@shyama/admin-web",
+    "build": "npm run build:shared && npm run build:database && npm run build:backend && npm run build:customer && npm run build:admin",
+    "typecheck": "npm run typecheck --workspace=@shyama/shared && npm run typecheck --workspace=@shyama/database && npm run typecheck --workspace=@shyama/backend && npm run typecheck --workspace=@shyama/customer-web && npm run typecheck --workspace=@shyama/admin-web",
+    "lint": "npm run lint --workspace=@shyama/customer-web && npm run lint --workspace=@shyama/admin-web",
+    "test:shared": "npm test --workspace=@shyama/shared",
+    "test:database": "npm test --workspace=@shyama/database",
+    "test:backend": "npm test --workspace=@shyama/backend"
+  }
+}
