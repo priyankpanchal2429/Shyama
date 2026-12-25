@@ -82,9 +82,8 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         <div className="mx-auto grid max-w-[1440px] gap-10 px-6 py-12 lg:grid-cols-3 lg:px-8">
           <div className="space-y-2.5">
             <p className="font-serif text-title-1-medium text-text-primary">Shyama Nails &amp; Jewels</p>
-            <p className="max-w-sm text-body-regular text-text-secondary">
-              Private appointment-only nail artistry, curated anti-tarnish and 18K gold-plated
-              jewellery, and weekend pop-up showcases.
+            <p className="max-w-xs text-body-regular text-text-secondary">
+              Appointment-only nail studio and curated jewellery.
             </p>
           </div>
 
@@ -109,7 +108,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
               <ul className="space-y-2 text-body-regular text-text-secondary">
                 <li>
                   <Link href="/jewellery" className="transition-colors duration-150 hover:text-text-primary">
-                    Anti-Tarnish Jewellery
+                    Anti-Tarnish
                   </Link>
                 </li>
                 <li>
@@ -119,7 +118,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                 </li>
                 <li>
                   <Link href="/nail-studio" className="transition-colors duration-150 hover:text-text-primary">
-                    Private Nail Studio
+                    Nail Studio
                   </Link>
                 </li>
               </ul>
@@ -127,10 +126,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           </div>
 
           <div className="space-y-2.5">
-            <p className="text-caption-1-semibold text-brand-gold-ink">Studio &amp; Concierge</p>
+            <p className="text-caption-1-semibold text-brand-gold-ink">Studio</p>
             <p className="text-body-regular text-text-secondary">
-              Studio address, hours, and WhatsApp concierge number sync directly from live Business
-              Settings once Phases 2 and 3 connect.
+              Private appointments &amp; WhatsApp concierge.
             </p>
           </div>
         </div>

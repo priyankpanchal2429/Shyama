@@ -1,13 +1,29 @@
+import { Divider } from '@/components/base/divider/divider';
+import { NavButton } from '@/components/ui/NavButton';
 import { SectionHeading } from '@/components/ui/LuxuryPrimitives';
 
 export default function PopUpsPage() {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
-      <SectionHeading
-        eyebrow="Weekend Showcases"
-        title="Pop-up Events"
-        subtitle="Upcoming, live, and past weekend pop-up stalls with venue details, timings, Google Maps directions, and featured collections will load here in Phase 3."
-      />
+    <div className="mx-auto max-w-[1440px] space-y-8 px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <SectionHeading
+          eyebrow="Showcases"
+          title="Pop-up Events"
+          subtitle="Experience our jewellery collections in person."
+        />
+        <NavButton href="/jewellery" variant="secondary" size="medium" trailingIconName="arrow-right">
+          Browse jewellery
+        </NavButton>
+      </div>
+
+      <Divider />
+
+      <div className="rounded-3xl border border-border-button-default bg-background-primary-default p-8 text-center shadow-card">
+        <p className="font-serif text-title-2-medium text-text-primary">Upcoming stalls</p>
+        <p className="mt-1 text-body-regular text-text-secondary">
+          Event dates, venues, and directions appear here once published.
+        </p>
+      </div>
     </div>
   );
 }
