@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: starter
     region: singapore
-    buildCommand: npm ci && npm run build:shared && npm run build:database && npm run build:backend
+    buildCommand: npm ci --include=dev && npm run build:shared && npm run build:database && npm run build:backend
     startCommand: npm run start --workspace=@shyama/backend
     healthCheckPath: /api/v1/health
     envVars:

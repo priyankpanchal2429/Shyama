@@ -29,7 +29,8 @@
 
 A ready-to-import Blueprint lives in [render.yaml](./render.yaml).
 
-- **Build Command:** `npm ci && npm run build:shared && npm run build:database && npm run build:backend`
+- **Root Directory:** Leave **blank** (monorepo root — required for `@shyama/shared` and `@shyama/database` workspaces)
+- **Build Command:** `npm ci --include=dev && npm run build:shared && npm run build:database && npm run build:backend`
 - **Start Command:** `npm run start --workspace=@shyama/backend`
 - **Health Check:** `/api/v1/health`
 
