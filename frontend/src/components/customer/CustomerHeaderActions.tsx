@@ -40,12 +40,34 @@ interface CustomerHeaderActionsProps {
 }
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+const SEEN_NOTIF_KEY = 'shyama:seen-notification-key';
+const DISMISSED_NOTIF_KEY = 'shyama:dismissed-notification-key';
+const NOTIF_SYNC_EVENT = 'shyama:notifications-sync';
+
+function readStoredKey(key: string): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    return window.localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredKey(key: string, value: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(key, value);
+    window.dispatchEvent(new CustomEvent(NOTIF_SYNC_EVENT));
+  } catch {
+    // Ignore storage access errors in private mode
+  }
+}
 
 /**
  * Top-right utility cluster for the Customer PWA:
  * 1) Bag / Saved Pieces button opening a compact Saved Jewellery & Enquiries card.
- * 2) 3-dot Menu button opening a Floating Apple Pull-Down Menu Card (no right-side drawer)
- *    containing Appearance toggle, Notifications / Updates, Navigation, and Studio contacts.
+ * 2) 3-dot Menu button opening a Floating Apple Pull-Down Menu Card
+ *    with persistent read/clear notification state across page switches and reloads.
  */
 export function CustomerHeaderActions({
   nextEvent: propNextEvent,
@@ -59,11 +81,29 @@ export function CustomerHeaderActions({
   const [loadedSettings, setLoadedSettings] = useState<PublicBusinessSettingsDto | null>(null);
   const [wishlistItems, setWishlistItems] = useState<WishlistItemDto[]>([]);
   const [signedIn, setSignedIn] = useState(false);
+  const [hydrated, setHydrated] = useState(false);
+  const [seenKey, setSeenKey] = useState<string | null>(null);
+  const [dismissedKey, setDismissedKey] = useState<string | null>(null);
 
   useEffect(() => {
     setBagOpen(false);
     setMenuOpen(false);
   }, [pathname]);
+
+  useEffect(() => {
+    const syncNotifState = () => {
+      setSeenKey(readStoredKey(SEEN_NOTIF_KEY));
+      setDismissedKey(readStoredKey(DISMISSED_NOTIF_KEY));
+      setHydrated(true);
+    };
+    syncNotifState();
+    window.addEventListener(NOTIF_SYNC_EVENT, syncNotifState);
+    window.addEventListener('storage', syncNotifState);
+    return () => {
+      window.removeEventListener(NOTIF_SYNC_EVENT, syncNotifState);
+      window.removeEventListener('storage', syncNotifState);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -125,7 +165,29 @@ export function CustomerHeaderActions({
     activeSettings?.socialLinks?.instagram || 'https://www.instagram.com/shyama_nails_and_jewels/';
 
   const savedCount = wishlistItems.length;
-  const notificationCount = activeEvent ? 1 : 0;
+  const activeEventKey = activeEvent
+    ? `event:${activeEvent.id}:${activeEvent.startDate}:${activeEvent.startTime}`
+    : null;
+  const dismissVersionKey = activeEventKey ?? 'studio-default';
+  const notificationsDismissed = hydrated && dismissedKey === dismissVersionKey;
+  const notificationCount =
+    hydrated && activeEventKey && seenKey !== activeEventKey && !notificationsDismissed ? 1 : 0;
+
+  const markCurrentNotificationSeen = () => {
+    if (activeEventKey) {
+      setSeenKey(activeEventKey);
+      writeStoredKey(SEEN_NOTIF_KEY, activeEventKey);
+    }
+  };
+
+  const handleClearNotifications = () => {
+    if (activeEventKey) {
+      setSeenKey(activeEventKey);
+      writeStoredKey(SEEN_NOTIF_KEY, activeEventKey);
+    }
+    setDismissedKey(dismissVersionKey);
+    writeStoredKey(DISMISSED_NOTIF_KEY, dismissVersionKey);
+  };
 
   return (
     <div className="relative flex shrink-0 items-center gap-2">
@@ -160,7 +222,11 @@ export function CustomerHeaderActions({
         type="button"
         onClick={() => {
           setBagOpen(false);
-          setMenuOpen((open) => !open);
+          const nextOpen = !menuOpen;
+          setMenuOpen(nextOpen);
+          if (nextOpen) {
+            markCurrentNotificationSeen();
+          }
         }}
         aria-expanded={menuOpen}
         aria-haspopup="dialog"
@@ -339,56 +405,81 @@ export function CustomerHeaderActions({
 
             {/* Notifications Section Inside Menu */}
             <div className="mt-3 space-y-1.5">
-              <p className="px-1 text-[11px] font-semibold text-text-tertiary">Notifications</p>
-              <Link
-                href="/pop-ups"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-2.5 rounded-xl bg-background-secondary-default px-2.5 py-2 transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-text-primary">
-                    {activeEvent ? activeEvent.title : 'Pop-up Showcases'}
-                  </p>
-                  <p className="truncate text-[11px] text-text-secondary tabular-nums">
-                    {activeEvent
-                      ? `${formatEventDateDdMmmYy(activeEvent.startDate)} · ${formatTimeRange12Hour(activeEvent.startTime, activeEvent.endTime)}`
-                      : 'Schedule live'}
-                  </p>
-                </div>
-                <RiCalendarEventLine
-                  className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
-                  aria-hidden="true"
-                />
-              </Link>
+              <div className="flex items-center justify-between px-1">
+                <p className="text-[11px] font-semibold text-text-tertiary">Notifications</p>
+                {!notificationsDismissed ? (
+                  <button
+                    type="button"
+                    onClick={handleClearNotifications}
+                    className="cursor-pointer rounded text-[11px] font-medium text-brand-gold-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                  >
+                    Clear
+                  </button>
+                ) : null}
+              </div>
 
-              <Link
-                href="/nail-studio"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-text-primary">
-                    Weekend Nail Slots
-                  </p>
-                  <p className="truncate text-[11px] text-text-secondary">Bookings open</p>
-                </div>
-                <RiSparklingLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
-              </Link>
+              {notificationsDismissed ? (
+                <p className="rounded-xl border border-separator-border bg-background-full px-3 py-2.5 text-center text-xs text-text-tertiary">
+                  No new updates
+                </p>
+              ) : (
+                <>
+                  <Link
+                    href="/pop-ups"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between gap-2.5 rounded-xl bg-background-secondary-default px-2.5 py-2 transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-text-primary">
+                        {activeEvent ? activeEvent.title : 'Pop-up Showcases'}
+                      </p>
+                      <p className="truncate text-[11px] text-text-secondary tabular-nums">
+                        {activeEvent
+                          ? `${formatEventDateDdMmmYy(activeEvent.startDate)} · ${formatTimeRange12Hour(activeEvent.startTime, activeEvent.endTime)}`
+                          : 'Schedule live'}
+                      </p>
+                    </div>
+                    <RiCalendarEventLine
+                      className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
+                      aria-hidden="true"
+                    />
+                  </Link>
 
-              <Link
-                href="/jewellery"
-                onClick={() => setMenuOpen(false)}
-                className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-              >
-                <div className="min-w-0">
-                  <p className="truncate text-xs font-semibold text-text-primary">Curated Jewels</p>
-                  <p className="truncate text-[11px] text-text-secondary">Sale &amp; new drops</p>
-                </div>
-                <RiPriceTag3Line
-                  className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
-                  aria-hidden="true"
-                />
-              </Link>
+                  <Link
+                    href="/nail-studio"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-text-primary">
+                        Weekend Nail Slots
+                      </p>
+                      <p className="truncate text-[11px] text-text-secondary">Bookings open</p>
+                    </div>
+                    <RiSparklingLine
+                      className="size-4 shrink-0 text-brand-gold-ink"
+                      aria-hidden="true"
+                    />
+                  </Link>
+
+                  <Link
+                    href="/jewellery"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                  >
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-text-primary">
+                        Curated Jewels
+                      </p>
+                      <p className="truncate text-[11px] text-text-secondary">Sale &amp; new drops</p>
+                    </div>
+                    <RiPriceTag3Line
+                      className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </>
+              )}
             </div>
 
             {/* Contact Store: Call, WhatsApp, Instagram */}
