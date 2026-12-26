@@ -44,15 +44,7 @@ function AccountContent() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-10 md:px-6 md:py-6 lg:px-8">
-      <CustomerHeroHeader
-        eyebrow="Client Portal"
-        title="My Account"
-        subtitle={
-          user
-            ? 'Manage appointments, saved jewellery, WhatsApp enquiries & profile details'
-            : 'Sign in or verify your mobile number via OTP to book appointments'
-        }
-      />
+      <CustomerHeroHeader title="My Account" />
 
       <div className="px-4 md:px-0">
         {loading ? (

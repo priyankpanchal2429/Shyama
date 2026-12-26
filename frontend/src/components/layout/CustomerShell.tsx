@@ -61,7 +61,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       className={cx(
         'flex min-h-screen flex-col text-text-primary md:bg-background-full',
         hideMobileTopBar
-          ? 'bg-[linear-gradient(to_bottom,var(--color-brand-forest)_0,var(--color-brand-forest)_72px,var(--color-background-full)_72px)]'
+          ? 'bg-[linear-gradient(to_bottom,var(--color-brand-forest)_0,var(--color-brand-forest)_48px,var(--color-background-full)_48px)]'
           : 'bg-background-full'
       )}
     >

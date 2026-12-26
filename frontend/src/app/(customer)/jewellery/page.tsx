@@ -6,7 +6,6 @@ import {
   RiDiamondLine,
   RiHeartLine,
   RiPercentLine,
-  RiSearchLine,
   RiSparklingLine,
 } from '@remixicon/react';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
@@ -78,25 +77,16 @@ export default function JewelleryPage() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
       <CustomerHeroHeader
-        eyebrow="Collections"
-        title="Jewellery Catalogue"
-        subtitle="Anti-Tarnish & 18K Gold-Plated editions"
-        rightSlot={
-          <label className="flex h-11 w-full items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink focus-within:bg-white/20">
-            <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setPage(1);
-              }}
-              placeholder="Search rings, earrings, SKUs"
-              aria-label="Search jewellery catalogue"
-              className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
-            />
-          </label>
-        }
+        title="Jewellery"
+        search={{
+          value: query,
+          onChange: (value) => {
+            setQuery(value);
+            setPage(1);
+          },
+          placeholder: 'Search rings, hoops, SKUs',
+          ariaLabel: 'Search jewellery catalogue',
+        }}
       />
 
       <div className="space-y-5 px-4 md:px-0">

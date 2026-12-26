@@ -214,7 +214,7 @@ export interface ThemeToggleProps {
    * hero shader's near-white band in both themes and a token that follows the
    * page would invert out of sight in dark mode.
    */
-  appearance?: "sidebar" | "segmented" | "sidebar-segmented" | "glass-segmented";
+  appearance?: "sidebar" | "segmented" | "sidebar-segmented" | "glass-segmented" | "icon-on-dark";
   className?: string;
   /** Size of segmented controls; small fits inside dropdown rows. */
   size?: "small" | "medium";
@@ -338,8 +338,9 @@ export function ThemeToggle({
     ));
   }
 
-  if (collapsed) {
+  if (collapsed || appearance === "icon-on-dark") {
     const Icon = dark ? RiSunLine : RiMoonLine;
+    const onDark = appearance === "icon-on-dark";
     return localize((
       <button
         type="button"
@@ -358,9 +359,9 @@ export function ThemeToggle({
           });
         }}
         className={cx(
-          "flex size-9 cursor-pointer items-center justify-center rounded-2lg",
-          "text-foreground-icon-secondary transition-colors duration-150 ease",
-          "hover:bg-background-secondary-hover hover:text-foreground-icon-primary",
+          onDark
+            ? "flex size-10 cursor-pointer items-center justify-center rounded-full bg-white/12 text-brand-gold-soft transition-colors duration-150 hover:bg-white/20 active:brightness-95"
+            : "flex size-9 cursor-pointer items-center justify-center rounded-2lg text-foreground-icon-secondary transition-colors duration-150 ease hover:bg-background-secondary-hover hover:text-foreground-icon-primary",
           "outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring",
           className,
         )}

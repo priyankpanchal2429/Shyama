@@ -1,61 +1,85 @@
 'use client';
 
 import type { ReactNode } from 'react';
+import { RiSearchLine } from '@remixicon/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { cx } from '@/utils/cx';
+
+interface CustomerHeroSearchProps {
+  value: string;
+  onChange: (value: string) => void;
+  placeholder: string;
+  ariaLabel: string;
+  trailingAction?: ReactNode;
+}
 
 interface CustomerHeroHeaderProps {
-  eyebrow?: string;
   title: string;
-  subtitle?: string;
-  hideEyebrowOnMobile?: boolean;
-  rightSlot?: ReactNode;
+  isHome?: boolean;
+  search?: CustomerHeroSearchProps;
 }
 
 /**
- * Shared curved Deep Forest Green header across Customer PWA pages.
- * Renders the transparent official logo + theme toggle inside the header card on mobile
- * so every primary tab shares an identical, seamless top section without double headers.
+ * Compact header across Customer pages:
+ * - Mobile: sleek Deep Forest Green top bar with wordmark/page title, icon theme button, and optional search.
+ * - Desktop: quiet editorial title + search row (avoids repeating a dark green block under the navbar).
  */
-export function CustomerHeroHeader({
-  eyebrow,
-  title,
-  subtitle,
-  hideEyebrowOnMobile = false,
-  rightSlot,
-}: CustomerHeroHeaderProps) {
+export function CustomerHeroHeader({ title, isHome = false, search }: CustomerHeroHeaderProps) {
   return (
-    <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-[max(1rem,calc(env(safe-area-inset-top)+0.5rem))] text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
-      {/* Consistent Mobile Top Row: Wordmark + Theme Toggle */}
-      <div className="relative mb-4 flex items-center justify-between gap-3 md:hidden">
-        <BrandLogo surface="dark" priority className="h-9" />
-        <ThemeToggle appearance="segmented" size="small" />
-      </div>
+    <section
+      className={cx(
+        'relative rounded-b-[24px] bg-brand-forest px-4 pt-[max(0.875rem,calc(env(safe-area-inset-top)+0.25rem))] text-brand-forest-ink shadow-xs sm:px-6',
+        search ? 'pb-4' : 'pb-3.5',
+        'md:rounded-none md:bg-transparent md:px-0 md:pb-1 md:pt-1 md:text-text-primary md:shadow-none'
+      )}
+    >
+      <div
+        className={cx(
+          'flex flex-col md:flex-row md:items-center md:justify-between md:gap-6',
+          search ? 'gap-3' : 'gap-0'
+        )}
+      >
+        <div className="flex items-center justify-between gap-3">
+          {isHome ? (
+            <>
+              <div className="md:hidden">
+                <BrandLogo surface="dark" priority />
+              </div>
+              <h1 className="hidden font-serif text-display-4 font-semibold tracking-tight text-text-primary md:block">
+                {title}
+              </h1>
+            </>
+          ) : (
+            <h1 className="truncate font-serif text-[22px] font-semibold leading-tight tracking-tight text-brand-forest-ink md:text-display-4 md:text-text-primary">
+              {title}
+            </h1>
+          )}
 
-      <div className="relative flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between lg:gap-5">
-        <div className="space-y-1">
-          {eyebrow ? (
-            <p
-              className={
-                hideEyebrowOnMobile
-                  ? 'hidden text-caption-1-medium text-brand-forest-ink/75 md:block'
-                  : 'text-caption-1-medium text-brand-forest-ink/75'
-              }
-            >
-              {eyebrow}
-            </p>
-          ) : null}
-          <h1 className="text-title-2-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
-            {title}
-          </h1>
-          {subtitle ? (
-            <p className="text-caption-1-regular text-brand-forest-ink/80 sm:text-body-regular">
-              {subtitle}
-            </p>
-          ) : null}
+          <div className="md:hidden">
+            <ThemeToggle appearance="icon-on-dark" />
+          </div>
         </div>
 
-        {rightSlot ? <div className="w-full max-w-md">{rightSlot}</div> : null}
+        {search ? (
+          <div className="flex w-full items-center gap-2 md:max-w-sm">
+            <label className="flex h-10 flex-1 items-center gap-2.5 rounded-xl bg-white/14 px-3 text-white transition-colors duration-150 focus-within:bg-white/20 md:rounded-full md:border md:border-separator-border md:bg-background-secondary-default md:px-3.5 md:text-text-primary md:focus-within:bg-background-primary-default">
+              <RiSearchLine
+                className="size-4 shrink-0 text-white/75 md:text-text-tertiary"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={search.value}
+                onChange={(e) => search.onChange(e.target.value)}
+                placeholder={search.placeholder}
+                aria-label={search.ariaLabel}
+                className="w-full bg-transparent text-body-regular text-white placeholder:text-white/70 focus:outline-none md:text-caption-1-regular md:text-text-primary md:placeholder:text-text-tertiary"
+              />
+            </label>
+            {search.trailingAction}
+          </div>
+        ) : null}
       </div>
     </section>
   );

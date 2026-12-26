@@ -16,7 +16,6 @@ import {
   RiInstagramLine,
   RiMapPinLine,
   RiPhoneLine,
-  RiSearchLine,
   RiShoppingBag3Line,
   RiSparklingLine,
   RiWhatsappLine,
@@ -302,41 +301,29 @@ export default function CustomerHomePage() {
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
       <CustomerHeroHeader
-        eyebrow={settings?.businessName ?? 'Shyama Nails & Jewels'}
-        hideEyebrowOnMobile
-        title="Discover Your Style"
-        subtitle="Private nail studio & curated anti-tarnish jewellery"
-        rightSlot={
-          <div className="flex w-full items-center gap-2.5">
-            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink backdrop-blur-xs transition-colors duration-150 focus-within:bg-white/20">
-              <RiSearchLine
-                className="size-4 shrink-0 text-brand-forest-ink/80"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search hoops, chains, or nail art"
-                aria-label="Search services or jewellery"
-                className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
-              />
-            </label>
+        title="Curated Studio & Jewellery"
+        isHome
+        search={{
+          value: searchQuery,
+          onChange: setSearchQuery,
+          placeholder: 'Search hoops, chains, or nails',
+          ariaLabel: 'Search services or jewellery',
+          trailingAction: (
             <button
               type="button"
               onClick={() => setFilterDrawerOpen(true)}
               aria-label="Open jewellery and collection filters"
-              className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
+              className="relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-cream text-brand-cream-ink shadow-2xs transition-colors duration-150 hover:brightness-95 active:brightness-90 md:rounded-full md:border md:border-separator-border md:bg-background-primary-default md:text-text-primary md:hover:bg-background-secondary-default"
             >
-              <RiEqualizerLine className="size-5" aria-hidden="true" />
+              <RiEqualizerLine className="size-4.5" aria-hidden="true" />
               {activeFilterCount > 0 ? (
                 <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-brand-gold text-xs font-bold text-white tabular-nums">
                   {activeFilterCount}
                 </span>
               ) : null}
             </button>
-          </div>
-        }
+          ),
+        }}
       />
 
       <div className="min-w-0 space-y-7 px-4 md:space-y-8 md:px-0">

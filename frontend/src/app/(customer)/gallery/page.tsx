@@ -36,11 +36,7 @@ export default function GalleryPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
-      <CustomerHeroHeader
-        eyebrow="Editorial Archive"
-        title="Shyama Lookbook & Gallery"
-        subtitle="Curated highlights from the studio, jewellery collections, and pop-up showcases"
-      />
+      <CustomerHeroHeader title="Gallery" />
 
       <div className="space-y-5 px-4 md:px-0">
         <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">

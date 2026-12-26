@@ -6,9 +6,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import {
   RiCalendarCheckLine,
-  RiEqualizerLine,
   RiGalleryLine,
-  RiSearchLine,
   RiSparklingLine,
   RiTimeLine,
 } from '@remixicon/react';
@@ -277,35 +275,13 @@ function NailStudioContent() {
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
       <CustomerHeroHeader
-        eyebrow="By appointment only"
-        title="Private Nail Studio"
-        subtitle="One-on-one artistry, bespoke sets & nail care"
-        rightSlot={
-          <div className="flex w-full items-center gap-2.5">
-            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink focus-within:bg-white/20">
-              <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search nail services or art"
-                aria-label="Search nail services or art"
-                className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedCategory('All');
-                setSearchQuery('');
-              }}
-              aria-label="Reset service filters"
-              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
-            >
-              <RiEqualizerLine className="size-5" aria-hidden="true" />
-            </button>
-          </div>
-        }
+        title="Nail Studio"
+        search={{
+          value: searchQuery,
+          onChange: setSearchQuery,
+          placeholder: 'Search treatments',
+          ariaLabel: 'Search nail services',
+        }}
       />
 
       <div className="space-y-6 px-4 md:px-0">
