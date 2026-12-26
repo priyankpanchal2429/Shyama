@@ -15,11 +15,13 @@ import {
   RiSearchLine,
   RiWhatsappLine,
 } from '@remixicon/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from '@/components/base/drawer/drawer';
 import { toast } from '@/components/base/toast/toast';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { GalleryGrid } from '@/components/customer/GalleryGrid';
 import { ProductCard } from '@/components/customer/ProductCard';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
 import { FlipCountdown } from '@/components/ui/FlipCountdown';
 import { NavButton } from '@/components/ui/NavButton';
 import { SpecialOffersCarousel } from '@/components/ui/SpecialOffersCarousel';
@@ -112,10 +114,12 @@ function getTodayIstYyyyMmDd(): string {
 export default function CustomerHomePage() {
   const router = useRouter();
   const isOnline = useOnlineStatus();
+  const prefersReducedMotion = useReducedMotion();
   const heroTrackRef = useRef<HTMLDivElement | null>(null);
   const nailStudioRef = useRef<HTMLElement | null>(null);
   const popUpRef = useRef<HTMLElement | null>(null);
 
+  const [refreshTick, setRefreshTick] = useState(0);
   const [heroIndex, setHeroIndex] = useState(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedCollection, setSelectedCollection] = useState<string>('All');
@@ -170,8 +174,14 @@ export default function CustomerHomePage() {
       }
     }
     void loadHomeData();
+    const onRefresh = () => {
+      setRefreshTick((t) => t + 1);
+      void loadHomeData();
+    };
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
     return () => {
       active = false;
+      window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
     };
   }, []);
 
@@ -387,7 +397,14 @@ export default function CustomerHomePage() {
 
       <div className="min-w-0">
         {/* 2. HERO PROMO CAROUSEL + CENTERED DOTS */}
-        <section aria-label="Featured highlights" className="px-4 md:px-0">
+        <motion.section
+          key={`hero-${refreshTick}`}
+          initial={prefersReducedMotion ? false : { opacity: 0.82, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          aria-label="Featured highlights"
+          className="px-4 md:px-0"
+        >
           <div
             ref={heroTrackRef}
             onScroll={syncHeroSlide}
@@ -459,7 +476,7 @@ export default function CustomerHomePage() {
               );
             })}
           </div>
-        </section>
+        </motion.section>
 
         {/* 3. FLOATING SEARCH BAR + FILTER BUTTON */}
         <section aria-label="Search and filter" className="mt-5 flex items-center gap-2.5 px-4 md:px-0">
@@ -549,11 +566,12 @@ export default function CustomerHomePage() {
 
           {filteredProducts.length > 0 ? (
             <div className="no-scrollbar flex w-full snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1 scroll-smooth md:px-0">
-              {filteredProducts.slice(0, 8).map((product) => (
+              {filteredProducts.slice(0, 8).map((product, idx) => (
                 <ProductCard
-                  key={product.id}
+                  key={`${product.id}-${refreshTick}`}
                   product={product}
                   layout="compact"
+                  staggerIndex={idx}
                   isWishlisted={wishlistedIds.has(product.id)}
                   onWishlistChange={(productId, isSaved) => {
                     setWishlistedIds((prev) => {
@@ -607,9 +625,15 @@ export default function CustomerHomePage() {
         </section>
 
         {/* 6. COMPACT SPECIAL OFFER / POP-UP PROMO CAROUSEL */}
-        <div className="mt-7 px-4 md:px-0">
+        <motion.div
+          key={`offers-${refreshTick}`}
+          initial={prefersReducedMotion ? false : { opacity: 0.82, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, delay: 0.09, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-7 px-4 md:px-0"
+        >
           <SpecialOffersCarousel />
-        </div>
+        </motion.div>
 
         {/* 7. BELOW THE FOLD: AIRY SHYAMA ESSENTIALS */}
         <div className="mt-7 space-y-7 px-4 md:px-0">
@@ -631,9 +655,16 @@ export default function CustomerHomePage() {
 
             {nailServices.length > 0 ? (
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                {nailServices.slice(0, 4).map((svc) => (
-                  <article
-                    key={svc.id}
+                {nailServices.slice(0, 4).map((svc, idx) => (
+                  <motion.article
+                    key={`${svc.id}-${refreshTick}`}
+                    initial={prefersReducedMotion ? false : { opacity: 0.82, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.36,
+                      delay: 0.06 + idx * 0.045,
+                      ease: [0.22, 1, 0.36, 1],
+                    }}
                     className="flex flex-col justify-between rounded-[20px] border border-separator-border bg-background-primary-default p-2.5 shadow-xs"
                   >
                     <div className="relative h-28 overflow-hidden rounded-xl bg-background-tertiary-default">
@@ -672,7 +703,7 @@ export default function CustomerHomePage() {
                         </button>
                       </div>
                     </div>
-                  </article>
+                  </motion.article>
                 ))}
               </div>
             ) : (
@@ -793,10 +824,16 @@ export default function CustomerHomePage() {
             </section>
           ) : null}
 
-          {/* Compact Visit & Enquire Studio Card */}
-          <section className="rounded-[22px] border border-brand-gold/30 bg-brand-forest p-5 text-brand-forest-ink shadow-md sm:p-6">
-            <div className="grid gap-4 md:grid-cols-12 md:items-center">
-              <div className="space-y-1 md:col-span-6">
+          {/* Compact Visit & Enquire Studio Card — Option A Circular Hairline Orbs + Cream Book Pill */}
+          <motion.section
+            key={`studio-${refreshTick}`}
+            initial={prefersReducedMotion ? false : { opacity: 0.82, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.38, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+            className="rounded-[22px] border border-brand-gold/30 bg-brand-forest p-5 text-brand-forest-ink shadow-md sm:p-6"
+          >
+            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+              <div className="space-y-1">
                 <span className="text-xs font-medium text-brand-gold-soft">Visit or enquire</span>
                 <h2 className="font-serif text-title-1-semibold leading-tight text-white">
                   Shyama Studio
@@ -807,48 +844,45 @@ export default function CustomerHomePage() {
                 </p>
               </div>
 
-              <div className="space-y-2.5 md:col-span-6">
-                <div className="grid grid-cols-3 gap-2">
+              <div className="flex items-center justify-between gap-2.5 md:shrink-0">
+                <Link
+                  href="/nail-studio"
+                  className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-brand-cream px-5 text-xs font-semibold text-brand-cream-ink shadow-xs transition-[filter,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-95 active:scale-[0.97] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft md:flex-none"
+                >
+                  <span>Book Studio</span>
+                  <RiArrowRightLine className="size-4" aria-hidden="true" />
+                </Link>
+
+                <div className="flex shrink-0 items-center gap-2">
                   <a
                     href={`tel:${krishnaPhone}`}
                     aria-label="Call Shyama Studio"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
+                    className="flex size-11 items-center justify-center rounded-full border border-brand-gold-soft/35 bg-white/10 text-brand-gold-soft transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
                   >
-                    <RiPhoneLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
-                    <span className="truncate">Call</span>
+                    <RiPhoneLine className="size-4.5" aria-hidden="true" />
                   </a>
                   <a
                     href={`https://wa.me/${krishnaWhatsappDigits}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Chat on WhatsApp"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
+                    className="flex size-11 items-center justify-center rounded-full border border-brand-gold-soft/35 bg-white/10 text-brand-gold-soft transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
                   >
-                    <RiWhatsappLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
-                    <span className="truncate">WhatsApp</span>
+                    <RiWhatsappLine className="size-4.5" aria-hidden="true" />
                   </a>
                   <a
                     href={krishnaInstagramUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Open Shyama on Instagram"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-xs font-medium text-white transition-colors duration-150 hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
+                    className="flex size-11 items-center justify-center rounded-full border border-brand-gold-soft/35 bg-white/10 text-brand-gold-soft transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-white/20 active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
                   >
-                    <RiInstagramLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
-                    <span className="truncate">Instagram</span>
+                    <RiInstagramLine className="size-4.5" aria-hidden="true" />
                   </a>
                 </div>
-
-                <Link
-                  href="/nail-studio"
-                  className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-brand-cream px-4 text-xs font-semibold text-brand-cream-ink transition-[filter,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:brightness-95 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold-soft"
-                >
-                  <span>Book Studio Appointment</span>
-                  <RiArrowRightLine className="size-4" aria-hidden="true" />
-                </Link>
               </div>
             </div>
-          </section>
+          </motion.section>
 
           <p className="pb-2 text-center text-xs text-text-tertiary md:hidden">
             Design &amp; Developed by Priyank Panchal

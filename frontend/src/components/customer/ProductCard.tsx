@@ -5,6 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RiArrowRightLine, RiDiamondLine, RiHeartFill, RiHeartLine } from '@remixicon/react';
+import { motion, useReducedMotion } from 'motion/react';
 import { toast } from '@/components/base/toast/toast';
 import { addWishlistItem, removeWishlistItem } from '@/lib/customer-api';
 import { fetchCustomerSession } from '@/lib/public-api';
@@ -15,6 +16,7 @@ import { StockBadge } from './StockBadge';
 interface ProductCardProps {
   product: PublicProductDto;
   layout?: 'grid' | 'rail' | 'compact';
+  staggerIndex?: number;
   isWishlisted?: boolean;
   onWishlistChange?: (productId: string, saved: boolean) => void;
   onQuickView?: (product: PublicProductDto) => void;
@@ -23,11 +25,13 @@ interface ProductCardProps {
 export function ProductCard({
   product,
   layout = 'grid',
+  staggerIndex = 0,
   isWishlisted = false,
   onWishlistChange,
   onQuickView,
 }: ProductCardProps) {
   const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const [saved, setSaved] = useState(isWishlisted);
   const [toggling, setToggling] = useState(false);
 
@@ -100,7 +104,18 @@ export function ProductCard({
   );
 
   return (
-    <article
+    <motion.article
+      initial={prefersReducedMotion ? false : { opacity: 0.8, y: 10, scale: 0.98 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={
+        prefersReducedMotion
+          ? { duration: 0 }
+          : {
+              duration: 0.36,
+              delay: Math.min(staggerIndex * 0.045, 0.28),
+              ease: [0.22, 1, 0.36, 1],
+            }
+      }
       className={cx(
         'group flex flex-col justify-between rounded-[20px] border border-separator-border bg-background-primary-default shadow-xs transition-[border-color,background-color] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-border-button-hover',
         compact ? 'w-[146px] shrink-0 snap-start p-2.5 sm:w-[172px]' : 'p-3 sm:p-4'
@@ -240,6 +255,6 @@ export function ProductCard({
           )}
         </div>
       </div>
-    </article>
+    </motion.article>
   );
 }

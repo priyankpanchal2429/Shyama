@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { GalleryGrid } from '@/components/customer/GalleryGrid';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
 import { fetchGalleryItems } from '@/lib/public-api';
 import {
   GALLERY_CATEGORIES,
@@ -17,6 +18,13 @@ export default function GalleryPage() {
   const [selectedCategory, setSelectedCategory] = useState<'All' | GalleryCategory>('All');
   const [items, setItems] = useState<GalleryItemDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const onRefresh = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -32,7 +40,7 @@ export default function GalleryPage() {
     return () => {
       active = false;
     };
-  }, [selectedCategory]);
+  }, [selectedCategory, refreshTick]);
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">

@@ -9,6 +9,7 @@ import {
   RiTimeLine,
 } from '@remixicon/react';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
 import { fetchPopUpEvents } from '@/lib/public-api';
 import { formatEventDateDdMmmYy, formatTimeRange12Hour, type PopUpEventDto } from '@shyama/shared';
 import { cx } from '@/utils/cx';
@@ -23,6 +24,13 @@ export default function PopUpsPage() {
   const [query, setQuery] = useState('');
   const [events, setEvents] = useState<PopUpEventDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
+
+  useEffect(() => {
+    const onRefresh = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -39,7 +47,7 @@ export default function PopUpsPage() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [bucket, query]);
+  }, [bucket, query, refreshTick]);
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">

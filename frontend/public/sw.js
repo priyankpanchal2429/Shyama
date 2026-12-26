@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-customer-v18';
+const CACHE_NAME = 'shyama-customer-v19';
 const OFFLINE_URL = '/offline';
 
 const PUBLIC_SHELL_ASSETS = [

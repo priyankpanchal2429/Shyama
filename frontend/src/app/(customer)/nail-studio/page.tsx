@@ -13,6 +13,7 @@ import {
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from '@/components/base/drawer/drawer';
 import { toast } from '@/components/base/toast/toast';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
 import { createAppointmentRequest, fetchAvailableSlots } from '@/lib/customer-api';
 import {
   fetchCustomerSession,
@@ -45,6 +46,7 @@ function NailStudioContent() {
   const [portfolio, setPortfolio] = useState<NailPortfolioItemDto[]>([]);
   const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [loading, setLoading] = useState(true);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   // Interactive appointment booking state
   const todayIst = useMemo(() => getTodayIstYyyyMmDd(), []);
@@ -79,7 +81,13 @@ function NailStudioContent() {
     return () => {
       active = false;
     };
-  }, [preselectedServiceId]);
+  }, [preselectedServiceId, refreshTick]);
+
+  useEffect(() => {
+    const onRefresh = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+  }, []);
 
   const categoryPills = useMemo(() => {
     const dynamicCats = Array.from(new Set(services.map((s) => s.category)));

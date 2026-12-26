@@ -19,6 +19,7 @@ import { toast } from '@/components/base/toast/toast';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { ProductCard } from '@/components/customer/ProductCard';
 import { StockBadge } from '@/components/customer/StockBadge';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
 import {
   addWishlistItem,
   createWhatsAppEnquiry,
@@ -78,6 +79,7 @@ function JewelleryContent() {
   const [sortMode, setSortMode] = useState<SortMode>('featured');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
@@ -124,6 +126,12 @@ function JewelleryContent() {
     return () => {
       active = false;
     };
+  }, [refreshTick]);
+
+  useEffect(() => {
+    const onRefresh = () => setRefreshTick((t) => t + 1);
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
+    return () => window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
   }, []);
 
   useEffect(() => {
@@ -149,7 +157,7 @@ function JewelleryContent() {
       active = false;
       window.clearTimeout(timer);
     };
-  }, [collection, categorySlug, saleOnly, query, page]);
+  }, [collection, categorySlug, saleOnly, query, page, refreshTick]);
 
   const visibleProducts = useMemo(() => {
     const filtered = inStockOnly
@@ -435,10 +443,11 @@ function JewelleryContent() {
         ) : visibleProducts.length > 0 ? (
           <>
             <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-4 lg:gap-5">
-              {visibleProducts.map((product) => (
+              {visibleProducts.map((product, idx) => (
                 <ProductCard
-                  key={product.id}
+                  key={`${product.id}-${refreshTick}`}
                   product={product}
+                  staggerIndex={idx}
                   isWishlisted={wishlistIds.has(product.id)}
                   onWishlistChange={handleWishlistChange}
                   onQuickView={handleOpenQuickView}

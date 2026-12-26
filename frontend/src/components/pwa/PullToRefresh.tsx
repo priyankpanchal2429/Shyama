@@ -1,20 +1,25 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useRouter } from 'next/navigation';
 import { RiArrowDownLine, RiCheckLine, RiWifiOffLine } from '@remixicon/react';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
 import { cx } from '@/utils/cx';
 
 type PullStatus = 'idle' | 'pulling' | 'ready' | 'refreshing' | 'done' | 'offline';
 
 interface PullToRefreshProps {
   children: ReactNode;
-  /** Fills the pull-down reveal band with Forest Green on customer hero screens. */
   topFill?: 'forest' | 'surface';
 }
 
-const THRESHOLD_PX = 72;
-const MAX_PULL_PX = 108;
+const THRESHOLD_PX = 68;
+const MAX_PULL_PX = 112;
 const RING_CIRCUMFERENCE = 69.115;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
+
+/** Dispatched on pull-to-refresh so pages re-fetch live data in-place with zero flicker. */
+export const SHYAMA_REFRESH_EVENT = 'shyama:refresh';
 
 function hasScrolledAncestor(node: EventTarget | null): boolean {
   let el = node instanceof HTMLElement ? node : null;
@@ -39,7 +44,8 @@ function isEditableTarget(node: EventTarget | null): boolean {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || node.isContentEditable;
 }
 
-async function syncServiceWorkerAndCaches(): Promise<void> {
+async function syncServiceWorkerAndCaches(): Promise<boolean> {
+  let hasWaitingUpdate = false;
   try {
     if ('serviceWorker' in navigator) {
       const registrations = await navigator.serviceWorker.getRegistrations();
@@ -48,16 +54,16 @@ async function syncServiceWorkerAndCaches(): Promise<void> {
           try {
             await reg.update();
             if (reg.waiting) {
+              hasWaitingUpdate = true;
               reg.waiting.postMessage({ type: 'SKIP_WAITING' });
             }
           } catch {
-            // Best-effort SW update check
+            // Best-effort SW check
           }
         })
       );
     }
 
-    // Clear only cached navigation documents so next reload fetches latest HTML & chunks
     if ('caches' in window) {
       const keys = await caches.keys();
       await Promise.all(
@@ -85,20 +91,31 @@ async function syncServiceWorkerAndCaches(): Promise<void> {
   } catch {
     // Ignore storage/SW errors in restricted browsers
   }
+  return hasWaitingUpdate;
 }
 
 /**
- * Pure gesture-driven Pull-to-Refresh wrapper for Customer and Admin PWAs.
- * No permanent button is shown; pulling down at scroll top checks for new SW builds,
- * clears stale document caches, and reloads cleanly with a radial progress indicator.
+ * 60fps GPU-driven Pull-to-Refresh wrapper:
+ * Uses Framer Motion MotionValue during touch drag (zero React re-renders per frame)
+ * and re-fetches live data in-place without flashing or reloading the full DOM unless a
+ * new service worker version actually arrived.
  */
 export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshProps) {
+  const router = useRouter();
+  const prefersReducedMotion = useReducedMotion();
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const [pullPx, setPullPx] = useState(0);
   const [status, setStatus] = useState<PullStatus>('idle');
 
   const statusRef = useRef<PullStatus>('idle');
-  const pullPxRef = useRef(0);
+  const pullY = useMotionValue(0);
+
+  const pillY = useTransform(pullY, (v) => Math.max(-48, v - 44));
+  const pillOpacity = useTransform(pullY, [0, 14, 48], [0, 0.7, 1]);
+  const ringDashOffset = useTransform(pullY, (v) => {
+    const progress = Math.min(1, v / THRESHOLD_PX);
+    return RING_CIRCUMFERENCE * (1 - progress * 0.85);
+  });
+
   const gestureRef = useRef<{
     tracking: boolean;
     axis: 'pending' | 'vertical' | 'abort';
@@ -113,31 +130,54 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
     hapticFired: false,
   });
 
-  const updateState = useCallback((nextStatus: PullStatus, nextPull: number) => {
-    statusRef.current = nextStatus;
-    pullPxRef.current = nextPull;
-    setStatus(nextStatus);
-    setPullPx(nextPull);
+  const setPullStatus = useCallback((next: PullStatus) => {
+    if (statusRef.current !== next) {
+      statusRef.current = next;
+      setStatus(next);
+    }
   }, []);
+
+  const settleBack = useCallback(
+    (delayMs = 0) => {
+      window.setTimeout(() => {
+        const ctrl = animate(pullY, 0, {
+          duration: prefersReducedMotion ? 0.08 : 0.34,
+          ease: EASE_OUT,
+        });
+        void ctrl.then(() => setPullStatus('idle'));
+      }, delayMs);
+    },
+    [prefersReducedMotion, pullY, setPullStatus]
+  );
 
   const executeRefresh = useCallback(async () => {
     if (typeof navigator !== 'undefined' && !navigator.onLine) {
-      updateState('offline', 56);
-      window.setTimeout(() => updateState('idle', 0), 800);
+      setPullStatus('offline');
+      animate(pullY, 54, { duration: 0.2, ease: EASE_OUT });
+      settleBack(800);
       return;
     }
 
-    updateState('refreshing', 60);
-    await Promise.all([
+    setPullStatus('refreshing');
+    animate(pullY, 56, { duration: prefersReducedMotion ? 0.08 : 0.24, ease: EASE_OUT });
+
+    window.dispatchEvent(new CustomEvent(SHYAMA_REFRESH_EVENT));
+    router.refresh();
+
+    const [hasNewBuild] = await Promise.all([
       syncServiceWorkerAndCaches(),
-      new Promise((resolve) => window.setTimeout(resolve, 600)),
+      new Promise((resolve) => window.setTimeout(resolve, 560)),
     ]);
 
-    updateState('done', 60);
-    window.setTimeout(() => {
-      window.location.reload();
-    }, 240);
-  }, [updateState]);
+    if (hasNewBuild) {
+      setPullStatus('done');
+      window.setTimeout(() => window.location.reload(), 260);
+      return;
+    }
+
+    setPullStatus('done');
+    settleBack(320);
+  }, [prefersReducedMotion, pullY, router, setPullStatus, settleBack]);
 
   useEffect(() => {
     const el = containerRef.current;
@@ -181,7 +221,8 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
 
       if (g.axis !== 'vertical') return;
       if (dy <= 0) {
-        updateState('idle', 0);
+        pullY.set(0);
+        setPullStatus('idle');
         return;
       }
 
@@ -189,15 +230,18 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
         e.preventDefault();
       }
 
-      const damped = Math.min(MAX_PULL_PX, Math.round(dy * 0.48));
+      // Smooth asymptotic rubber-band curve with zero React re-renders per frame
+      const damped = MAX_PULL_PX * (1 - Math.exp(-dy / 160));
+      pullY.set(damped);
+
       if (damped >= THRESHOLD_PX) {
         if (!g.hapticFired) {
           g.hapticFired = true;
           navigator.vibrate?.(12);
         }
-        updateState('ready', damped);
+        setPullStatus('ready');
       } else {
-        updateState('pulling', damped);
+        setPullStatus('pulling');
       }
     };
 
@@ -206,10 +250,10 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
       if (!g.tracking) return;
       g.tracking = false;
 
-      if (g.axis === 'vertical' && pullPxRef.current >= THRESHOLD_PX) {
+      if (g.axis === 'vertical' && pullY.get() >= THRESHOLD_PX) {
         void executeRefresh();
-      } else if (pullPxRef.current > 0) {
-        updateState('idle', 0);
+      } else if (pullY.get() > 0) {
+        settleBack(0);
       }
     };
 
@@ -224,17 +268,9 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
       el.removeEventListener('touchend', onTouchEnd);
       el.removeEventListener('touchcancel', onTouchEnd);
     };
-  }, [executeRefresh, updateState]);
+  }, [executeRefresh, pullY, setPullStatus, settleBack]);
 
-  const active = status !== 'idle' || pullPx > 0;
-  const progress = Math.min(1, pullPx / THRESHOLD_PX);
-  const dashOffset =
-    status === 'refreshing'
-      ? RING_CIRCUMFERENCE * 0.28
-      : status === 'done'
-        ? 0
-        : RING_CIRCUMFERENCE * (1 - progress * 0.85);
-
+  const active = status !== 'idle';
   const label =
     status === 'ready'
       ? 'Release to update'
@@ -248,7 +284,6 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
 
   return (
     <div ref={containerRef} className="relative min-w-0 flex-1">
-      {/* Seamless overscroll backdrop at very top of page */}
       {active && topFill === 'forest' ? (
         <div
           aria-hidden="true"
@@ -256,30 +291,17 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
         />
       ) : null}
 
-      {/* Floating Pull-to-Refresh Pill (strictly hidden unless pulling/refreshing) */}
-      <div
+      {/* Floating Pill driven by MotionValue (zero layout jitter) */}
+      <motion.div
         aria-live="polite"
         aria-hidden={!active}
-        className={cx(
-          'pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-[max(0.75rem,env(safe-area-inset-top))] transition-opacity duration-150',
-          active ? 'opacity-100' : 'opacity-0'
-        )}
-        style={
-          active
-            ? {
-                transform: `translateY(${Math.max(0, pullPx - 44)}px)`,
-                transition:
-                  status === 'pulling' || status === 'ready'
-                    ? 'opacity 120ms ease'
-                    : 'transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease',
-              }
-            : undefined
-        }
+        style={{ y: pillY, opacity: pillOpacity }}
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center pt-[max(0.75rem,env(safe-area-inset-top))]"
       >
-        <div className="inline-flex items-center gap-2 rounded-full border border-separator-border bg-brand-cream px-3.5 py-1.5 text-brand-cream-ink shadow-md">
+        <div className="inline-flex items-center gap-2 rounded-full border border-separator-border bg-background-primary-default px-3.5 py-1.5 text-brand-forest shadow-md dark:text-brand-gold-soft">
           <div className="relative flex size-5 items-center justify-center">
             {status === 'offline' ? (
-              <RiWifiOffLine className="size-3.5 text-brand-cream-ink" aria-hidden="true" />
+              <RiWifiOffLine className="size-3.5" aria-hidden="true" />
             ) : (
               <>
                 <svg
@@ -292,10 +314,11 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
                     cy="14"
                     r="11"
                     fill="none"
-                    stroke="rgb(20 49 37 / 0.16)"
+                    stroke="currentColor"
+                    strokeOpacity="0.16"
                     strokeWidth="2.4"
                   />
-                  <circle
+                  <motion.circle
                     cx="14"
                     cy="14"
                     r="11"
@@ -304,15 +327,22 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
                     strokeWidth="2.4"
                     strokeLinecap="round"
                     strokeDasharray={RING_CIRCUMFERENCE}
-                    strokeDashoffset={dashOffset}
+                    style={{
+                      strokeDashoffset:
+                        status === 'refreshing'
+                          ? RING_CIRCUMFERENCE * 0.28
+                          : status === 'done'
+                            ? 0
+                            : ringDashOffset,
+                    }}
                   />
                 </svg>
                 {status === 'done' ? (
-                  <RiCheckLine className="absolute size-3 text-brand-cream-ink" aria-hidden="true" />
+                  <RiCheckLine className="absolute size-3" aria-hidden="true" />
                 ) : status !== 'refreshing' ? (
                   <RiArrowDownLine
                     className={cx(
-                      'absolute size-3 text-brand-cream-ink transition-transform duration-150',
+                      'absolute size-3 transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)]',
                       status === 'ready' && 'rotate-180'
                     )}
                     aria-hidden="true"
@@ -323,25 +353,11 @@ export function PullToRefresh({ children, topFill = 'surface' }: PullToRefreshPr
           </div>
           <span className="text-xs font-semibold">{label}</span>
         </div>
-      </div>
+      </motion.div>
 
-      {/* Content shifts down smoothly during pull and snaps back to transform-free idle */}
-      <div
-        className="min-w-0"
-        style={
-          active
-            ? {
-                transform: `translateY(${pullPx}px)`,
-                transition:
-                  status === 'pulling' || status === 'ready'
-                    ? 'none'
-                    : 'transform 260ms cubic-bezier(0.22, 1, 0.36, 1)',
-              }
-            : undefined
-        }
-      >
+      <motion.div style={{ y: pullY }} className="min-w-0">
         {children}
-      </div>
+      </motion.div>
     </div>
   );
 }

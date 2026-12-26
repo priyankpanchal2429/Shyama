@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
+  RiArrowRightLine,
   RiCalendarEventLine,
   RiCloseLine,
   RiDiamondLine,
@@ -11,21 +13,25 @@ import {
   RiHome5Line,
   RiInstagramLine,
   RiMore2Fill,
-  RiNotification3Line,
   RiPhoneLine,
   RiPriceTag3Line,
+  RiShoppingBag3Line,
   RiSparklingLine,
   RiUser3Line,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
-import { fetchPopUpEvents, fetchPublicSettings } from '@/lib/public-api';
+import { SHYAMA_REFRESH_EVENT } from '@/components/pwa/PullToRefresh';
+import { fetchMyWishlist } from '@/lib/customer-api';
+import { fetchCustomerSession, fetchPopUpEvents, fetchPublicSettings } from '@/lib/public-api';
 import {
+  formatCurrency,
   formatEventDateDdMmmYy,
   formatTimeRange12Hour,
   type PopUpEventDto,
   type PublicBusinessSettingsDto,
+  type WishlistItemDto,
 } from '@shyama/shared';
 import { cx } from '@/utils/cx';
 
@@ -35,7 +41,7 @@ const DRAWER_LINKS = [
   { href: '/jewellery', label: 'Jewellery Catalogue', Icon: RiDiamondLine },
   { href: '/pop-ups', label: 'Pop-up Schedule', Icon: RiCalendarEventLine },
   { href: '/gallery', label: 'Editorial Gallery', Icon: RiGalleryLine },
-  { href: '/account', label: 'My Account & Wishlist', Icon: RiUser3Line },
+  { href: '/account', label: 'My Account', Icon: RiUser3Line },
 ] as const;
 
 interface CustomerHeaderActionsProps {
@@ -48,10 +54,10 @@ interface CustomerHeaderActionsProps {
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 /**
- * Unified top-right actions for the Customer PWA:
- * 1) Notification Bell opening a compact floating updates card anchored to the bell icon
- *    with a genuine slow spring-bounce origin reveal (motion/react AnimatePresence).
- * 2) 3-dot Menu button opening the Boutique Slide-Over Drawer (Appearance toggle inside).
+ * Top-right utility cluster for the Customer PWA:
+ * 1) Bag / Saved Pieces button opening a compact Saved Jewellery & Enquiries card.
+ * 2) 3-dot Menu button opening a Floating Apple Pull-Down Menu Card (no right-side drawer)
+ *    containing Appearance toggle, Notifications / Updates, Navigation, and Studio contacts.
  */
 export function CustomerHeaderActions({
   nextEvent: propNextEvent,
@@ -59,43 +65,61 @@ export function CustomerHeaderActions({
 }: CustomerHeaderActionsProps) {
   const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [bagOpen, setBagOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [loadedEvent, setLoadedEvent] = useState<PopUpEventDto | null>(null);
   const [loadedSettings, setLoadedSettings] = useState<PublicBusinessSettingsDto | null>(null);
+  const [wishlistItems, setWishlistItems] = useState<WishlistItemDto[]>([]);
+  const [signedIn, setSignedIn] = useState(false);
 
   useEffect(() => {
-    setNotifOpen(false);
-    setDrawerOpen(false);
+    setBagOpen(false);
+    setMenuOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (propNextEvent !== undefined && propSettings !== undefined) return;
     let active = true;
-    void Promise.all([
-      propNextEvent === undefined ? fetchPopUpEvents({ bucket: 'upcoming', limit: 1 }) : null,
-      propSettings === undefined ? fetchPublicSettings() : null,
-    ]).then(([eventsRes, settingsRes]) => {
+
+    async function loadMeta() {
+      const [eventsRes, settingsRes, session] = await Promise.all([
+        propNextEvent === undefined ? fetchPopUpEvents({ bucket: 'upcoming', limit: 1 }) : null,
+        propSettings === undefined ? fetchPublicSettings() : null,
+        fetchCustomerSession(),
+      ]);
       if (!active) return;
       if (eventsRes) setLoadedEvent(eventsRes.items[0] ?? null);
       if (settingsRes) setLoadedSettings(settingsRes);
-    });
+      setSignedIn(Boolean(session));
+      if (session) {
+        const wish = await fetchMyWishlist();
+        if (active && wish.ok) {
+          setWishlistItems(wish.data);
+        }
+      } else {
+        setWishlistItems([]);
+      }
+    }
+
+    void loadMeta();
+    const onRefresh = () => void loadMeta();
+    window.addEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
     return () => {
       active = false;
+      window.removeEventListener(SHYAMA_REFRESH_EVENT, onRefresh);
     };
   }, [propNextEvent, propSettings]);
 
   useEffect(() => {
-    if (!notifOpen && !drawerOpen) return;
+    if (!bagOpen && !menuOpen) return;
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === 'Escape') {
-        setNotifOpen(false);
-        setDrawerOpen(false);
+        setBagOpen(false);
+        setMenuOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [notifOpen, drawerOpen]);
+  }, [bagOpen, menuOpen]);
 
   const activeEvent = propNextEvent !== undefined ? propNextEvent : loadedEvent;
   const activeSettings = propSettings !== undefined ? propSettings : loadedSettings;
@@ -112,263 +136,328 @@ export function CustomerHeaderActions({
   const krishnaInstagramUrl =
     activeSettings?.socialLinks?.instagram || 'https://www.instagram.com/shyama_nails_and_jewels/';
 
-  const badgeCount = activeEvent ? 1 : 0;
+  const savedCount = wishlistItems.length;
+  const notificationCount = activeEvent ? 1 : 0;
 
   return (
     <div className="relative flex shrink-0 items-center gap-2">
-      {/* Notification Bell Button */}
+      {/* Bag / Saved Pieces Icon Button */}
       <button
         type="button"
         onClick={() => {
-          setDrawerOpen(false);
-          setNotifOpen((open) => !open);
+          setMenuOpen(false);
+          setBagOpen((open) => !open);
         }}
-        aria-expanded={notifOpen}
+        aria-expanded={bagOpen}
         aria-haspopup="dialog"
-        aria-label="Studio notifications"
+        aria-label="Saved pieces and enquiries"
         className={cx(
           'relative flex size-11 cursor-pointer items-center justify-center rounded-xl border border-separator-border bg-background-primary-default text-text-primary shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-default active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-          notifOpen && 'z-[55]'
+          bagOpen && 'z-[55]'
         )}
       >
-        <RiNotification3Line className="size-4.5" aria-hidden="true" />
-        {badgeCount > 0 ? (
+        <RiShoppingBag3Line className="size-4.5" aria-hidden="true" />
+        {savedCount > 0 ? (
           <span
             aria-hidden="true"
             className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-brand-forest text-[10px] font-bold leading-none text-brand-forest-ink tabular-nums"
           >
-            {badgeCount}
+            {savedCount}
           </span>
         ) : null}
       </button>
 
-      {/* 3-Dot Boutique Menu Button */}
+      {/* 3-Dot Boutique Menu Icon Button (Includes Notifications) */}
       <button
         type="button"
         onClick={() => {
-          setNotifOpen(false);
-          setDrawerOpen(true);
+          setBagOpen(false);
+          setMenuOpen((open) => !open);
         }}
-        aria-expanded={drawerOpen}
+        aria-expanded={menuOpen}
         aria-haspopup="dialog"
-        aria-label="Open menu and appearance"
-        className="flex size-11 cursor-pointer items-center justify-center rounded-xl border border-separator-border bg-background-primary-default text-text-primary shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-default active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring md:hidden"
+        aria-label="Menu and notifications"
+        className={cx(
+          'relative flex size-11 cursor-pointer items-center justify-center rounded-xl border border-separator-border bg-background-primary-default text-text-primary shadow-xs transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-default active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+          menuOpen && 'z-[55]'
+        )}
       >
         <RiMore2Fill className="size-4.5" aria-hidden="true" />
+        {notificationCount > 0 ? (
+          <span
+            aria-hidden="true"
+            className="absolute right-1.5 top-1.5 flex size-4 items-center justify-center rounded-full bg-brand-forest text-[10px] font-bold leading-none text-brand-forest-ink tabular-nums"
+          >
+            {notificationCount}
+          </span>
+        ) : null}
       </button>
 
-      {/* Notification Backdrop & Spring-Bounce Floating Popover Anchored to Bell */}
+      {/* Shared Dim Backdrop */}
       <AnimatePresence>
-        {notifOpen ? (
-          <>
-            <motion.div
-              key="notif-backdrop"
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.2, ease: EASE_OUT }}
-              onClick={() => setNotifOpen(false)}
-              className="fixed inset-0 z-50 bg-black/15"
-            />
-            <motion.div
-              key="notif-popover"
-              role="dialog"
-              aria-label="Studio updates"
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.14, y: -10 }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.16, y: -8 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0.15 }
-                  : { type: 'spring', stiffness: 210, damping: 16, mass: 0.9 }
-              }
-              className="origin-[calc(100%-74px)_-12px] md:origin-[calc(100%-22px)_-12px] absolute right-0 top-[calc(100%+10px)] z-[60] w-[276px] rounded-[20px] border border-separator-border bg-background-primary-default p-3 shadow-xl"
-            >
-              <div className="flex items-center justify-between border-b border-separator-border px-1 pb-2">
-                <span className="text-xs font-semibold text-text-primary">Updates</span>
-                <button
-                  type="button"
-                  onClick={() => setNotifOpen(false)}
-                  aria-label="Close notifications"
-                  className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                >
-                  <RiCloseLine className="size-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div className="mt-2 space-y-1.5">
-                <Link
-                  href="/pop-ups"
-                  onClick={() => setNotifOpen(false)}
-                  className="flex items-center justify-between gap-2.5 rounded-xl bg-background-secondary-default px-3 py-2.5 transition-colors duration-150 hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-text-primary">
-                      {activeEvent ? activeEvent.title : 'Pop-up Showcases'}
-                    </p>
-                    <p className="truncate text-xs text-text-secondary tabular-nums">
-                      {activeEvent
-                        ? `${formatEventDateDdMmmYy(activeEvent.startDate)} · ${formatTimeRange12Hour(activeEvent.startTime, activeEvent.endTime)}`
-                        : 'View upcoming schedule'}
-                    </p>
-                  </div>
-                  <RiCalendarEventLine
-                    className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  href="/nail-studio"
-                  onClick={() => setNotifOpen(false)}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-3 py-2.5 transition-colors duration-150 hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-text-primary">
-                      Weekend Nail Slots
-                    </p>
-                    <p className="truncate text-xs text-text-secondary">Bookings open</p>
-                  </div>
-                  <RiSparklingLine
-                    className="size-4 shrink-0 text-brand-gold-ink"
-                    aria-hidden="true"
-                  />
-                </Link>
-
-                <Link
-                  href="/jewellery"
-                  onClick={() => setNotifOpen(false)}
-                  className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-3 py-2.5 transition-colors duration-150 hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                >
-                  <div className="min-w-0">
-                    <p className="truncate text-xs font-semibold text-text-primary">
-                      Curated Jewels
-                    </p>
-                    <p className="truncate text-xs text-text-secondary">Sale &amp; new drops</p>
-                  </div>
-                  <RiPriceTag3Line
-                    className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
-                    aria-hidden="true"
-                  />
-                </Link>
-              </div>
-            </motion.div>
-          </>
+        {bagOpen || menuOpen ? (
+          <motion.div
+            key="header-popover-backdrop"
+            aria-hidden="true"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.2, ease: EASE_OUT }}
+            onClick={() => {
+              setBagOpen(false);
+              setMenuOpen(false);
+            }}
+            className="fixed inset-0 z-50 bg-black/15"
+          />
         ) : null}
       </AnimatePresence>
 
-      {/* Right Slide-Over Boutique Drawer (3-Dot Menu) */}
+      {/* Floating Bag / Saved Pieces Popover Card */}
       <AnimatePresence>
-        {drawerOpen ? (
-          <>
-            <motion.div
-              key="drawer-backdrop"
-              aria-hidden="true"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.22, ease: EASE_OUT }}
-              onClick={() => setDrawerOpen(false)}
-              className="fixed inset-0 z-50 bg-black/35 md:hidden"
-            />
-            <motion.aside
-              key="drawer-panel"
-              role="dialog"
-              aria-modal="true"
-              aria-label="Boutique menu"
-              initial={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { x: '100%' }}
-              transition={prefersReducedMotion ? { duration: 0.15 } : { duration: 0.28, ease: EASE_OUT }}
-              className="fixed inset-y-0 right-0 z-[60] flex w-[82%] max-w-xs flex-col justify-between border-l border-separator-border bg-background-primary-default p-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] shadow-2xl md:hidden"
-            >
-              <div className="space-y-5 overflow-y-auto">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="font-serif text-2xl font-semibold leading-none text-text-primary">
-                      Shyama
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-brand-gold-ink">
-                      by Krishna Panchal
-                    </p>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setDrawerOpen(false)}
-                    aria-label="Close menu"
-                    className="flex size-11 cursor-pointer items-center justify-center rounded-xl bg-background-secondary-default text-text-primary transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                  >
-                    <RiCloseLine className="size-5" aria-hidden="true" />
-                  </button>
-                </div>
+        {bagOpen ? (
+          <motion.div
+            key="bag-popover"
+            role="dialog"
+            aria-label="Saved pieces"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.14, y: -10 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.16, y: -8 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.15 }
+                : { type: 'spring', stiffness: 220, damping: 17, mass: 0.9 }
+            }
+            className="origin-[calc(100%-74px)_-12px] absolute right-0 top-[calc(100%+10px)] z-[60] w-[280px] rounded-[22px] border border-separator-border bg-background-primary-default p-3.5 shadow-xl"
+          >
+            <div className="flex items-center justify-between border-b border-separator-border px-0.5 pb-2">
+              <span className="text-xs font-semibold text-text-primary">Saved Pieces</span>
+              <button
+                type="button"
+                onClick={() => setBagOpen(false)}
+                aria-label="Close saved pieces"
+                className="flex size-7 cursor-pointer items-center justify-center rounded-lg text-text-tertiary transition-colors hover:bg-background-secondary-default hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                <RiCloseLine className="size-4" aria-hidden="true" />
+              </button>
+            </div>
 
-                {/* Appearance Switch inside 3-dot Menu */}
-                <div className="flex items-center justify-between rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 py-2.5">
-                  <span className="text-xs font-semibold text-text-primary">Appearance</span>
-                  <ThemeToggle appearance="segmented" size="small" />
-                </div>
-
-                <nav aria-label="Menu links" className="space-y-1">
-                  {DRAWER_LINKS.map(({ href, label, Icon }) => {
-                    const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-                    return (
-                      <Link
-                        key={href}
-                        href={href}
-                        onClick={() => setDrawerOpen(false)}
-                        className={cx(
-                          'flex min-h-11 items-center gap-3 rounded-xl px-3 text-body-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                          active
-                            ? 'bg-background-secondary-default font-semibold text-brand-forest dark:text-brand-gold-soft'
-                            : 'text-text-secondary hover:bg-background-secondary-default/60 hover:text-text-primary'
+            {savedCount > 0 ? (
+              <div className="mt-2.5 space-y-2">
+                {wishlistItems.slice(0, 3).map((item) => {
+                  const prod = item.product;
+                  const price = prod?.variants[0]?.salePriceInr ?? prod?.variants[0]?.priceInr;
+                  return (
+                    <Link
+                      key={item.id}
+                      href={prod ? `/jewellery/${prod.slug}` : '/jewellery'}
+                      onClick={() => setBagOpen(false)}
+                      className="flex items-center gap-2.5 rounded-xl bg-background-secondary-default p-2 transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                    >
+                      <div className="relative size-10 shrink-0 overflow-hidden rounded-lg bg-background-tertiary-default">
+                        {prod?.images[0] ? (
+                          <Image
+                            src={prod.images[0]}
+                            alt={prod.name}
+                            fill
+                            sizes="40px"
+                            className="object-cover"
+                          />
+                        ) : (
+                          <div className="flex size-full items-center justify-center">
+                            <RiDiamondLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
+                          </div>
                         )}
-                      >
-                        <Icon className="size-4.5 shrink-0" aria-hidden="true" />
-                        <span>{label}</span>
-                      </Link>
-                    );
-                  })}
-                </nav>
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold text-text-primary">
+                          {prod?.name ?? 'Jewellery piece'}
+                        </p>
+                        {price !== undefined ? (
+                          <p className="text-xs font-medium text-brand-gold-ink tabular-nums">
+                            {formatCurrency(price)}
+                          </p>
+                        ) : null}
+                      </div>
+                      <RiArrowRightLine className="size-3.5 shrink-0 text-text-tertiary" aria-hidden="true" />
+                    </Link>
+                  );
+                })}
+                <Link
+                  href="/account"
+                  onClick={() => setBagOpen(false)}
+                  className="mt-1 flex h-10 w-full items-center justify-center rounded-full bg-brand-forest text-xs font-semibold text-brand-forest-ink transition-colors hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                >
+                  View Wishlist &amp; Enquiries
+                </Link>
               </div>
-
-              <div className="space-y-3 border-t border-separator-border pt-4">
-                <div className="grid grid-cols-3 gap-2">
-                  <a
-                    href={`tel:${krishnaPhone}`}
-                    aria-label="Call Shyama Studio"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-background-secondary-default text-xs font-medium text-text-primary transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+            ) : (
+              <div className="mt-3 space-y-2.5 text-center">
+                <p className="text-xs text-text-secondary">
+                  {signedIn
+                    ? 'Save jewellery pieces while browsing'
+                    : 'Sign in or browse jewellery to save favourites'}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <Link
+                    href="/jewellery"
+                    onClick={() => setBagOpen(false)}
+                    className="flex h-10 items-center justify-center rounded-full bg-brand-forest text-xs font-semibold text-brand-forest-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                   >
-                    <RiPhoneLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                    <span>Call</span>
-                  </a>
-                  <a
-                    href={`https://wa.me/${krishnaWhatsappDigits}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="WhatsApp Shyama Studio"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-background-secondary-default text-xs font-medium text-text-primary transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+                    Browse
+                  </Link>
+                  <Link
+                    href="/account"
+                    onClick={() => setBagOpen(false)}
+                    className="flex h-10 items-center justify-center rounded-full border border-border-button-default bg-background-secondary-default text-xs font-medium text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                   >
-                    <RiWhatsappLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                    <span>Chat</span>
-                  </a>
-                  <a
-                    href={krishnaInstagramUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Instagram Shyama Studio"
-                    className="flex h-11 items-center justify-center gap-1.5 rounded-xl bg-background-secondary-default text-xs font-medium text-text-primary transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
-                  >
-                    <RiInstagramLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                    <span>IG</span>
-                  </a>
+                    Account
+                  </Link>
                 </div>
-                <p className="text-center text-xs text-text-tertiary">
-                  Design &amp; Developed by Priyank Panchal
+              </div>
+            )}
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+
+      {/* Floating Apple Pull-Down Menu Card from ⋮ (Includes Notifications + Navigation + Theme) */}
+      <AnimatePresence>
+        {menuOpen ? (
+          <motion.div
+            key="menu-popover"
+            role="dialog"
+            aria-label="Menu and notifications"
+            initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.14, y: -10 }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.16, y: -8 }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.15 }
+                : { type: 'spring', stiffness: 210, damping: 16, mass: 0.9 }
+            }
+            className="origin-[calc(100%-22px)_-12px] absolute right-0 top-[calc(100%+10px)] z-[60] max-h-[80vh] w-[288px] overflow-y-auto rounded-[24px] border border-separator-border bg-background-primary-default p-3.5 shadow-2xl"
+          >
+            {/* Header + Theme Row */}
+            <div className="flex items-center justify-between gap-2 border-b border-separator-border pb-2.5">
+              <div>
+                <p className="font-serif text-lg font-semibold leading-none text-text-primary">
+                  Shyama
+                </p>
+                <p className="mt-0.5 text-[11px] font-medium text-brand-gold-ink">
+                  by Krishna Panchal
                 </p>
               </div>
-            </motion.aside>
-          </>
+              <ThemeToggle appearance="segmented" size="small" />
+            </div>
+
+            {/* Notifications Section Inside Menu */}
+            <div className="mt-3 space-y-1.5">
+              <p className="px-1 text-[11px] font-semibold text-text-tertiary">Notifications</p>
+              <Link
+                href="/pop-ups"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between gap-2.5 rounded-xl bg-background-secondary-default px-2.5 py-2 transition-colors hover:bg-background-secondary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-text-primary">
+                    {activeEvent ? activeEvent.title : 'Pop-up Showcases'}
+                  </p>
+                  <p className="truncate text-[11px] text-text-secondary tabular-nums">
+                    {activeEvent
+                      ? `${formatEventDateDdMmmYy(activeEvent.startDate)} · ${formatTimeRange12Hour(activeEvent.startTime, activeEvent.endTime)}`
+                      : 'Schedule live'}
+                  </p>
+                </div>
+                <RiCalendarEventLine
+                  className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
+                  aria-hidden="true"
+                />
+              </Link>
+
+              <Link
+                href="/nail-studio"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-text-primary">
+                    Weekend Nail Slots
+                  </p>
+                  <p className="truncate text-[11px] text-text-secondary">Bookings open</p>
+                </div>
+                <RiSparklingLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
+              </Link>
+
+              <Link
+                href="/jewellery"
+                onClick={() => setMenuOpen(false)}
+                className="flex items-center justify-between gap-2.5 rounded-xl border border-separator-border bg-background-full px-2.5 py-2 transition-colors hover:bg-background-secondary-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
+              >
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-semibold text-text-primary">Curated Jewels</p>
+                  <p className="truncate text-[11px] text-text-secondary">Sale &amp; new drops</p>
+                </div>
+                <RiPriceTag3Line
+                  className="size-4 shrink-0 text-brand-forest dark:text-brand-gold-soft"
+                  aria-hidden="true"
+                />
+              </Link>
+            </div>
+
+            {/* Navigation Links */}
+            <nav aria-label="Menu navigation" className="mt-3 space-y-0.5 border-t border-separator-border pt-2.5 md:hidden">
+              {DRAWER_LINKS.map(({ href, label, Icon }) => {
+                const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
+                return (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className={cx(
+                      'flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                      active
+                        ? 'bg-background-secondary-default font-semibold text-brand-forest dark:text-brand-gold-soft'
+                        : 'text-text-secondary hover:bg-background-secondary-default/60 hover:text-text-primary'
+                    )}
+                  >
+                    <Icon className="size-4 shrink-0" aria-hidden="true" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+
+            {/* Footer Orbs + Credit */}
+            <div className="mt-3 flex items-center justify-between border-t border-separator-border pt-2.5">
+              <p className="text-[11px] text-text-tertiary">By Priyank Panchal</p>
+              <div className="flex items-center gap-1.5">
+                <a
+                  href={`tel:${krishnaPhone}`}
+                  aria-label="Call Shyama Studio"
+                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                >
+                  <RiPhoneLine className="size-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={`https://wa.me/${krishnaWhatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="WhatsApp Shyama Studio"
+                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                >
+                  <RiWhatsappLine className="size-3.5" aria-hidden="true" />
+                </a>
+                <a
+                  href={krishnaInstagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram Shyama Studio"
+                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                >
+                  <RiInstagramLine className="size-3.5" aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </motion.div>
         ) : null}
       </AnimatePresence>
     </div>
