@@ -12,6 +12,15 @@ import type {
   UserDto,
 } from '@shyama/shared';
 import type { JewelleryCollection } from '@shyama/shared';
+import {
+  getShowcaseEvents,
+  SHOWCASE_CATEGORIES,
+  SHOWCASE_GALLERY,
+  SHOWCASE_NAIL_PORTFOLIO,
+  SHOWCASE_NAIL_SERVICES,
+  SHOWCASE_PRODUCTS,
+  SHOWCASE_SETTINGS,
+} from './showcase-data';
 
 const DEFAULT_META: PaginationMeta = {
   page: 1,
@@ -54,7 +63,10 @@ export function toIstIsoTimestamp(dateStr: string, timeStr: string): string {
 
 export async function fetchCategories(): Promise<CategoryDto[]> {
   const res = await safeGetJson<ApiResponse<CategoryDto[]>>('/api/customer/v1/categories');
-  return res?.success ? res.data : [];
+  if (res?.success && res.data.length > 0) {
+    return res.data;
+  }
+  return SHOWCASE_CATEGORIES;
 }
 
 export async function fetchProducts(params: {
@@ -76,9 +88,30 @@ export async function fetchProducts(params: {
   const res = await safeGetJson<ApiResponse<PublicProductDto[]>>(
     `/api/customer/v1/products${qs}`
   );
+  if (res?.success && res.data.length > 0) {
+    return { items: res.data, meta: res.meta ?? DEFAULT_META };
+  }
+
+  // Fallback to cohesive studio showcase data when backend is unconfigured or unseeded
+  const q = params.search?.trim().toLowerCase() ?? '';
+  const filtered = SHOWCASE_PRODUCTS.filter((prod) => {
+    const colOk = !params.collection || prod.collection === params.collection;
+    const catOk =
+      !params.categorySlug ||
+      params.categorySlug === 'all' ||
+      prod.category?.slug === params.categorySlug;
+    const saleOk = !params.saleOnly || prod.variants.some((v) => v.salePriceInr !== undefined);
+    const searchOk =
+      !q ||
+      prod.name.toLowerCase().includes(q) ||
+      prod.description.toLowerCase().includes(q) ||
+      prod.variants.some((v) => v.sku.toLowerCase().includes(q));
+    return colOk && catOk && saleOk && searchOk;
+  });
+
   return {
-    items: res?.success ? res.data : [],
-    meta: res?.meta ?? DEFAULT_META,
+    items: filtered.slice(0, params.limit ?? 12),
+    meta: { page: 1, limit: params.limit ?? 12, total: filtered.length, totalPages: 1 },
   };
 }
 
@@ -86,7 +119,8 @@ export async function fetchProductBySlug(slug: string): Promise<PublicProductDto
   const res = await safeGetJson<ApiResponse<{ product: PublicProductDto }>>(
     `/api/customer/v1/products/${encodeURIComponent(slug)}`
   );
-  return res?.success ? res.data.product : null;
+  if (res?.success) return res.data.product;
+  return SHOWCASE_PRODUCTS.find((p) => p.slug === slug) ?? null;
 }
 
 export async function fetchNailServices(params: {
@@ -104,9 +138,22 @@ export async function fetchNailServices(params: {
   const res = await safeGetJson<ApiResponse<NailServiceDto[]>>(
     `/api/customer/v1/nail-services${qs}`
   );
+  if (res?.success && res.data.length > 0) {
+    return { items: res.data, meta: res.meta ?? DEFAULT_META };
+  }
+
+  const q = params.search?.trim().toLowerCase() ?? '';
+  const filtered = SHOWCASE_NAIL_SERVICES.filter((svc) => {
+    const catOk = !params.category || svc.category === params.category;
+    const searchOk =
+      !q ||
+      svc.name.toLowerCase().includes(q) ||
+      svc.description.toLowerCase().includes(q);
+    return catOk && searchOk;
+  });
   return {
-    items: res?.success ? res.data : [],
-    meta: res?.meta ?? DEFAULT_META,
+    items: filtered.slice(0, params.limit ?? 24),
+    meta: { page: 1, limit: params.limit ?? 24, total: filtered.length, totalPages: 1 },
   };
 }
 
@@ -123,9 +170,16 @@ export async function fetchNailPortfolio(params: {
   const res = await safeGetJson<ApiResponse<NailPortfolioItemDto[]>>(
     `/api/customer/v1/nail-portfolio${qs}`
   );
+  if (res?.success && res.data.length > 0) {
+    return { items: res.data, meta: res.meta ?? DEFAULT_META };
+  }
+
+  const filtered = SHOWCASE_NAIL_PORTFOLIO.filter(
+    (item) => !params.category || item.category === params.category
+  );
   return {
-    items: res?.success ? res.data : [],
-    meta: res?.meta ?? DEFAULT_META,
+    items: filtered.slice(0, params.limit ?? 24),
+    meta: { page: 1, limit: params.limit ?? 24, total: filtered.length, totalPages: 1 },
   };
 }
 
@@ -140,9 +194,30 @@ export async function fetchPopUpEvents(params: {
     limit: params.limit ?? 20,
   });
   const res = await safeGetJson<ApiResponse<PopUpEventDto[]>>(`/api/customer/v1/events${qs}`);
+  if (res?.success && res.data.length > 0) {
+    return { items: res.data, meta: res.meta ?? DEFAULT_META };
+  }
+
+  const q = params.search?.trim().toLowerCase() ?? '';
+  const allEvents = getShowcaseEvents();
+  const filtered = allEvents.filter((ev) => {
+    const bucketOk =
+      !params.bucket ||
+      params.bucket === 'all' ||
+      (params.bucket === 'upcoming'
+        ? ev.status === 'Upcoming' || ev.status === 'Live'
+        : ev.status === 'Completed' || ev.status === 'Cancelled');
+    const searchOk =
+      !q ||
+      ev.title.toLowerCase().includes(q) ||
+      ev.venue.toLowerCase().includes(q) ||
+      ev.address.toLowerCase().includes(q);
+    return bucketOk && searchOk;
+  });
+
   return {
-    items: res?.success ? res.data : [],
-    meta: res?.meta ?? DEFAULT_META,
+    items: filtered.slice(0, params.limit ?? 20),
+    meta: { page: 1, limit: params.limit ?? 20, total: filtered.length, totalPages: 1 },
   };
 }
 
@@ -155,9 +230,16 @@ export async function fetchGalleryItems(params: {
     limit: params.limit ?? 24,
   });
   const res = await safeGetJson<ApiResponse<GalleryItemDto[]>>(`/api/customer/v1/gallery${qs}`);
+  if (res?.success && res.data.length > 0) {
+    return { items: res.data, meta: res.meta ?? DEFAULT_META };
+  }
+
+  const filtered = SHOWCASE_GALLERY.filter(
+    (item) => !params.category || item.category === params.category
+  );
   return {
-    items: res?.success ? res.data : [],
-    meta: res?.meta ?? DEFAULT_META,
+    items: filtered.slice(0, params.limit ?? 24),
+    meta: { page: 1, limit: params.limit ?? 24, total: filtered.length, totalPages: 1 },
   };
 }
 
@@ -165,7 +247,7 @@ export async function fetchPublicSettings(): Promise<PublicBusinessSettingsDto |
   const res = await safeGetJson<ApiResponse<{ settings: PublicBusinessSettingsDto }>>(
     '/api/customer/v1/settings/public'
   );
-  return res?.success ? res.data.settings : null;
+  return res?.success ? res.data.settings : SHOWCASE_SETTINGS;
 }
 
 export async function fetchCustomerSession(): Promise<UserDto | null> {

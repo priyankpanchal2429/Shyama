@@ -1,6 +1,4 @@
-import Image from 'next/image';
 import Link from 'next/link';
-import { BRAND_METADATA } from '@shyama/shared';
 import { cx } from '@/utils/cx';
 
 interface BrandLogoProps {
@@ -12,97 +10,49 @@ interface BrandLogoProps {
   width?: number;
   height?: number;
   priority?: boolean;
+  subtitle?: string;
 }
 
 /**
- * Renders the official Shyama Nails & Jewels transparent logo without distortion,
- * preserving exact emblem & wordmark proportions across light, dark, and forest surfaces.
+ * Renders the refined editorial Shyama wordmark ("Shyama" + "by Krishna Panchal").
+ * Automatically pairs light/dark or Forest Green header contrast without image boxes.
  */
 export function BrandLogo({
-  src = process.env.NEXT_PUBLIC_BRAND_LOGO_URL || BRAND_METADATA.defaultLogoPath,
-  alt = BRAND_METADATA.businessName,
   href = '/',
   surface = 'auto',
   className,
-  width = 148,
-  height = 62,
-  priority = false,
+  subtitle = 'by Krishna Panchal',
 }: BrandLogoProps) {
-  const isOfficialLocalLogo =
-    !src ||
-    src === BRAND_METADATA.defaultLogoPath ||
-    src === BRAND_METADATA.defaultLightLogoPath ||
-    src === '/brand/logo-placeholder.svg' ||
-    src === '/brand/admin-logo-placeholder.svg';
+  const onDarkSurface = surface === 'dark';
 
-  const imgClass = cx('h-10 w-auto object-contain select-none', className);
+  const wordmark = (
+    <span className={cx('inline-flex flex-col leading-none select-none', className)}>
+      <span
+        className={cx(
+          'font-serif text-[26px] font-semibold leading-none tracking-[-0.015em] sm:text-[28px]',
+          onDarkSurface ? 'text-white' : 'text-text-primary'
+        )}
+      >
+        Shyama
+      </span>
+      <span
+        className={cx(
+          'mt-0.5 text-[10.5px] font-medium tracking-[0.06em]',
+          onDarkSurface ? 'text-[#DFC78F]' : 'text-brand-gold-ink'
+        )}
+      >
+        {subtitle}
+      </span>
+    </span>
+  );
 
-  let content: React.ReactNode;
-  if (isOfficialLocalLogo) {
-    if (surface === 'dark') {
-      content = (
-        <Image
-          src={BRAND_METADATA.defaultLightLogoPath}
-          alt={alt}
-          width={width}
-          height={height}
-          priority={priority}
-          className={imgClass}
-        />
-      );
-    } else if (surface === 'light') {
-      content = (
-        <Image
-          src={BRAND_METADATA.defaultLogoPath}
-          alt={alt}
-          width={width}
-          height={height}
-          priority={priority}
-          className={imgClass}
-        />
-      );
-    } else {
-      content = (
-        <>
-          <Image
-            src={BRAND_METADATA.defaultLogoPath}
-            alt={alt}
-            width={width}
-            height={height}
-            priority={priority}
-            className={cx(imgClass, 'theme-logo-light')}
-          />
-          <Image
-            src={BRAND_METADATA.defaultLightLogoPath}
-            alt={alt}
-            width={width}
-            height={height}
-            priority={priority}
-            className={cx(imgClass, 'theme-logo-dark')}
-          />
-        </>
-      );
-    }
-  } else {
-    content = (
-      <Image
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        priority={priority}
-        className={imgClass}
-      />
-    );
-  }
-
-  if (!href) return <span className="inline-flex items-center">{content}</span>;
+  if (!href) return wordmark;
   return (
     <Link
       href={href}
       className="inline-flex items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     >
-      {content}
+      {wordmark}
     </Link>
   );
 }

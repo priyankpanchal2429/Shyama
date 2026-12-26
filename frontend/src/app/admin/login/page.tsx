@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, type FormEvent } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { RiEyeLine, RiEyeOffLine, RiLockPasswordLine, RiMailLine } from '@remixicon/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
@@ -46,7 +45,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background-full px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-separator-border bg-background-secondary-default p-8 shadow-sm">
         <div className="flex items-center justify-between">
-          <BrandLogo href="/admin" alt="Shyama Admin" />
+          <BrandLogo href="/admin" subtitle="Admin Console" />
           <ThemeToggle appearance="segmented" size="small" />
         </div>
 
@@ -126,15 +125,6 @@ export default function AdminLoginPage() {
             {submitting ? 'Signing in...' : 'Sign In'}
           </button>
         </form>
-
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="text-caption-1-medium text-text-secondary hover:text-text-primary"
-          >
-            Back to storefront
-          </Link>
-        </div>
       </div>
     </div>
   );

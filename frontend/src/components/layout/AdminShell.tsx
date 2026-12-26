@@ -11,7 +11,6 @@ import {
   RiCustomerService2Line,
   RiDashboardLine,
   RiDiamondLine,
-  RiExternalLinkLine,
   RiFolder3Line,
   RiGalleryLine,
   RiGroupLine,
@@ -37,7 +36,6 @@ import { SearchField } from '@/components/base/search-field/search-field';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
-import { NavButton } from '@/components/ui/NavButton';
 import { fetchAdminMe, logoutAdmin } from '@/lib/admin-api';
 import type { AdminDto, AdminPermission } from '@shyama/shared';
 import { cx } from '@/utils/cx';
@@ -252,7 +250,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {/* BoardUI Floating Desktop Sidebar */}
         <aside className="hidden w-[264px] shrink-0 flex-col rounded-3xl bg-background-primary-default p-4 shadow-sidebar lg:flex">
           <div className="flex items-center justify-between border-b border-separator-border pb-4">
-            <BrandLogo href="/admin" alt="Shyama Admin" />
+            <BrandLogo href="/admin" subtitle="Admin Studio" />
           </div>
 
           <div className="pt-3">
@@ -331,7 +329,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 </Drawer>
               </DrawerTrigger>
 
-              <BrandLogo href="/admin" alt="Shyama Admin" />
+              <BrandLogo href="/admin" subtitle="Admin Studio" />
             </div>
 
             <div className="hidden items-center gap-3 lg:flex">
@@ -387,15 +385,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
               <div className="lg:hidden">
                 <ThemeToggle appearance="segmented" size="small" />
               </div>
-              <NavButton
-                href="/"
-                variant="secondary"
-                size="small"
-                trailingIcon={RiExternalLinkLine}
-                className="rounded-full px-3"
-              >
-                Storefront
-              </NavButton>
             </div>
           </header>
 

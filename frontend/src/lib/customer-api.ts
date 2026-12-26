@@ -9,6 +9,7 @@ import type {
   UserDto,
   WishlistItemDto,
 } from '@shyama/shared';
+import { getShowcaseSlots } from './showcase-data';
 
 export type ApiCallResult<T> =
   | { ok: true; data: T }
@@ -128,6 +129,9 @@ export async function changeCustomerPassword(payload: {
 }
 
 export async function fetchAvailableSlots(date: string, serviceId: string) {
+  if (serviceId.startsWith('demo-')) {
+    return { ok: true as const, data: getShowcaseSlots(date) };
+  }
   const qs = new URLSearchParams({ date, serviceId }).toString();
   return requestCustomerApi<AvailableTimeSlotDto[]>(`/availability/slots?${qs}`);
 }
