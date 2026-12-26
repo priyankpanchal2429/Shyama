@@ -138,7 +138,7 @@ export default function AdminLoginPage() {
         {/* Right Sign-In Workspace */}
         <main className="flex flex-col justify-between px-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1rem,env(safe-area-inset-top))] sm:px-8 sm:py-8 lg:col-span-7 lg:px-12">
           {/* Top Utility Row */}
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 lg:justify-end">
             <div className="flex items-center gap-2.5 lg:hidden">
               <div className="size-10 overflow-hidden rounded-xl border border-separator-border bg-background-primary-default shadow-xs">
                 <Image
@@ -154,10 +154,6 @@ export default function AdminLoginPage() {
                 <p className="mt-0.5 text-xs font-medium text-brand-gold-ink">Admin Console</p>
               </div>
             </div>
-
-            <span className="hidden text-xs font-medium text-brand-gold-ink lg:inline-block">
-              Private Staff Portal
-            </span>
 
             <ThemeToggle appearance="segmented" size="small" />
           </div>
