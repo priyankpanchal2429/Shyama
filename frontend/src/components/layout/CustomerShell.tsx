@@ -5,17 +5,27 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   RiAddLine,
+  RiCalendarEventFill,
   RiCalendarEventLine,
+  RiDiamondFill,
   RiDiamondLine,
+  RiHome5Fill,
   RiHome5Line,
   RiInstagramLine,
   RiPhoneLine,
+  RiSparklingFill,
   RiSparklingLine,
+  RiUser3Fill,
   RiUser3Line,
   RiWhatsappLine,
 } from '@remixicon/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import {
+  CustomerLiquidDock,
+  type DockNavItem,
+} from '@/components/layout/CustomerLiquidDock';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { InstallAppPrompt } from '@/components/pwa/InstallAppPrompt';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
@@ -23,13 +33,37 @@ import { PullToRefresh } from '@/components/pwa/PullToRefresh';
 import { NavButton } from '@/components/ui/NavButton';
 import { cx } from '@/utils/cx';
 
-const NAV_ITEMS = [
-  { href: '/', label: 'Home', mobileLabel: 'Home', Icon: RiHome5Line },
-  { href: '/nail-studio', label: 'Nail Studio', mobileLabel: 'Nails', Icon: RiSparklingLine },
-  { href: '/jewellery', label: 'Jewellery', mobileLabel: 'Jewels', Icon: RiDiamondLine },
-  { href: '/pop-ups', label: 'Pop-ups', mobileLabel: 'Pop-ups', Icon: RiCalendarEventLine },
-  { href: '/account', label: 'My Account', mobileLabel: 'Account', Icon: RiUser3Line },
-] as const;
+const NAV_ITEMS: readonly DockNavItem[] = [
+  { href: '/', label: 'Home', mobileLabel: 'Home', Icon: RiHome5Line, ActiveIcon: RiHome5Fill },
+  {
+    href: '/nail-studio',
+    label: 'Nail Studio',
+    mobileLabel: 'Nails',
+    Icon: RiSparklingLine,
+    ActiveIcon: RiSparklingFill,
+  },
+  {
+    href: '/jewellery',
+    label: 'Jewellery',
+    mobileLabel: 'Jewels',
+    Icon: RiDiamondLine,
+    ActiveIcon: RiDiamondFill,
+  },
+  {
+    href: '/pop-ups',
+    label: 'Pop-ups',
+    mobileLabel: 'Pop-ups',
+    Icon: RiCalendarEventLine,
+    ActiveIcon: RiCalendarEventFill,
+  },
+  {
+    href: '/account',
+    label: 'My Account',
+    mobileLabel: 'Account',
+    Icon: RiUser3Line,
+    ActiveIcon: RiUser3Fill,
+  },
+];
 
 const CURVED_HEADER_ROUTES = new Set([
   '/',
@@ -42,6 +76,7 @@ const CURVED_HEADER_ROUTES = new Set([
 
 export function CustomerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const prefersReducedMotion = useReducedMotion();
 
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
@@ -85,37 +120,51 @@ export function CustomerShell({ children }: { children: ReactNode }) {
             <BrandLogo priority />
           </div>
 
-          {/* Segmented Pill Desktop Navigation with RemixIcons */}
-          <nav
-            aria-label="Primary navigation"
-            className="hidden items-center gap-1 rounded-full border border-separator-border bg-background-secondary-default p-1 md:flex"
-          >
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.Icon;
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cx(
-                    'inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-body-medium transition-colors duration-150',
-                    active
-                      ? 'bg-brand-forest text-brand-forest-ink shadow-2xs'
-                      : 'text-text-secondary hover:bg-background-primary-default/70 hover:text-text-primary'
-                  )}
-                >
-                  <Icon
+          {/* Segmented Liquid Pill Desktop Navigation with Spring Glide */}
+          <LayoutGroup id="customer-desktop-nav">
+            <nav
+              aria-label="Primary navigation"
+              className="hidden items-center gap-1 rounded-full border border-separator-border bg-background-secondary-default/80 p-1 backdrop-blur-md md:flex"
+            >
+              {NAV_ITEMS.map((item) => {
+                const active = isActive(item.href);
+                const Glyph = active ? item.ActiveIcon : item.Icon;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
                     className={cx(
-                      'size-4 shrink-0',
-                      active ? 'text-brand-forest-ink' : 'text-foreground-icon-secondary'
+                      'relative inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-body-medium transition-colors duration-150',
+                      active
+                        ? 'text-brand-forest-ink'
+                        : 'text-text-secondary hover:text-text-primary'
                     )}
-                    aria-hidden="true"
-                  />
-                  <span>{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+                  >
+                    {active ? (
+                      <motion.span
+                        layoutId="desktop-active-nav-pill"
+                        transition={
+                          prefersReducedMotion
+                            ? { duration: 0 }
+                            : { type: 'spring', stiffness: 440, damping: 34 }
+                        }
+                        aria-hidden="true"
+                        className="absolute inset-0 rounded-full bg-brand-forest shadow-2xs"
+                      />
+                    ) : null}
+                    <Glyph
+                      className={cx(
+                        'relative z-10 size-4 shrink-0',
+                        active ? 'text-brand-forest-ink' : 'text-foreground-icon-secondary'
+                      )}
+                      aria-hidden="true"
+                    />
+                    <span className="relative z-10">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           {/* Right Controls */}
           <div className="flex items-center gap-2.5">
@@ -188,41 +237,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
       <InstallAppPrompt />
 
-      {/* Mobile Floating Pill Dock with Gliding Forest Indicator */}
-      <div
-        aria-label="Mobile navigation"
-        className="fixed inset-x-3 z-50 md:hidden"
-        style={{ bottom: 'calc(0.75rem + var(--shyama-safe-bottom))' }}
-      >
-        <nav className="rounded-[24px] border border-separator-border bg-background-primary-default/95 p-1.5 shadow-lg backdrop-blur-md">
-          <div className="relative grid grid-cols-5">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-2xl bg-brand-forest shadow-2xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-              style={{ transform: `translateX(${activeIdx * 100}%)` }}
-            />
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.Icon;
-              const active = isActive(item.href);
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cx(
-                    'relative z-10 flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition-colors duration-150 active:brightness-95',
-                    active ? 'text-brand-forest-ink' : 'text-text-tertiary hover:text-text-primary'
-                  )}
-                >
-                  <Icon className="size-4.5" aria-hidden="true" />
-                  <span className={cx('text-xs leading-none', active ? 'font-semibold' : 'font-normal')}>
-                    {item.mobileLabel}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </nav>
-      </div>
+      <CustomerLiquidDock items={NAV_ITEMS} activeIndex={activeIdx} />
     </div>
   );
 }
