@@ -26,17 +26,15 @@ interface CustomerLiquidDockProps {
   activeIndex: number;
 }
 
-const SPRING_CONFIG = {
-  stiffness: 420,
-  damping: 32,
-  mass: 0.85,
+const EASE_OUT_TRANSITION = {
+  duration: 0.24,
+  ease: [0.22, 1, 0.36, 1] as const,
 };
 
 /**
- * Apple HIG Liquid Glass floating bottom tab bar for the Customer PWA.
- * Features a translucent frosted dock over a scroll-edge fade band,
- * spring-driven droplet lens glide, horizontal touch scrubbing with haptic ticks,
- * and outline-to-filled icon swaps respecting prefers-reduced-motion.
+ * Floating bottom tab bar for the Customer PWA:
+ * Uses one calm cubic-bezier(0.22, 1, 0.36, 1) glide curve without overshoot springs,
+ * full-contrast 12px minimum labels, and horizontal touch scrubbing.
  */
 export function CustomerLiquidDock({ items, activeIndex }: CustomerLiquidDockProps) {
   const router = useRouter();
@@ -59,12 +57,15 @@ export function CustomerLiquidDock({ items, activeIndex }: CustomerLiquidDockPro
   });
 
   const rawIndex = useMotionValue(activeIndex);
-  const springIndex = useSpring(rawIndex, prefersReducedMotion ? { duration: 0 } : SPRING_CONFIG);
-  const pressScale = useSpring(pressing ? 1.07 : 1, { stiffness: 520, damping: 30 });
+  const springIndex = useSpring(
+    rawIndex,
+    prefersReducedMotion ? { duration: 0 } : { stiffness: 360, damping: 38, mass: 1 }
+  );
+  const pressScale = useSpring(pressing ? 0.98 : 1, { stiffness: 420, damping: 36 });
   const indexVelocity = useVelocity(springIndex);
 
   const xPercent = useTransform(springIndex, (v) => `${v * 100}%`);
-  const stretchScaleX = useTransform(indexVelocity, [-14, 0, 14], [1.14, 1, 1.14]);
+  const stretchScaleX = useTransform(indexVelocity, [-14, 0, 14], [1.03, 1, 1.03]);
   const combinedScaleX = useTransform(
     [pressScale, stretchScaleX],
     ([p, s]) => (prefersReducedMotion ? 1 : (p as number) * (s as number))
@@ -206,20 +207,16 @@ export function CustomerLiquidDock({ items, activeIndex }: CustomerLiquidDockPro
                 >
                   <motion.span
                     key={`${item.href}-${active ? 'fill' : 'line'}`}
-                    initial={active && !prefersReducedMotion ? { scale: 0.84 } : false}
-                    animate={{ scale: 1 }}
-                    transition={
-                      prefersReducedMotion
-                        ? { duration: 0 }
-                        : { type: 'spring', stiffness: 520, damping: 24 }
-                    }
+                    initial={active && !prefersReducedMotion ? { opacity: 0.7 } : false}
+                    animate={{ opacity: 1 }}
+                    transition={prefersReducedMotion ? { duration: 0 } : EASE_OUT_TRANSITION}
                     className="flex items-center justify-center"
                   >
-                    <Glyph className="size-5" aria-hidden="true" />
+                    <Glyph className="size-4.5" aria-hidden="true" />
                   </motion.span>
                   <span
                     className={cx(
-                      'text-[11px] leading-none',
+                      'text-xs leading-none',
                       active ? 'font-semibold' : 'font-medium'
                     )}
                   >

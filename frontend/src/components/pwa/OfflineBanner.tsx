@@ -11,7 +11,7 @@ export function OfflineBanner({ scope }: { scope: 'customer' | 'admin' }) {
     <div
       role="status"
       aria-live="polite"
-      className="border-b border-amber-500/30 bg-amber-500/15 px-4 py-2 text-center text-caption-1-medium text-amber-900 dark:text-amber-200"
+      className="border-b border-brand-gold/40 bg-background-secondary-default px-4 py-2 text-center text-caption-1-medium text-brand-gold-ink"
     >
       <span className="inline-flex items-center justify-center gap-2">
         <RiWifiOffLine className="size-4 shrink-0" aria-hidden="true" />

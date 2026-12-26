@@ -59,14 +59,14 @@ function FlipUnit({
 }) {
   const changed = previousValue !== value && flipTick > 0;
   const digitClasses = compact
-    ? 'font-semibold tracking-tight tabular-nums text-[19px] sm:text-title-2-semibold'
-    : 'font-semibold tracking-tight tabular-nums text-title-1-semibold sm:text-display-3-semibold';
+    ? 'font-semibold tabular-nums text-title-3-semibold sm:text-title-2-semibold'
+    : 'font-semibold tabular-nums text-title-1-semibold sm:text-display-3-semibold';
 
   return (
     <div className={cx('flex min-w-0 flex-col items-center', compact ? 'gap-1' : 'gap-1.5 sm:gap-2')}>
       <div
         className={cx(
-          'shyama-flip-perspective relative w-full min-w-0 select-none rounded-xl bg-brand-tile-dark text-brand-tile-dark-ink shadow-sm',
+          'shyama-flip-perspective relative w-full min-w-0 select-none rounded-xl bg-brand-forest text-brand-forest-ink shadow-xs',
           compact ? 'h-12 sm:h-14' : 'h-16 sm:h-24'
         )}
       >
@@ -94,7 +94,7 @@ function FlipUnit({
           <div
             key={`fold-${flipTick}-${value}`}
             aria-hidden="true"
-            className="shyama-flip-half shyama-flip-top animate-shyama-flip-top z-20 bg-brand-tile-dark bg-white/[0.05]"
+            className="shyama-flip-half shyama-flip-top animate-shyama-flip-top z-20 bg-brand-forest bg-white/[0.05]"
           >
             <div className={cx('flex h-[200%] w-full items-center justify-center', digitClasses)}>
               {previousValue}

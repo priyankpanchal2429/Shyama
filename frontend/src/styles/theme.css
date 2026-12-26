@@ -1097,7 +1097,7 @@
   --color-brand-tile-dark:    #161719;
   --color-brand-tile-dark-ink:#ffffff;
   --color-brand-gold:         #c5a059;
-  --color-brand-gold-ink:     #143125;
+  --color-brand-gold-ink:     #82601e;
   --color-brand-gold-soft:    #dfc78f;
   --color-brand-gold-subtle:  #eef5f1;
   --color-brand-cream:        #f8f5ef;
@@ -1132,6 +1132,42 @@
   --color-brand-gold-subtle:  rgb(20 49 37 / 0.5);
   --color-brand-cream:        #f8f5ef;
   --color-brand-cream-ink:    #143125;
+}
+
+/* Warm Cream + Sage Mist editorial ramp scoped to the Customer PWA */
+[data-shyama-customer-root] {
+  --color-background-full:              #f8f5ef;
+  --color-background-primary-default:   #ffffff;
+  --color-background-secondary-default: #eef5f1;
+  --color-background-secondary-hover:   #e2ede7;
+  --color-background-tertiary-default:  #efe9dc;
+  --color-text-primary:                 #14221b;
+  --color-text-secondary:               #58655e;
+  --color-text-tertiary:                #6d7a73;
+  --color-border-button-default:        rgb(20 49 37 / 0.10);
+  --color-border-button-hover:          rgb(20 49 37 / 0.20);
+  --color-separator-border:             rgb(20 49 37 / 0.08);
+  --color-separator-border-strong:      rgb(20 49 37 / 0.14);
+}
+
+.dark [data-shyama-customer-root] {
+  --color-background-full:              #111513;
+  --color-background-primary-default:   #19201c;
+  --color-background-inner-default:     rgb(25 32 28 / 0.85);
+  --color-background-primary-hover:     #202924;
+  --color-background-primary-active:    #26322b;
+  --color-background-secondary-default: #1e2b24;
+  --color-background-secondary-hover:   #24352c;
+  --color-background-tertiary-default:  #222b26;
+  --color-text-primary:                 #f5f2eb;
+  --color-text-secondary:               #a1afa7;
+  --color-text-tertiary:                #87968d;
+  --color-border-button-default:        rgb(255 255 255 / 0.10);
+  --color-border-button-hover:          rgb(255 255 255 / 0.20);
+  --color-separator-border:             rgb(255 255 255 / 0.09);
+  --color-separator-border-strong:      rgb(255 255 255 / 0.16);
+  --color-brand-forest:                 #1f4b38;
+  --color-brand-forest-ink:             #f8f5ef;
 }
 
 @theme inline {

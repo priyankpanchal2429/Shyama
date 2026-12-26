@@ -181,7 +181,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
       {errorMsg ? (
         <div
           role="alert"
-          className="mt-4 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-caption-1-medium text-red-700 dark:text-red-300"
+          className="mt-4 rounded-2xl border border-border-error-default/35 bg-background-tertiary-error/25 px-4 py-3 text-caption-1-medium text-text-error-primary"
         >
           {errorMsg}
         </div>
@@ -205,7 +205,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
             <label htmlFor="login-phone" className="block text-caption-1-medium text-text-primary">
               Registered Phone Number (+91 default)
             </label>
-            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5">
+            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 focus-within:border-brand-forest focus-within:ring-2 focus-within:ring-border-focus-ring/25">
               <RiPhoneLine className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
               <input
                 id="login-phone"
@@ -226,7 +226,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
             >
               Password
             </label>
-            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5">
+            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 focus-within:border-brand-forest focus-within:ring-2 focus-within:ring-border-focus-ring/25">
               <RiLockPasswordLine className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
               <input
                 id="login-password"
@@ -289,7 +289,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
               placeholder="Aarohi Mehta"
-              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -304,7 +304,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={regPhone}
               onChange={(e) => setRegPhone(e.target.value)}
               placeholder="9876543210"
-              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -319,7 +319,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={regDob}
               onChange={(e) => setRegDob(e.target.value)}
               placeholder="14-08-1998"
-              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary tabular-nums focus:outline-none"
+              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary tabular-nums focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -327,7 +327,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
             <label htmlFor="reg-password" className="block text-caption-1-medium text-text-primary">
               Create Password
             </label>
-            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5">
+            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 focus-within:border-brand-forest focus-within:ring-2 focus-within:ring-border-focus-ring/25">
               <input
                 id="reg-password"
                 type={showRegPass ? 'text' : 'password'}
@@ -374,7 +374,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={regOtpCode}
               onChange={(e) => setRegOtpCode(e.target.value)}
               placeholder="123456"
-              className="h-12 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-4 text-center text-title-3-semibold tracking-[0.35em] text-text-primary tabular-nums focus:outline-none"
+              className="h-12 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-4 text-center text-title-3-semibold tracking-[0.35em] text-text-primary tabular-nums focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -415,7 +415,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={forgotPhone}
               onChange={(e) => setForgotPhone(e.target.value)}
               placeholder="+91 98765 43210"
-              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -444,7 +444,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={forgotOtpCode}
               onChange={(e) => setForgotOtpCode(e.target.value)}
               placeholder="123456"
-              className="h-12 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-4 text-center text-title-3-semibold tracking-[0.35em] text-text-primary tabular-nums focus:outline-none"
+              className="h-12 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-4 text-center text-title-3-semibold tracking-[0.35em] text-text-primary tabular-nums focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>
 
@@ -452,7 +452,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
             <label htmlFor="forgot-new-pw" className="block text-caption-1-medium text-text-primary">
               New Password
             </label>
-            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5">
+            <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 focus-within:border-brand-forest focus-within:ring-2 focus-within:ring-border-focus-ring/25">
               <input
                 id="forgot-new-pw"
                 type={showForgotPass ? 'text' : 'password'}

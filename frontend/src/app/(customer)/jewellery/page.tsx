@@ -281,7 +281,7 @@ function JewelleryContent() {
   const qvSaved = quickViewProduct ? wishlistIds.has(quickViewProduct.id) : false;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-5 pb-8 md:space-y-6 md:px-6 md:py-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
       <CustomerHeroHeader
         title="Jewellery"
         search={{
@@ -295,7 +295,7 @@ function JewelleryContent() {
         }}
       />
 
-      <div className="space-y-4 px-4 md:px-0">
+      <div className="space-y-6 px-4 md:px-0">
         {/* Interactive Collection Switcher + Category Strip */}
         <div className="flex min-w-0 flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div className="grid grid-cols-3 gap-1 rounded-full border border-separator-border bg-background-secondary-default p-1 md:w-auto">
@@ -331,7 +331,7 @@ function JewelleryContent() {
                 setPage(1);
               }}
               className={cx(
-                'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                 categorySlug === 'all'
                   ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                   : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -348,7 +348,7 @@ function JewelleryContent() {
                   setPage(1);
                 }}
                 className={cx(
-                  'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                  'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                   categorySlug === cat.slug
                     ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                     : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -428,7 +428,7 @@ function JewelleryContent() {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-72 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                className="h-72 rounded-3xl border border-separator-border bg-background-secondary-default"
               />
             ))}
           </div>
@@ -638,8 +638,8 @@ function JewelleryContent() {
                   onClick={() => void handleQvWishlistToggle()}
                   aria-label={qvSaved ? 'Remove from wishlist' : 'Save to wishlist'}
                   className={cx(
-                    'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-button-default bg-background-secondary-default transition-colors duration-150 active:brightness-95',
-                    qvSaved ? 'text-rose-600 dark:text-rose-400' : 'text-text-primary'
+                    'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-button-default bg-background-secondary-default transition-colors duration-150 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+                    qvSaved ? 'text-text-error-primary' : 'text-text-primary'
                   )}
                 >
                   {qvSaved ? (
@@ -671,7 +671,7 @@ export default function JewelleryPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="h-80 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
+          <div className="h-80 rounded-3xl bg-background-secondary-default" />
         </div>
       }
     >

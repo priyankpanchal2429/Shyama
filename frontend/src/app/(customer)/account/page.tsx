@@ -48,7 +48,7 @@ function AccountContent() {
 
       <div className="px-4 md:px-0">
         {loading ? (
-          <div className="mx-auto h-72 max-w-lg motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
+          <div className="mx-auto h-72 max-w-lg rounded-3xl border border-separator-border bg-background-secondary-default" />
         ) : user ? (
           <CustomerPortal
             user={user}
@@ -68,7 +68,7 @@ export default function AccountPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="h-72 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
+          <div className="h-72 rounded-3xl bg-background-secondary-default" />
         </div>
       }
     >

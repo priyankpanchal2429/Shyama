@@ -88,7 +88,7 @@ export function CustomerPortal({
     setAppointments((prev) =>
       prev.map((a) => (a.id === appointmentId ? res.data.appointment : a))
     );
-    setFeedback('Appointment cancelled.');
+    setFeedback('Appointment cancelled');
   };
 
   const handleRemoveWish = async (productId: string) => {
@@ -111,7 +111,7 @@ export function CustomerPortal({
       return;
     }
     onUserUpdated(res.data.user);
-    setFeedback('Profile saved.');
+    setFeedback('Profile saved');
   };
 
   const handlePasswordChange = async (e: FormEvent) => {
@@ -180,7 +180,7 @@ export function CustomerPortal({
                 setErrorMsg(null);
               }}
               className={cx(
-                'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-caption-1-medium transition-colors',
+                'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-4 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                 active
                   ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                   : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -196,7 +196,7 @@ export function CustomerPortal({
       {errorMsg ? (
         <div
           role="alert"
-          className="rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-caption-1-medium text-red-700 dark:text-red-300"
+          className="rounded-2xl border border-border-error-default/35 bg-background-tertiary-error/25 px-4 py-3 text-caption-1-medium text-text-error-primary"
         >
           {errorMsg}
         </div>
@@ -212,7 +212,7 @@ export function CustomerPortal({
       {tab === 'appointments' ? (
         <div className="space-y-4">
           {loadingLists ? (
-            <div className="h-36 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-36 rounded-3xl bg-background-secondary-default" />
           ) : appointments.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
               {appointments.map((appt) => {
@@ -261,7 +261,7 @@ export function CustomerPortal({
                         <button
                           type="button"
                           onClick={() => void handleCancelAppointment(appt.id)}
-                          className="cursor-pointer text-caption-1-medium text-red-600 hover:underline dark:text-red-400"
+                          className="cursor-pointer rounded text-caption-1-medium text-text-error-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
                         >
                           Cancel appointment
                         </button>
@@ -378,7 +378,7 @@ export function CustomerPortal({
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
               />
             </div>
             <div className="space-y-1.5">
@@ -391,7 +391,7 @@ export function CustomerPortal({
                 required
                 value={dobDisplay}
                 onChange={(e) => setDobDisplay(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary tabular-nums focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary tabular-nums focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
               />
             </div>
             <div className="space-y-1.5">
@@ -400,7 +400,7 @@ export function CustomerPortal({
             </div>
             <button
               type="submit"
-              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink"
+              className="inline-flex h-11 cursor-pointer items-center rounded-full bg-brand-forest px-5 text-xs font-semibold text-brand-forest-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               Save Profile
             </button>
@@ -415,7 +415,7 @@ export function CustomerPortal({
               <button
                 type="button"
                 onClick={() => setShowPasswords((v) => !v)}
-                className="inline-flex cursor-pointer items-center gap-1 text-caption-1-medium text-text-secondary"
+                className="inline-flex cursor-pointer items-center gap-1 rounded text-caption-1-medium text-text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
               >
                 {showPasswords ? <RiEyeOffLine className="size-4" /> : <RiEyeLine className="size-4" />}
                 <span>{showPasswords ? 'Hide' : 'Show'}</span>
@@ -431,7 +431,7 @@ export function CustomerPortal({
                 required
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
               />
             </div>
             <div className="space-y-1.5">
@@ -444,12 +444,12 @@ export function CustomerPortal({
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:outline-none"
+                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
               />
             </div>
             <button
               type="submit"
-              className="inline-flex h-10 cursor-pointer items-center rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink"
+              className="inline-flex h-11 cursor-pointer items-center rounded-full bg-brand-forest px-5 text-xs font-semibold text-brand-forest-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
             >
               Update Password
             </button>

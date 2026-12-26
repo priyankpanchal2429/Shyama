@@ -48,7 +48,7 @@ export default function GalleryPage() {
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={cx(
-                  'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                  'h-11 shrink-0 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                   active
                     ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                     : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -65,7 +65,7 @@ export default function GalleryPage() {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-60 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                className="h-60 rounded-3xl border border-separator-border bg-background-secondary-default"
               />
             ))}
           </div>

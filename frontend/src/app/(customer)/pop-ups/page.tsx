@@ -9,7 +9,6 @@ import {
   RiTimeLine,
 } from '@remixicon/react';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
-import { StatusDot } from '@/components/base/badges/status-dot';
 import { fetchPopUpEvents } from '@/lib/public-api';
 import { formatEventDateDdMmmYy, formatTimeRange12Hour, type PopUpEventDto } from '@shyama/shared';
 import { cx } from '@/utils/cx';
@@ -65,7 +64,7 @@ export default function PopUpsPage() {
                   type="button"
                   onClick={() => setBucket(tab.bucket)}
                   className={cx(
-                    'h-9 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                    'h-11 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                     active
                       ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                       : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -77,14 +76,14 @@ export default function PopUpsPage() {
             })}
           </div>
           <span className="inline-flex items-center gap-1.5 text-caption-1-regular text-text-tertiary">
-            <StatusDot color="green" />
+            <RiCalendarEventLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
             <span>Auto-separated upcoming &amp; past events</span>
           </span>
         </div>
 
         {loading ? (
           <div className="space-y-4">
-            <div className="h-44 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
+            <div className="h-44 rounded-3xl border border-separator-border bg-background-secondary-default" />
           </div>
         ) : events.length > 0 ? (
           <div className="grid gap-5 md:grid-cols-2">
@@ -107,12 +106,8 @@ export default function PopUpsPage() {
 
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-3 py-1 text-caption-1-medium text-text-primary">
-                      <StatusDot
-                        color={
-                          evt.status === 'Live' || evt.status === 'Upcoming' ? 'green' : 'indigo'
-                        }
-                      />
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-3 py-1 text-xs font-semibold text-brand-forest dark:text-brand-gold-soft">
+                      <RiCalendarEventLine className="size-3.5" aria-hidden="true" />
                       <span>{evt.status}</span>
                     </span>
                     {evt.featuredCollections.map((col) => (

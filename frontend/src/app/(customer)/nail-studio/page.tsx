@@ -198,14 +198,14 @@ function NailStudioContent() {
           min={todayIst}
           value={selectedDate}
           onChange={(e) => setSelectedDate(e.target.value)}
-          className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-medium text-text-primary tabular-nums focus:outline-none"
+          className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-medium text-text-primary tabular-nums focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
         />
       </div>
 
       <div className="space-y-2">
         <p className="text-caption-1-medium text-text-primary">Available Time Slots</p>
         {loadingSlots ? (
-          <div className="h-16 motion-safe:animate-pulse rounded-2xl bg-background-secondary-default" />
+          <div className="h-16 rounded-2xl bg-background-secondary-default" />
         ) : slots.length > 0 ? (
           <div className="grid grid-cols-3 gap-2">
             {slots.map((slot) => {
@@ -216,7 +216,7 @@ function NailStudioContent() {
                   type="button"
                   onClick={() => setSelectedSlotTime(slot.startTime)}
                   className={cx(
-                    'h-11 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95',
+                    'h-11 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                     active
                       ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                       : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary'
@@ -248,14 +248,14 @@ function NailStudioContent() {
           value={customerNotes}
           onChange={(e) => setCustomerNotes(e.target.value)}
           placeholder="Inspiration, length preference, or removal needed"
-          className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:outline-none"
+          className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
         />
       </div>
 
       {bookingError ? (
         <p
           role="alert"
-          className="rounded-2xl bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-700 dark:text-red-300"
+          className="rounded-2xl border border-border-error-default/30 bg-background-tertiary-error/25 px-3.5 py-2.5 text-caption-1-medium text-text-error-primary"
         >
           {bookingError}
         </p>
@@ -303,7 +303,7 @@ function NailStudioContent() {
                   type="button"
                   onClick={() => setSelectedCategory(category)}
                   className={cx(
-                    'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                    'h-11 shrink-0 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                     active
                       ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                       : 'border-separator-border bg-background-primary-default text-text-secondary hover:border-border-button-hover hover:text-text-primary'
@@ -324,7 +324,7 @@ function NailStudioContent() {
                 {Array.from({ length: 3 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-24 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                    className="h-24 rounded-3xl border border-separator-border bg-background-secondary-default"
                   />
                 ))}
               </div>
@@ -396,7 +396,7 @@ function NailStudioContent() {
                             handleSelectOrBook(svc, true);
                           }}
                           className={cx(
-                            'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-caption-1-semibold transition-colors duration-150 active:brightness-95',
+                            'inline-flex h-11 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-xs font-semibold transition-colors duration-150 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                             selected
                               ? 'bg-brand-forest text-brand-forest-ink'
                               : 'border border-border-button-default bg-background-secondary-default text-text-primary hover:bg-background-primary-default'
@@ -579,7 +579,7 @@ export default function NailStudioPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="h-80 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
+          <div className="h-80 rounded-3xl bg-background-secondary-default" />
         </div>
       }
     >

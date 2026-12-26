@@ -22,6 +22,7 @@ import {
 import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
+import { CustomerHeaderActions } from '@/components/customer/CustomerHeaderActions';
 import {
   CustomerLiquidDock,
   type DockNavItem,
@@ -87,27 +88,18 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     NAV_ITEMS.findIndex((item) => isActive(item.href))
   );
 
-  // Primary customer routes render their unified curved Forest Green header with
-  // the transparent official logo and theme toggle on mobile, avoiding double top chrome.
+  // All primary Customer PWA routes render their unified Warm Cream top bar on mobile.
   const hideMobileTopBar = CURVED_HEADER_ROUTES.has(pathname);
 
   return (
     <div
       data-shyama-customer-root="true"
-      className={cx(
-        'flex min-h-screen flex-col text-text-primary md:bg-background-full',
-        hideMobileTopBar
-          ? 'bg-[linear-gradient(to_bottom,var(--color-brand-forest)_0,var(--color-brand-forest)_48px,var(--color-background-full)_48px)]'
-          : 'bg-background-full'
-      )}
+      className="flex min-h-screen flex-col bg-background-full text-text-primary"
     >
-      {/* Seamless edge-to-edge Deep Forest Green behind iOS Dynamic Island / notch (+2px overlap prevents subpixel white joint line) */}
+      {/* Seamless safe-area tint matching Warm Cream / Obsidian behind iOS notch */}
       <div
         aria-hidden="true"
-        className={cx(
-          'pointer-events-none fixed inset-x-0 top-0 z-30 bg-brand-forest md:hidden',
-          hideMobileTopBar ? 'h-[calc(env(safe-area-inset-top)+2px)]' : 'h-[env(safe-area-inset-top)]'
-        )}
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-background-full md:hidden"
       />
 
       <header
@@ -169,6 +161,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
           {/* Right Controls */}
           <div className="flex items-center gap-2.5">
+            <CustomerHeaderActions />
             <ThemeToggle appearance="segmented" size="small" />
             <div className="hidden md:block">
               <NavButton
@@ -186,7 +179,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </header>
 
       <OfflineBanner scope="customer" />
-      <PullToRefresh topFill={hideMobileTopBar ? 'forest' : 'surface'}>
+      <PullToRefresh topFill="surface">
         <main className="pb-safe-nav w-full min-w-0 flex-1 md:pb-16">
           <PageTransition>{children}</PageTransition>
         </main>

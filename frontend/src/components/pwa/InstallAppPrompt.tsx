@@ -101,7 +101,7 @@ function InstallPromptInner() {
             <p className="font-serif text-[28px] font-semibold tracking-tight text-brand-cream-ink">
               Shyama
             </p>
-            <p className="mt-1 text-caption-2-medium text-brand-gold">
+            <p className="mt-1 text-caption-2-medium text-brand-gold-ink">
               by Krishna Panchal
             </p>
           </div>
@@ -118,7 +118,7 @@ function InstallPromptInner() {
 
         <div className="mx-auto my-6 w-full max-w-md space-y-4">
           <div>
-            <p className="text-caption-1-semibold text-brand-gold">3 Quick Steps on iPhone</p>
+            <p className="text-caption-1-semibold text-brand-gold-ink">3 Quick Steps on iPhone</p>
             <h2 className="mt-0.5 text-title-1-semibold text-brand-cream-ink">
               Add Shyama to Home Screen
             </h2>

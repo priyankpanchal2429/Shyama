@@ -71,7 +71,7 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="h-[460px] motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
+        <div className="h-[460px] rounded-3xl border border-separator-border bg-background-secondary-default" />
       </div>
     );
   }
@@ -232,7 +232,7 @@ export default function ProductDetailPage() {
                 className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-separator-border px-3.5 text-caption-1-medium text-text-primary hover:bg-background-secondary-default"
               >
                 {wishlisted ? (
-                  <RiHeartFill className="size-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
+                  <RiHeartFill className="size-4 text-text-error-primary" aria-hidden="true" />
                 ) : (
                   <RiHeartLine className="size-4" aria-hidden="true" />
                 )}
@@ -279,7 +279,7 @@ export default function ProductDetailPage() {
                       type="button"
                       onClick={() => setSelectedVariantId(variant.id)}
                       className={cx(
-                        'h-9 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                        'h-11 cursor-pointer rounded-full border px-4 text-xs font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
                         selected
                           ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                           : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -335,8 +335,8 @@ export default function ProductDetailPage() {
             onClick={() => void handleWishlistToggle()}
             aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
             className={cx(
-              'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-secondary-default transition-colors duration-150 active:brightness-95',
-              wishlisted ? 'text-rose-600' : 'text-text-primary'
+              'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-secondary-default transition-colors duration-150 active:brightness-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
+              wishlisted ? 'text-text-error-primary' : 'text-text-primary'
             )}
           >
             {wishlisted ? (
