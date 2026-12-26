@@ -124,6 +124,17 @@ export class PublicCatalogService {
     return hydrated[0]!;
   }
 
+  async getProductsByIds(productIds: string[]): Promise<Map<string, PublicProductDto>> {
+    if (productIds.length === 0) return new Map();
+    const docs = await ProductModel.find({
+      _id: { $in: productIds },
+      isPublished: true,
+      isArchived: false,
+    });
+    const hydrated = await this.hydratePublicProducts(docs);
+    return new Map(hydrated.map((p) => [p.id, p]));
+  }
+
   private async hydratePublicProducts(
     products: HydratedProductDocument[]
   ): Promise<PublicProductDto[]> {

@@ -89,8 +89,26 @@ export function createAuthMiddleware(env: AppEnv, tokenService: TokenService) {
     };
   };
 
+  const optionalCustomerAuth: preHandlerHookHandler = async (request: FastifyRequest) => {
+    const rawToken = request.cookies[env.CUSTOMER_SESSION_COOKIE_NAME];
+    if (!rawToken) return;
+    try {
+      const verified = await tokenService.verifySessionToken(rawToken, 'customer');
+      const user = await UserModel.findById(verified.sub).lean();
+      if (user && user.isActive && user.isPhoneVerified) {
+        request.customerAuth = {
+          id: user._id.toString(),
+          phoneNumber: user.phoneNumber,
+        };
+      }
+    } catch {
+      // Guest browse/enquiry still succeeds when optional cookie is invalid or expired
+    }
+  };
+
   return {
     requireCustomerAuth,
+    optionalCustomerAuth,
     requireAdminAuth,
     requirePermission,
   };

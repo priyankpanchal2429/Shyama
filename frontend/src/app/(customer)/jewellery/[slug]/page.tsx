@@ -3,14 +3,22 @@
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 import {
   RiArrowLeftLine,
   RiDiamondLine,
+  RiHeartFill,
+  RiHeartLine,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { StockBadge } from '@/components/customer/StockBadge';
-import { fetchProductBySlug, fetchPublicSettings } from '@/lib/public-api';
+import {
+  addWishlistItem,
+  createWhatsAppEnquiry,
+  fetchMyWishlist,
+  removeWishlistItem,
+} from '@/lib/customer-api';
+import { fetchCustomerSession, fetchProductBySlug, fetchPublicSettings } from '@/lib/public-api';
 import {
   buildWhatsAppEnquiryUrl,
   formatCurrency,
@@ -20,6 +28,7 @@ import {
 import { cx } from '@/utils/cx';
 
 export default function ProductDetailPage() {
+  const router = useRouter();
   const params = useParams<{ slug: string }>();
   const slug = params?.slug ?? '';
 
@@ -28,21 +37,31 @@ export default function ProductDetailPage() {
   const [selectedVariantId, setSelectedVariantId] = useState<string>('');
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [wishlisted, setWishlisted] = useState(false);
+  const [enquiring, setEnquiring] = useState(false);
 
   useEffect(() => {
     let active = true;
     setLoading(true);
-    void Promise.all([fetchProductBySlug(slug), fetchPublicSettings()]).then(
-      ([loadedProduct, loadedSettings]) => {
-        if (!active) return;
-        setProduct(loadedProduct);
-        setSettings(loadedSettings);
-        if (loadedProduct?.variants[0]) {
-          setSelectedVariantId(loadedProduct.variants[0].id);
-        }
-        setLoading(false);
+    void Promise.all([
+      fetchProductBySlug(slug),
+      fetchPublicSettings(),
+      fetchCustomerSession(),
+    ]).then(async ([loadedProduct, loadedSettings, session]) => {
+      if (!active) return;
+      setProduct(loadedProduct);
+      setSettings(loadedSettings);
+      if (loadedProduct?.variants[0]) {
+        setSelectedVariantId(loadedProduct.variants[0].id);
       }
-    );
+      if (session && loadedProduct) {
+        const wishRes = await fetchMyWishlist();
+        if (active && wishRes.ok) {
+          setWishlisted(wishRes.data.some((w) => w.productId === loadedProduct.id));
+        }
+      }
+      setLoading(false);
+    });
     return () => {
       active = false;
     };
@@ -82,27 +101,51 @@ export default function ProductDetailPage() {
   const activeVariant =
     product.variants.find((v) => v.id === selectedVariantId) ?? product.variants[0];
   const effectivePrice = activeVariant?.salePriceInr ?? activeVariant?.priceInr ?? 0;
-  const currentUrl =
-    typeof window !== 'undefined' ? window.location.href : `https://shyama-theta.vercel.app/jewellery/${product.slug}`;
 
-  const whatsappUrl =
-    activeVariant && settings?.whatsappNumber
-      ? buildWhatsAppEnquiryUrl({
-          whatsappNumber: settings.whatsappNumber,
+  const handleWishlistToggle = async () => {
+    const session = await fetchCustomerSession();
+    if (!session) {
+      router.push(`/account?next=${encodeURIComponent(`/jewellery/${product.slug}`)}`);
+      return;
+    }
+
+    if (wishlisted) {
+      const res = await removeWishlistItem(product.id);
+      if (res.ok) setWishlisted(false);
+    } else {
+      const res = await addWishlistItem(product.id);
+      if (res.ok) setWishlisted(true);
+    }
+  };
+
+  const handleWhatsAppEnquiry = async () => {
+    if (!activeVariant) return;
+    setEnquiring(true);
+    const currentUrl =
+      typeof window !== 'undefined'
+        ? window.location.href
+        : `https://shyama-theta.vercel.app/jewellery/${product.slug}`;
+
+    const recorded = await createWhatsAppEnquiry({
+      productId: product.id,
+      variantId: activeVariant.id,
+      productUrl: currentUrl,
+    });
+    setEnquiring(false);
+
+    const targetUrl = recorded.ok
+      ? recorded.data.whatsappUrl
+      : buildWhatsAppEnquiryUrl({
+          whatsappNumber: settings?.whatsappNumber ?? '+910000000000',
           productName: product.name,
           sku: activeVariant.sku,
           variantLabel: activeVariant.label,
           priceInr: effectivePrice,
           productUrl: currentUrl,
-        })
-      : buildWhatsAppEnquiryUrl({
-          whatsappNumber: '+910000000000',
-          productName: product.name,
-          sku: activeVariant?.sku ?? product.slug.toUpperCase(),
-          variantLabel: activeVariant?.label ?? 'Standard',
-          priceInr: effectivePrice,
-          productUrl: currentUrl,
         });
+
+    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+  };
 
   const specEntries = Object.entries(product.specifications);
 
@@ -157,19 +200,36 @@ export default function ProductDetailPage() {
           ) : null}
         </div>
 
-        {/* Right Product Details & WhatsApp Enquiry */}
+        {/* Right Product Details, Wishlist & WhatsApp Enquiry */}
         <div className="space-y-6 lg:col-span-6">
           <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-background-secondary-default px-3 py-1 text-caption-1-medium text-brand-gold-ink">
-                {product.collection}
-              </span>
-              {product.category ? (
-                <span className="rounded-full border border-separator-border px-3 py-1 text-caption-1-regular text-text-secondary">
-                  {product.category.name}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="rounded-full bg-background-secondary-default px-3 py-1 text-caption-1-medium text-brand-gold-ink">
+                  {product.collection}
                 </span>
-              ) : null}
+                {product.category ? (
+                  <span className="rounded-full border border-separator-border px-3 py-1 text-caption-1-regular text-text-secondary">
+                    {product.category.name}
+                  </span>
+                ) : null}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => void handleWishlistToggle()}
+                aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-separator-border px-3.5 text-caption-1-medium text-text-primary hover:bg-background-secondary-default"
+              >
+                {wishlisted ? (
+                  <RiHeartFill className="size-4 text-brand-forest" aria-hidden="true" />
+                ) : (
+                  <RiHeartLine className="size-4" aria-hidden="true" />
+                )}
+                <span>{wishlisted ? 'Saved' : 'Save'}</span>
+              </button>
             </div>
+
             <h1 className="text-title-1-semibold text-text-primary sm:text-display-4">
               {product.name}
             </h1>
@@ -238,17 +298,17 @@ export default function ProductDetailPage() {
           ) : null}
 
           <div className="pt-2">
-            <a
-              href={whatsappUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-opacity hover:opacity-95 sm:w-auto"
+            <button
+              type="button"
+              disabled={!activeVariant || enquiring}
+              onClick={() => void handleWhatsAppEnquiry()}
+              className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 sm:w-auto"
             >
               <RiWhatsappLine className="size-5" aria-hidden="true" />
-              <span>Enquire on WhatsApp</span>
-            </a>
+              <span>{enquiring ? 'Preparing WhatsApp...' : 'Enquire on WhatsApp'}</span>
+            </button>
             <p className="mt-2 text-caption-1-regular text-text-tertiary">
-              Opens WhatsApp with the selected SKU, variant, and INR price prefilled.
+              Records your enquiry and opens WhatsApp with SKU, variant, and INR price prefilled.
             </p>
           </div>
         </div>

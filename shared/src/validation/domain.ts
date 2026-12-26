@@ -35,10 +35,21 @@ export const publicEventsQuerySchema = paginationQuerySchema.extend({
   bucket: z.enum(['all', 'upcoming', 'past']).default('all'),
 });
 
+export const availabilitySlotsQuerySchema = z.object({
+  date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Date must be YYYY-MM-DD'),
+  serviceId: objectIdSchema,
+});
+
+export const wishlistCreateSchema = z.object({
+  productId: objectIdSchema,
+});
+
 export const publicGalleryQuerySchema = paginationQuerySchema.extend({
   category: z.enum(GALLERY_CATEGORIES).optional(),
 });
 
+export type AvailabilitySlotsQueryInput = z.infer<typeof availabilitySlotsQuerySchema>;
+export type WishlistCreateInput = z.infer<typeof wishlistCreateSchema>;
 export type AppointmentCreateInput = z.infer<typeof appointmentCreateSchema>;
 export type EnquiryCreateInput = z.infer<typeof enquiryCreateSchema>;
 export type PublicProductsQueryInput = z.infer<typeof publicProductsQuerySchema>;

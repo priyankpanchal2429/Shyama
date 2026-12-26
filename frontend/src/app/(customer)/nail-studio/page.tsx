@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { Suspense, useEffect, useMemo, useState } from 'react';
 import Image from 'next/image';
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import {
   RiCalendarCheckLine,
   RiEqualizerLine,
@@ -11,6 +12,7 @@ import {
   RiSparklingLine,
   RiTimeLine,
 } from '@remixicon/react';
+import { createAppointmentRequest, fetchAvailableSlots } from '@/lib/customer-api';
 import {
   fetchCustomerSession,
   fetchNailPortfolio,
@@ -18,20 +20,38 @@ import {
 } from '@/lib/public-api';
 import {
   formatCurrency,
+  type AvailableTimeSlotDto,
   type NailPortfolioItemDto,
   type NailServiceDto,
 } from '@shyama/shared';
 import { cx } from '@/utils/cx';
 
-export default function NailStudioPage() {
+function getTodayIstYyyyMmDd(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
+function NailStudioContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedServiceId = searchParams.get('service');
+
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [services, setServices] = useState<NailServiceDto[]>([]);
   const [portfolio, setPortfolio] = useState<NailPortfolioItemDto[]>([]);
   const [selectedServiceId, setSelectedServiceId] = useState<string>('');
   const [loading, setLoading] = useState(true);
-  const [checkingAuth, setCheckingAuth] = useState(false);
+
+  // Interactive appointment booking state
+  const todayIst = useMemo(() => getTodayIstYyyyMmDd(), []);
+  const [selectedDate, setSelectedDate] = useState<string>(todayIst);
+  const [slots, setSlots] = useState<AvailableTimeSlotDto[]>([]);
+  const [loadingSlots, setLoadingSlots] = useState(false);
+  const [selectedSlotTime, setSelectedSlotTime] = useState<string>('');
+  const [customerNotes, setCustomerNotes] = useState('');
+  const [submittingBooking, setSubmittingBooking] = useState(false);
+  const [bookingError, setBookingError] = useState<string | null>(null);
+  const [bookedConfirmation, setBookedConfirmation] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -43,7 +63,10 @@ export default function NailStudioPage() {
       if (!active) return;
       setServices(svcRes.items);
       setPortfolio(portRes.items);
-      if (svcRes.items[0]) {
+      const matched = svcRes.items.find((s) => s.id === preselectedServiceId);
+      if (matched) {
+        setSelectedServiceId(matched.id);
+      } else if (svcRes.items[0]) {
         setSelectedServiceId(svcRes.items[0].id);
       }
       setLoading(false);
@@ -51,7 +74,7 @@ export default function NailStudioPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [preselectedServiceId]);
 
   const categoryPills = useMemo(() => {
     const dynamicCats = Array.from(new Set(services.map((s) => s.category)));
@@ -74,20 +97,69 @@ export default function NailStudioPage() {
   const activeService =
     services.find((s) => s.id === selectedServiceId) ?? filteredServices[0] ?? null;
 
-  const handleBookAppointment = async (serviceId?: string) => {
-    setCheckingAuth(true);
-    const session = await fetchCustomerSession();
-    setCheckingAuth(false);
-    const targetSvc = serviceId ?? activeService?.id;
-    const bookingQuery = targetSvc ? `?service=${encodeURIComponent(targetSvc)}` : '';
+  useEffect(() => {
+    if (!activeService || !selectedDate) {
+      setSlots([]);
+      return;
+    }
+    let active = true;
+    setLoadingSlots(true);
+    setSelectedSlotTime('');
+    setBookingError(null);
+    void fetchAvailableSlots(selectedDate, activeService.id).then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setSlots(res.data);
+        if (res.data[0]) {
+          setSelectedSlotTime(res.data[0].startTime);
+        }
+      } else {
+        setSlots([]);
+      }
+      setLoadingSlots(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [activeService, selectedDate]);
 
+  const handleBookAppointment = async () => {
+    if (!activeService) return;
+    setBookingError(null);
+    setBookedConfirmation(null);
+    setSubmittingBooking(true);
+
+    const session = await fetchCustomerSession();
     if (!session) {
-      const nextTarget = `/nail-studio${bookingQuery}`;
-      router.push(`/account?next=${encodeURIComponent(nextTarget)}`);
+      setSubmittingBooking(false);
+      const returnUrl = `/nail-studio?service=${encodeURIComponent(activeService.id)}`;
+      router.push(`/account?next=${encodeURIComponent(returnUrl)}`);
       return;
     }
 
-    router.push(`/account${bookingQuery}`);
+    if (!selectedSlotTime) {
+      setSubmittingBooking(false);
+      setBookingError('Please select an available time slot.');
+      return;
+    }
+
+    const res = await createAppointmentRequest({
+      serviceId: activeService.id,
+      date: selectedDate,
+      slotStartTime: selectedSlotTime,
+      customerNotes: customerNotes.trim() || undefined,
+    });
+
+    setSubmittingBooking(false);
+    if (!res.ok) {
+      setBookingError(res.message);
+      return;
+    }
+
+    setCustomerNotes('');
+    setBookedConfirmation(
+      `Request received (${res.data.appointment.status}). Track updates anytime under My Appointments.`
+    );
   };
 
   const showPortfolioOnly = selectedCategory === 'Portfolio';
@@ -229,15 +301,20 @@ export default function NailStudioPage() {
                           </span>
                           <button
                             type="button"
-                            disabled={!svc.isAvailable || checkingAuth}
+                            disabled={!svc.isAvailable}
                             onClick={() => {
                               setSelectedServiceId(svc.id);
-                              void handleBookAppointment(svc.id);
+                              setBookedConfirmation(null);
                             }}
-                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full bg-brand-forest px-3.5 text-caption-1-medium text-brand-forest-ink transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-45"
+                            className={cx(
+                              'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-caption-1-medium transition-opacity',
+                              selected
+                                ? 'bg-brand-forest text-brand-forest-ink'
+                                : 'border border-separator-border bg-background-secondary-default text-text-primary hover:bg-background-primary-default'
+                            )}
                           >
                             <RiCalendarCheckLine className="size-3.5" aria-hidden="true" />
-                            <span>{svc.isAvailable ? 'Book' : 'Unavailable'}</span>
+                            <span>{svc.isAvailable ? (selected ? 'Selected' : 'Select') : 'Unavailable'}</span>
                           </button>
                         </div>
                       </article>
@@ -305,9 +382,9 @@ export default function NailStudioPage() {
             </section>
           </div>
 
-          {/* Right Appointment Request Detail Sheet */}
+          {/* Right Live Appointment Booking Sheet */}
           <aside className="lg:col-span-4">
-            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6">
+            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-caption-1-semibold text-brand-gold-ink">
                   Appointment Request
@@ -317,33 +394,119 @@ export default function NailStudioPage() {
                 </span>
               </div>
 
-              <div className="mt-4 space-y-1.5">
+              <div>
                 <h2 className="text-title-3-semibold text-text-primary">
-                  {activeService ? activeService.name : 'Book Your Session'}
+                  {activeService ? activeService.name : 'Select a Studio Service'}
                 </h2>
                 {activeService ? (
-                  <p className="text-caption-1-medium text-text-primary tabular-nums">
+                  <p className="mt-1 text-caption-1-medium text-text-primary tabular-nums">
                     {formatCurrency(activeService.priceInr)} · {activeService.durationMinutes} mins
                   </p>
-                ) : null}
-                <p className="text-caption-1-regular text-text-secondary">
-                  Every booking request begins as Pending until confirmed by the studio to avoid
-                  overlapping slots.
-                </p>
+                ) : (
+                  <p className="mt-1 text-caption-1-regular text-text-secondary">
+                    Choose a treatment from the studio menu to inspect available slots.
+                  </p>
+                )}
               </div>
 
-              <div className="mt-6 border-t border-separator-border pt-4">
+              {activeService ? (
+                <>
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="booking-date"
+                      className="block text-caption-1-medium text-text-primary"
+                    >
+                      Preferred Date
+                    </label>
+                    <input
+                      id="booking-date"
+                      type="date"
+                      min={todayIst}
+                      value={selectedDate}
+                      onChange={(e) => setSelectedDate(e.target.value)}
+                      className="h-10 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-medium text-text-primary tabular-nums focus:outline-none"
+                    />
+                  </div>
+
+                  <div className="space-y-2">
+                    <p className="text-caption-1-medium text-text-primary">Available Time Slots</p>
+                    {loadingSlots ? (
+                      <div className="h-16 animate-pulse rounded-2xl bg-background-secondary-default" />
+                    ) : slots.length > 0 ? (
+                      <div className="grid grid-cols-3 gap-2">
+                        {slots.map((slot) => {
+                          const active = selectedSlotTime === slot.startTime;
+                          return (
+                            <button
+                              key={slot.startTime}
+                              type="button"
+                              onClick={() => setSelectedSlotTime(slot.startTime)}
+                              className={cx(
+                                'h-9 cursor-pointer rounded-full border text-caption-1-medium tabular-nums transition-colors',
+                                active
+                                  ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                                  : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary'
+                              )}
+                            >
+                              {slot.startTime}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="rounded-2xl bg-background-secondary-default px-3.5 py-2.5 text-caption-1-regular text-text-secondary">
+                        No open slots on this date (studio closed, holiday, or fully booked).
+                      </p>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label
+                      htmlFor="booking-notes"
+                      className="block text-caption-1-medium text-text-primary"
+                    >
+                      Optional Notes
+                    </label>
+                    <textarea
+                      id="booking-notes"
+                      rows={2}
+                      maxLength={500}
+                      value={customerNotes}
+                      onChange={(e) => setCustomerNotes(e.target.value)}
+                      placeholder="Inspiration, length preference, removal needed..."
+                      className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:outline-none"
+                    />
+                  </div>
+                </>
+              ) : null}
+
+              {bookingError ? (
+                <p className="rounded-2xl bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-700 dark:text-red-300">
+                  {bookingError}
+                </p>
+              ) : null}
+
+              {bookedConfirmation ? (
+                <div className="space-y-2 rounded-2xl border border-brand-gold/45 bg-background-secondary-default p-3.5 text-caption-1-regular text-text-primary">
+                  <p>{bookedConfirmation}</p>
+                  <Link href="/account" className="inline-block font-semibold text-brand-gold-ink underline">
+                    View My Appointments
+                  </Link>
+                </div>
+              ) : null}
+
+              <div className="border-t border-separator-border pt-4">
                 <button
                   type="button"
-                  disabled={checkingAuth}
+                  disabled={!activeService || submittingBooking}
                   onClick={() => void handleBookAppointment()}
-                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-body-medium text-brand-forest-ink transition-opacity hover:opacity-95 disabled:opacity-60"
+                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-body-medium text-brand-forest-ink transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <RiCalendarCheckLine className="size-4" aria-hidden="true" />
-                  <span>{checkingAuth ? 'Checking session...' : 'Book Appointment'}</span>
+                  <span>{submittingBooking ? 'Submitting...' : 'Book Appointment'}</span>
                 </button>
                 <p className="mt-2.5 text-center text-caption-1-regular text-text-tertiary">
-                  Sign in with your phone number to select date &amp; time slots
+                  Starts as Pending until approved by the studio.
                 </p>
               </div>
             </div>
@@ -351,5 +514,19 @@ export default function NailStudioPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function NailStudioPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
+          <div className="h-80 animate-pulse rounded-3xl bg-background-secondary-default" />
+        </div>
+      }
+    >
+      <NailStudioContent />
+    </Suspense>
   );
 }

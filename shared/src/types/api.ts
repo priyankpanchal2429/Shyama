@@ -200,6 +200,23 @@ export interface AppointmentDto {
   updatedAt: string;
 }
 
+export interface AvailableTimeSlotDto {
+  startTime: string; // HH:mm (studio timezone)
+  endTime: string; // HH:mm (studio timezone)
+  startAt: string; // ISO UTC timestamp
+  endAt: string; // ISO UTC timestamp
+}
+
+export interface CustomerAppointmentDto extends AppointmentDto {
+  service?: {
+    id: string;
+    name: string;
+    category: string;
+    priceInr: number;
+    durationMinutes: number;
+  };
+}
+
 export interface AvailabilityRuleDto {
   id: string;
   timezone: string;
@@ -255,6 +272,7 @@ export interface WishlistItemDto {
   customerId: string;
   productId: string;
   createdAt: string;
+  product?: PublicProductDto;
 }
 
 export interface GalleryItemDto {
