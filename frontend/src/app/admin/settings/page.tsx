@@ -16,7 +16,7 @@ export default function SettingsModulePage() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [businessName, setBusinessName] = useState('Shyama Nails & Jewels');
-  const [logoUrl, setLogoUrl] = useState('/brand/logo-placeholder.svg');
+  const [logoUrl, setLogoUrl] = useState('/brand/shyama-logo.png');
   const [whatsappNumber, setWhatsappNumber] = useState('+910000000000');
   const [studioAddress, setStudioAddress] = useState('');
   const [contactPhone, setContactPhone] = useState('+910000000000');

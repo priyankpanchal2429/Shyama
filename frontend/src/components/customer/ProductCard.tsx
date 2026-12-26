@@ -1,10 +1,38 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { RiArrowRightLine, RiDiamondLine, RiHeartLine } from '@remixicon/react';
+import { useRouter } from 'next/navigation';
+import { RiArrowRightLine, RiDiamondLine, RiHeartFill, RiHeartLine } from '@remixicon/react';
+import { toast } from '@/components/base/toast/toast';
+import { addWishlistItem, removeWishlistItem } from '@/lib/customer-api';
+import { fetchCustomerSession } from '@/lib/public-api';
 import { formatCurrency, type PublicProductDto } from '@shyama/shared';
+import { cx } from '@/utils/cx';
 import { StockBadge } from './StockBadge';
 
-export function ProductCard({ product }: { product: PublicProductDto }) {
+interface ProductCardProps {
+  product: PublicProductDto;
+  layout?: 'grid' | 'rail';
+  isWishlisted?: boolean;
+  onWishlistChange?: (productId: string, saved: boolean) => void;
+}
+
+export function ProductCard({
+  product,
+  layout = 'grid',
+  isWishlisted = false,
+  onWishlistChange,
+}: ProductCardProps) {
+  const router = useRouter();
+  const [saved, setSaved] = useState(isWishlisted);
+  const [toggling, setToggling] = useState(false);
+
+  useEffect(() => {
+    setSaved(isWishlisted);
+  }, [isWishlisted]);
+
   const primaryVariant = product.variants[0];
   const anyInStock = product.variants.some((v) => v.inStock);
   const anyLowStock = product.variants.some((v) => v.stockStatus === 'low_stock');
@@ -18,43 +46,91 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
   const originalPrice =
     primaryVariant?.salePriceInr !== undefined ? primaryVariant.priceInr : undefined;
 
-  return (
-    <article className="group flex flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs transition-colors duration-150 hover:border-border-button-hover sm:p-4">
-      <Link
-        href={`/jewellery/${product.slug}`}
-        className="relative block h-44 overflow-hidden rounded-2xl bg-background-secondary-default sm:h-52"
-      >
-        {product.images[0] ? (
-          <Image
-            src={product.images[0]}
-            alt={product.name}
-            fill
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-300 group-hover:scale-105"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center">
-            <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
-              <RiDiamondLine className="size-6" aria-hidden="true" />
-            </span>
-          </div>
-        )}
+  const handleWishlistClick = async () => {
+    if (toggling) return;
+    setToggling(true);
+    const session = await fetchCustomerSession();
+    if (!session) {
+      setToggling(false);
+      toast.info('Sign in to save items to your wishlist');
+      router.push(`/account?next=${encodeURIComponent(`/jewellery/${product.slug}`)}`);
+      return;
+    }
 
-        <span
-          aria-hidden="true"
-          className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-background-primary-default/90 text-text-secondary shadow-2xs"
+    if (saved) {
+      const res = await removeWishlistItem(product.id);
+      setToggling(false);
+      if (res.ok) {
+        setSaved(false);
+        onWishlistChange?.(product.id, false);
+        toast.info(`Removed ${product.name} from wishlist`);
+      } else {
+        toast.error(res.message);
+      }
+    } else {
+      const res = await addWishlistItem(product.id);
+      setToggling(false);
+      if (res.ok) {
+        setSaved(true);
+        onWishlistChange?.(product.id, true);
+        toast.success(`Saved ${product.name} to wishlist`);
+      } else {
+        toast.error(res.message);
+      }
+    }
+  };
+
+  return (
+    <article
+      className={cx(
+        'group flex flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs transition-colors duration-150 hover:border-border-button-hover sm:p-4',
+        layout === 'rail' && 'w-[206px] shrink-0 snap-start md:w-auto'
+      )}
+    >
+      <div className="relative h-40 overflow-hidden rounded-2xl bg-background-secondary-default sm:h-52">
+        <Link href={`/jewellery/${product.slug}`} className="block h-full w-full">
+          {product.images[0] ? (
+            <Image
+              src={product.images[0]}
+              alt={product.name}
+              fill
+              sizes="(max-width: 640px) 55vw, (max-width: 1024px) 33vw, 25vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex h-full items-center justify-center">
+              <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
+                <RiDiamondLine className="size-6" aria-hidden="true" />
+              </span>
+            </div>
+          )}
+        </Link>
+
+        <button
+          type="button"
+          disabled={toggling}
+          onClick={() => void handleWishlistClick()}
+          aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          className={cx(
+            'absolute right-2.5 top-2.5 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-background-primary-default/95 shadow-2xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95',
+            saved ? 'text-rose-600' : 'text-text-secondary hover:text-text-primary'
+          )}
         >
-          <RiHeartLine className="size-4" />
-        </span>
+          {saved ? (
+            <RiHeartFill className="size-4" aria-hidden="true" />
+          ) : (
+            <RiHeartLine className="size-4" aria-hidden="true" />
+          )}
+        </button>
 
         {primaryVariant?.salePriceInr !== undefined ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-brand-forest px-2.5 py-0.5 text-[11px] font-semibold text-brand-forest-ink">
+          <span className="pointer-events-none absolute left-2.5 top-2.5 rounded-full bg-brand-forest px-2.5 py-0.5 text-xs font-semibold text-brand-forest-ink">
             Sale
           </span>
         ) : null}
-      </Link>
+      </div>
 
-      <div className="mt-3 flex flex-1 flex-col justify-between gap-3 px-1">
+      <div className="mt-3 flex flex-1 flex-col justify-between gap-2.5 px-1">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-caption-2-medium text-brand-gold-ink">
@@ -94,7 +170,7 @@ export function ProductCard({ product }: { product: PublicProductDto }) {
           <Link
             href={`/jewellery/${product.slug}`}
             aria-label={`View ${product.name}`}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-opacity duration-150 hover:opacity-90"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
           >
             <RiArrowRightLine className="size-4" aria-hidden="true" />
           </Link>

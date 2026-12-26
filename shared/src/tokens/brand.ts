@@ -59,5 +59,6 @@ export const BRAND_METADATA = {
   customerAppShortName: 'Shyama',
   adminAppName: 'Shyama Admin',
   adminAppShortName: 'Shyama Admin',
-  defaultLogoPath: '/brand/logo-placeholder.svg',
+  defaultLogoPath: '/brand/shyama-logo.png',
+  defaultLightLogoPath: '/brand/shyama-logo-light.png',
 } as const;

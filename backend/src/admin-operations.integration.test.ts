@@ -354,7 +354,7 @@ test('Appointment approval rechecks overlapping Confirmed bookings; Enquiry, Gal
     headers: { cookie: staffCookie },
     payload: {
       businessName: 'Hack Name',
-      logoUrl: '/brand/logo-placeholder.svg',
+      logoUrl: '/brand/shyama-logo.png',
       whatsappNumber: '+919999999999',
       studioAddress: 'Mumbai',
       contactPhone: '+919999999999',
@@ -374,7 +374,7 @@ test('Appointment approval rechecks overlapping Confirmed bookings; Enquiry, Gal
     headers: { cookie: ownerCookie },
     payload: {
       businessName: 'Shyama Nails & Jewels',
-      logoUrl: '/brand/logo-placeholder.svg',
+      logoUrl: '/brand/shyama-logo.png',
       whatsappNumber: '+919820012345',
       studioAddress: 'Bandra West Studio, Mumbai',
       contactPhone: '+919820012345',

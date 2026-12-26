@@ -1,7 +1,8 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   RiArrowRightLine,
   RiCalendarCheckLine,
@@ -9,7 +10,6 @@ import {
   RiDiamondLine,
   RiEqualizerLine,
   RiGalleryLine,
-  RiHeartLine,
   RiMapPinLine,
   RiPhoneLine,
   RiSearchLine,
@@ -18,14 +18,21 @@ import {
   RiTimeLine,
   RiWhatsappLine,
 } from '@remixicon/react';
+import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { StatusDot } from '@/components/base/badges/status-dot';
+import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from '@/components/base/drawer/drawer';
+import { toast } from '@/components/base/toast/toast';
+import { BrandLogo } from '@/components/brand/BrandLogo';
 import { GalleryGrid } from '@/components/customer/GalleryGrid';
 import { ProductCard } from '@/components/customer/ProductCard';
 import { FlipCountdown } from '@/components/ui/FlipCountdown';
 import { NavButton } from '@/components/ui/NavButton';
 import { SpecialOffersCarousel } from '@/components/ui/SpecialOffersCarousel';
+import { useOnlineStatus } from '@/hooks/use-online-status';
+import { createAppointmentRequest, fetchAvailableSlots, fetchMyWishlist } from '@/lib/customer-api';
 import {
   fetchCategories,
+  fetchCustomerSession,
   fetchGalleryItems,
   fetchNailServices,
   fetchPopUpEvents,
@@ -33,15 +40,17 @@ import {
   fetchPublicSettings,
   toIstIsoTimestamp,
 } from '@/lib/public-api';
-import type {
-  CategoryDto,
-  GalleryItemDto,
-  NailServiceDto,
-  PopUpEventDto,
-  PublicBusinessSettingsDto,
-  PublicProductDto,
+import {
+  formatCurrency,
+  JEWELLERY_COLLECTIONS,
+  type AvailableTimeSlotDto,
+  type CategoryDto,
+  type GalleryItemDto,
+  type NailServiceDto,
+  type PopUpEventDto,
+  type PublicBusinessSettingsDto,
+  type PublicProductDto,
 } from '@shyama/shared';
-import { formatCurrency } from '@shyama/shared';
 import { cx } from '@/utils/cx';
 
 const FALLBACK_CARDS = [
@@ -83,26 +92,54 @@ const FALLBACK_CARDS = [
   },
 ];
 
+function getTodayIstYyyyMmDd(): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+}
+
 export default function CustomerHomePage() {
+  const router = useRouter();
+  const isOnline = useOnlineStatus();
+  const nailStudioRef = useRef<HTMLElement | null>(null);
+  const popUpRef = useRef<HTMLElement | null>(null);
+  const railRef = useRef<HTMLDivElement | null>(null);
+
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [selectedCollection, setSelectedCollection] = useState<string>('All');
+  const [inStockOnly, setInStockOnly] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [filterDrawerOpen, setFilterDrawerOpen] = useState(false);
+  const [activeRailDot, setActiveRailDot] = useState(0);
+
   const [categories, setCategories] = useState<CategoryDto[]>([]);
   const [products, setProducts] = useState<PublicProductDto[]>([]);
+  const [wishlistedIds, setWishlistedIds] = useState<Set<string>>(new Set());
   const [nailServices, setNailServices] = useState<NailServiceDto[]>([]);
   const [nextEvent, setNextEvent] = useState<PopUpEventDto | null>(null);
   const [galleryItems, setGalleryItems] = useState<GalleryItemDto[]>([]);
   const [settings, setSettings] = useState<PublicBusinessSettingsDto | null>(null);
 
+  // Quick-Book Bottom Sheet state
+  const [quickBookService, setQuickBookService] = useState<NailServiceDto | null>(null);
+  const todayIst = useMemo(() => getTodayIstYyyyMmDd(), []);
+  const [qbDate, setQbDate] = useState<string>(todayIst);
+  const [qbSlots, setQbSlots] = useState<AvailableTimeSlotDto[]>([]);
+  const [qbLoadingSlots, setQbLoadingSlots] = useState(false);
+  const [qbSelectedSlot, setQbSelectedSlot] = useState('');
+  const [qbNotes, setQbNotes] = useState('');
+  const [qbSubmitting, setQbSubmitting] = useState(false);
+  const [qbError, setQbError] = useState<string | null>(null);
+
   useEffect(() => {
     let active = true;
     async function loadHomeData() {
-      const [cats, prods, svcs, events, gallery, pubSettings] = await Promise.all([
+      const [cats, prods, svcs, events, gallery, pubSettings, session] = await Promise.all([
         fetchCategories(),
-        fetchProducts({ limit: 4 }),
+        fetchProducts({ limit: 8 }),
         fetchNailServices({ limit: 4 }),
         fetchPopUpEvents({ bucket: 'upcoming', limit: 1 }),
         fetchGalleryItems({ limit: 4 }),
         fetchPublicSettings(),
+        fetchCustomerSession(),
       ]);
       if (!active) return;
       setCategories(cats);
@@ -111,12 +148,43 @@ export default function CustomerHomePage() {
       setNextEvent(events.items[0] ?? null);
       setGalleryItems(gallery.items);
       setSettings(pubSettings);
+
+      if (session) {
+        const wish = await fetchMyWishlist();
+        if (active && wish.ok) {
+          setWishlistedIds(new Set(wish.data.map((item) => item.productId)));
+        }
+      }
     }
     void loadHomeData();
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!quickBookService || !qbDate) {
+      setQbSlots([]);
+      return;
+    }
+    let active = true;
+    setQbLoadingSlots(true);
+    setQbSelectedSlot('');
+    setQbError(null);
+    void fetchAvailableSlots(qbDate, quickBookService.id).then((res) => {
+      if (!active) return;
+      if (res.ok) {
+        setQbSlots(res.data);
+        if (res.data[0]) setQbSelectedSlot(res.data[0].startTime);
+      } else {
+        setQbSlots([]);
+      }
+      setQbLoadingSlots(false);
+    });
+    return () => {
+      active = false;
+    };
+  }, [quickBookService, qbDate]);
 
   const categoryPills = useMemo(() => {
     const names = categories.map((c) => c.name);
@@ -128,66 +196,157 @@ export default function CustomerHomePage() {
     return products.filter((prod) => {
       const matchesCat =
         selectedCategory === 'All' ||
+        selectedCategory === 'Nail Studio' ||
+        selectedCategory === 'Pop-ups' ||
         prod.category?.name === selectedCategory ||
         prod.collection.toLowerCase().includes(selectedCategory.toLowerCase());
+      const matchesCollection =
+        selectedCollection === 'All' || prod.collection === selectedCollection;
+      const matchesStock = !inStockOnly || prod.variants.some((v) => v.inStock);
       const matchesSearch =
         !q ||
         prod.name.toLowerCase().includes(q) ||
         prod.description.toLowerCase().includes(q) ||
         prod.variants.some((v) => v.sku.toLowerCase().includes(q));
-      return matchesCat && matchesSearch;
+      return matchesCat && matchesCollection && matchesStock && matchesSearch;
     });
-  }, [products, selectedCategory, searchQuery]);
+  }, [products, selectedCategory, selectedCollection, inStockOnly, searchQuery]);
+
+  const activeFilterCount =
+    (selectedCollection !== 'All' ? 1 : 0) +
+    (inStockOnly ? 1 : 0) +
+    (selectedCategory !== 'All' &&
+    selectedCategory !== 'Nail Studio' &&
+    selectedCategory !== 'Pop-ups'
+      ? 1
+      : 0);
+
+  const handleCategorySelect = (pill: string) => {
+    setSelectedCategory(pill);
+    if (pill === 'Nail Studio') {
+      nailStudioRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (pill === 'Pop-ups') {
+      popUpRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
+  const handleRailScroll = () => {
+    const el = railRef.current;
+    if (!el) return;
+    const idx = Math.max(0, Math.min(2, Math.round(el.scrollLeft / 190)));
+    setActiveRailDot(idx);
+  };
+
+  const handleQuickBookSubmit = async () => {
+    if (!quickBookService || !qbSelectedSlot) return;
+    if (!isOnline) {
+      setQbError('You are offline. Reconnect before requesting an appointment.');
+      return;
+    }
+
+    setQbSubmitting(true);
+    setQbError(null);
+    const session = await fetchCustomerSession();
+    if (!session) {
+      setQbSubmitting(false);
+      const target = `/nail-studio?service=${encodeURIComponent(quickBookService.id)}`;
+      setQuickBookService(null);
+      toast.info('Sign in or create an account to confirm your studio slot');
+      router.push(`/account?next=${encodeURIComponent(target)}`);
+      return;
+    }
+
+    const res = await createAppointmentRequest({
+      serviceId: quickBookService.id,
+      date: qbDate,
+      slotStartTime: qbSelectedSlot,
+      customerNotes: qbNotes.trim() || undefined,
+    });
+    setQbSubmitting(false);
+    if (!res.ok) {
+      setQbError(res.message);
+      return;
+    }
+
+    setQbNotes('');
+    setQuickBookService(null);
+    toast.success(`Pending booking requested for ${qbDate} · ${qbSelectedSlot}`);
+  };
 
   const nextEventTargetIso = nextEvent
     ? toIstIsoTimestamp(nextEvent.startDate, nextEvent.startTime)
     : undefined;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-8 pb-10 md:px-6 md:py-6 lg:px-8">
-      {/* Curved Forest Green Header Banner */}
-      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-7 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1.5">
-            <p className="text-caption-1-medium text-brand-forest-ink/75">
+    <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
+      {/* Unified Curved Forest Green Header (carries transparent official logo on mobile) */}
+      <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-4 text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
+        {/* Subtle Warm-Gold Botanical Hairline Arcs */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full border border-brand-gold/20"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-4 -top-4 size-28 rounded-full border border-brand-gold/15"
+        />
+
+        {/* Compact Mobile Top Utility Row (Transparent Official Logo on #143125 + Theme Toggle) */}
+        <div className="relative mb-4 flex items-center justify-between gap-3 md:hidden">
+          <BrandLogo surface="dark" priority className="h-9" />
+          <ThemeToggle appearance="segmented" size="small" />
+        </div>
+
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="space-y-1">
+            <p className="hidden text-caption-1-medium text-brand-forest-ink/75 md:block">
               {settings?.businessName ?? 'Shyama Nails & Jewels'}
             </p>
-            <h1 className="text-title-1-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
+            <h1 className="text-title-2-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
               Discover Your Style
             </h1>
-            <p className="text-body-regular text-brand-forest-ink/80">
-              Private nail studio &amp; curated jewellery
+            <p className="text-caption-1-regular text-brand-forest-ink/80 sm:text-body-regular">
+              Private nail studio &amp; curated anti-tarnish jewellery
             </p>
           </div>
 
           <div className="flex w-full max-w-md items-center gap-2.5">
-            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink backdrop-blur-xs focus-within:bg-white/20">
-              <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
+            <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink backdrop-blur-xs transition-colors duration-150 focus-within:bg-white/20">
+              <RiSearchLine
+                className="size-4 shrink-0 text-brand-forest-ink/80"
+                aria-hidden="true"
+              />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search services or jewellery"
+                placeholder="Search hoops, chains, or nail art"
                 aria-label="Search services or jewellery"
                 className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
               />
             </label>
-            <Link
-              href="/jewellery"
-              aria-label="Open jewellery catalogue filters"
-              className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default"
+            <button
+              type="button"
+              onClick={() => setFilterDrawerOpen(true)}
+              aria-label="Open jewellery and collection filters"
+              className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
             >
               <RiEqualizerLine className="size-5" aria-hidden="true" />
-            </Link>
+              {activeFilterCount > 0 ? (
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-brand-gold text-[11px] font-bold text-white tabular-nums">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </button>
           </div>
         </div>
       </section>
 
-      <div className="space-y-8 px-4 md:px-0">
+      <div className="space-y-7 px-4 md:space-y-8 md:px-0">
         {/* Top Categories Pill Strip */}
-        <section aria-label="Top categories" className="space-y-3">
+        <section aria-label="Browse curations" className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <h2 className="text-title-3-semibold text-text-primary">Top Categories</h2>
+            <h2 className="text-title-3-semibold text-text-primary">Browse Curations</h2>
             <Link
               href="/jewellery"
               className="text-caption-1-medium text-text-secondary hover:text-text-primary"
@@ -196,16 +355,16 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {categoryPills.map((pill) => {
               const active = selectedCategory === pill;
               return (
                 <button
                   key={pill}
                   type="button"
-                  onClick={() => setSelectedCategory(pill)}
+                  onClick={() => handleCategorySelect(pill)}
                   className={cx(
-                    'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                    'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150 active:brightness-95',
                     active
                       ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                       : 'border-separator-border bg-background-primary-default text-text-secondary hover:border-border-button-hover hover:text-text-primary'
@@ -218,11 +377,189 @@ export default function CustomerHomePage() {
           </div>
         </section>
 
+        {/* Featured Jewellery Rail (Mobile Snap-Scroll Rail -> Desktop Grid) */}
+        <div className="grid gap-6 lg:grid-cols-12">
+          <div className="space-y-3.5 lg:col-span-8">
+            <div className="flex items-center justify-between">
+              <h2 className="text-title-3-semibold text-text-primary">
+                {filteredProducts.length > 0 ? 'Featured Jewellery' : 'Explore Shyama'}
+              </h2>
+              <div className="flex items-center gap-2">
+                {filteredProducts.length > 1 ? (
+                  <div className="flex items-center gap-1 md:hidden" aria-hidden="true">
+                    {[0, 1, 2].map((dot) => (
+                      <span
+                        key={dot}
+                        className={cx(
+                          'h-1.5 rounded-full transition-all duration-200',
+                          activeRailDot === dot ? 'w-4 bg-brand-forest' : 'w-1.5 bg-separator-border'
+                        )}
+                      />
+                    ))}
+                  </div>
+                ) : null}
+                <Link
+                  href="/jewellery"
+                  className="text-caption-1-medium text-text-secondary hover:text-text-primary"
+                >
+                  {filteredProducts.length > 0 ? 'Catalogue' : `${FALLBACK_CARDS.length} worlds`}
+                </Link>
+              </div>
+            </div>
+
+            {filteredProducts.length > 0 ? (
+              <div
+                ref={railRef}
+                onScroll={handleRailScroll}
+                className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-1 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0"
+              >
+                {filteredProducts.slice(0, 6).map((product) => (
+                  <ProductCard
+                    key={product.id}
+                    product={product}
+                    layout="rail"
+                    isWishlisted={wishlistedIds.has(product.id)}
+                    onWishlistChange={(productId, isSaved) => {
+                      setWishlistedIds((prev) => {
+                        const next = new Set(prev);
+                        if (isSaved) next.add(productId);
+                        else next.delete(productId);
+                        return next;
+                      });
+                    }}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
+                {FALLBACK_CARDS.map((card) => {
+                  const Icon = card.Icon;
+                  const CtaIcon = card.ctaIcon;
+                  return (
+                    <article
+                      key={card.id}
+                      className="group flex flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs transition-colors duration-150 hover:border-border-button-hover sm:p-4"
+                    >
+                      <div className="relative flex h-36 items-center justify-center rounded-2xl bg-background-secondary-default sm:h-44">
+                        <div className="flex size-14 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
+                          <Icon className="size-6" aria-hidden="true" />
+                        </div>
+                      </div>
+
+                      <div className="mt-3 flex items-end justify-between gap-2 px-1">
+                        <div className="min-w-0">
+                          <h3 className="truncate text-body-medium font-semibold text-text-primary sm:text-headline-semibold">
+                            {card.title}
+                          </h3>
+                          <p className="truncate text-caption-1-regular text-text-tertiary">
+                            {card.subtitle}
+                          </p>
+                          <p className="mt-1 text-caption-1-semibold text-text-primary">
+                            {card.meta}
+                          </p>
+                        </div>
+
+                        <Link
+                          href={card.href}
+                          aria-label={`Open ${card.title}`}
+                          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+                        >
+                          <CtaIcon className="size-4" aria-hidden="true" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {/* Private Nail Studio Card + Quick-Book Bottom Sheet Trigger */}
+          <aside ref={nailStudioRef} className="lg:col-span-4">
+            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6">
+              <div className="flex items-center justify-between">
+                <span className="text-caption-1-semibold text-brand-gold-ink">
+                  Private Nail Studio
+                </span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-text-secondary">
+                  <RiSparklingLine className="size-4" aria-hidden="true" />
+                </span>
+              </div>
+
+              <div className="mt-3.5 space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-title-3-semibold text-text-primary">
+                    {nailServices.length > 0 ? 'Featured Treatments' : 'Appointment Studio'}
+                  </h3>
+                  <span className="text-caption-2-regular text-text-tertiary">IST slots</span>
+                </div>
+
+                {nailServices.length > 0 ? (
+                  <div className="space-y-2.5">
+                    {nailServices.slice(0, 3).map((svc) => (
+                      <div
+                        key={svc.id}
+                        className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary-default px-3.5 py-2.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate text-caption-1-semibold text-text-primary">
+                            {svc.name}
+                          </p>
+                          <p className="text-caption-2-regular text-text-secondary">
+                            {svc.durationMinutes} min · {svc.category}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-2">
+                          <span className="text-caption-1-semibold text-text-primary tabular-nums">
+                            {formatCurrency(svc.priceInr)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQuickBookService(svc)}
+                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3 text-xs font-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+                          >
+                            Book
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-caption-1-regular text-text-secondary">
+                    Explore bespoke nail extensions, gel artistry, and private appointments.
+                  </p>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5 pt-2">
+                  <NavButton
+                    href="/jewellery"
+                    variant="secondary"
+                    size="medium"
+                    leadingIcon={RiDiamondLine}
+                    className="w-full rounded-full"
+                  >
+                    Jewellery
+                  </NavButton>
+                  <NavButton
+                    href="/nail-studio"
+                    variant="primary"
+                    size="medium"
+                    leadingIcon={RiCalendarCheckLine}
+                    className="w-full rounded-full"
+                  >
+                    Book studio
+                  </NavButton>
+                </div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
         {/* Horizontal Slide-by-Slide Special Offers */}
         <SpecialOffersCarousel />
 
-        {/* Next Pop-up Store Section (Live Event + Flip Countdown + Directions) */}
-        <section aria-label="Next pop-up store" className="space-y-4">
+        {/* Next Pop-up Store Section (Live Event + Compact Flip Countdown + Directions) */}
+        <section ref={popUpRef} aria-label="Next pop-up store" className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
               <h2 className="text-title-2-semibold text-text-primary">Next Pop-up Store</h2>
@@ -238,8 +575,8 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="grid items-center gap-8 rounded-3xl border border-separator-border bg-background-primary-default p-6 shadow-sm sm:p-8 lg:grid-cols-12">
-            <div className="space-y-5 lg:col-span-6">
+          <div className="grid items-center gap-6 rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-sm sm:p-8 lg:grid-cols-12 lg:gap-8">
+            <div className="space-y-4 lg:col-span-6">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-3 py-1 text-caption-1-medium text-text-primary">
                   <StatusDot color="green" />
@@ -300,7 +637,7 @@ export default function CustomerHomePage() {
                     href={nextEvent.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-8 items-center gap-1.5 rounded-full border border-border-button-default bg-background-primary-default px-3.5 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-button-default bg-background-primary-default px-3.5 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default"
                   >
                     <RiMapPinLine className="size-3.5" aria-hidden="true" />
                     <span>Get directions</span>
@@ -319,9 +656,8 @@ export default function CustomerHomePage() {
               </div>
             </div>
 
-            {/* Right: Big Flip Countdown */}
-            <div className="rounded-3xl border border-separator-border bg-background-secondary-default p-5 sm:p-6 lg:col-span-6">
-              <div className="mb-4 flex items-center justify-between">
+            <div className="rounded-3xl border border-separator-border bg-background-secondary-default p-4 sm:p-6 lg:col-span-6">
+              <div className="mb-3 flex items-center justify-between">
                 <span className="text-caption-1-semibold text-brand-gold-ink">
                   Opening Countdown
                 </span>
@@ -331,145 +667,6 @@ export default function CustomerHomePage() {
             </div>
           </div>
         </section>
-
-        {/* Featured Products or Studio Experiences + Right Concierge Sheet */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-4 lg:col-span-8">
-            <div className="flex items-center justify-between">
-              <h2 className="text-title-3-semibold text-text-primary">
-                {filteredProducts.length > 0 ? 'Featured Jewellery' : 'Explore Shyama'}
-              </h2>
-              <Link
-                href="/jewellery"
-                className="text-caption-1-medium text-text-secondary hover:text-text-primary"
-              >
-                {filteredProducts.length > 0 ? 'Full catalogue' : `${FALLBACK_CARDS.length} experiences`}
-              </Link>
-            </div>
-
-            {filteredProducts.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
-                {filteredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            ) : (
-              <div className="grid grid-cols-2 gap-3.5 sm:gap-5">
-                {FALLBACK_CARDS.map((card) => {
-                  const Icon = card.Icon;
-                  const CtaIcon = card.ctaIcon;
-                  return (
-                    <article
-                      key={card.id}
-                      className="group flex flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs transition-colors duration-150 hover:border-border-button-hover sm:p-4"
-                    >
-                      <div className="relative flex h-36 items-center justify-center rounded-2xl bg-background-secondary-default sm:h-44">
-                        <Link
-                          href={card.href}
-                          aria-label={`Open ${card.title}`}
-                          className="absolute right-2.5 top-2.5 flex size-8 items-center justify-center rounded-full bg-background-primary-default text-text-secondary shadow-2xs transition-colors duration-150 hover:text-text-primary"
-                        >
-                          <RiHeartLine className="size-4" aria-hidden="true" />
-                        </Link>
-                        <div className="flex size-14 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
-                          <Icon className="size-6" aria-hidden="true" />
-                        </div>
-                      </div>
-
-                      <div className="mt-3 flex items-end justify-between gap-2 px-1">
-                        <div className="min-w-0">
-                          <h3 className="truncate text-body-medium font-semibold text-text-primary sm:text-headline-semibold">
-                            {card.title}
-                          </h3>
-                          <p className="truncate text-caption-1-regular text-text-tertiary">
-                            {card.subtitle}
-                          </p>
-                          <p className="mt-1 text-caption-1-semibold text-text-primary">
-                            {card.meta}
-                          </p>
-                        </div>
-
-                        <Link
-                          href={card.href}
-                          aria-label={`Open ${card.title}`}
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-opacity duration-150 hover:opacity-90"
-                        >
-                          <CtaIcon className="size-4" aria-hidden="true" />
-                        </Link>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          <aside className="lg:col-span-4">
-            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6">
-              <div className="flex items-center justify-between">
-                <span className="text-caption-1-semibold text-brand-gold-ink">
-                  Private Nail Studio
-                </span>
-                <span className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-text-secondary">
-                  <RiSparklingLine className="size-4" aria-hidden="true" />
-                </span>
-              </div>
-
-              <div className="mt-4 space-y-3">
-                <h3 className="text-title-3-semibold text-text-primary">
-                  {nailServices.length > 0 ? 'Featured Treatments' : 'Appointment Studio'}
-                </h3>
-                {nailServices.length > 0 ? (
-                  <div className="space-y-2.5">
-                    {nailServices.slice(0, 3).map((svc) => (
-                      <div
-                        key={svc.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary-default px-3.5 py-2.5"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate text-caption-1-semibold text-text-primary">
-                            {svc.name}
-                          </p>
-                          <p className="text-caption-2-regular text-text-secondary">
-                            {svc.durationMinutes} min · {svc.category}
-                          </p>
-                        </div>
-                        <span className="shrink-0 text-caption-1-semibold text-text-primary tabular-nums">
-                          {formatCurrency(svc.priceInr)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                ) : (
-                  <p className="text-caption-1-regular text-text-secondary">
-                    Explore bespoke nail extensions, gel artistry, and private appointments.
-                  </p>
-                )}
-
-                <div className="grid grid-cols-2 gap-2.5 pt-2">
-                  <NavButton
-                    href="/jewellery"
-                    variant="secondary"
-                    size="medium"
-                    leadingIcon={RiDiamondLine}
-                    className="w-full rounded-full"
-                  >
-                    Jewellery
-                  </NavButton>
-                  <NavButton
-                    href="/nail-studio"
-                    variant="primary"
-                    size="medium"
-                    leadingIcon={RiCalendarCheckLine}
-                    className="w-full rounded-full"
-                  >
-                    Book studio
-                  </NavButton>
-                </div>
-              </div>
-            </div>
-          </aside>
-        </div>
 
         {/* Editorial Gallery Preview Strip */}
         <section aria-label="Editorial gallery" className="space-y-4">
@@ -516,7 +713,7 @@ export default function CustomerHomePage() {
               ) : null}
               <Link
                 href="/nail-studio"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink"
+                className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
               >
                 <RiCalendarCheckLine className="size-4" aria-hidden="true" />
                 <span>Book Studio Slot</span>
@@ -525,6 +722,187 @@ export default function CustomerHomePage() {
           </div>
         </section>
       </div>
+
+      {/* BoardUI Bottom Sheet Drawer: Jewellery & Curation Filters */}
+      <Drawer
+        placement="bottom"
+        isOpen={filterDrawerOpen}
+        onOpenChange={setFilterDrawerOpen}
+        aria-label="Filter jewellery and curations"
+      >
+        {({ close }) => (
+          <>
+            <DrawerHeader
+              title="Filter Boutique"
+              description="Narrow down jewellery collections and availability right here."
+            />
+            <DrawerBody className="space-y-4">
+              <div className="space-y-2">
+                <p className="text-caption-1-semibold text-text-secondary">Collection</p>
+                <div className="flex flex-wrap gap-2">
+                  {(['All', ...JEWELLERY_COLLECTIONS] as const).map((col) => {
+                    const active = selectedCollection === col;
+                    return (
+                      <button
+                        key={col}
+                        type="button"
+                        onClick={() => setSelectedCollection(col)}
+                        className={cx(
+                          'h-9 cursor-pointer rounded-full border px-3.5 text-caption-1-medium transition-colors duration-150 active:brightness-95',
+                          active
+                            ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                            : 'border-separator-border bg-background-secondary-default text-text-primary'
+                        )}
+                      >
+                        {col}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <label className="flex cursor-pointer items-center justify-between rounded-2xl border border-separator-border bg-background-secondary-default px-4 py-3">
+                <span className="text-body-medium text-text-primary">In Stock pieces only</span>
+                <input
+                  type="checkbox"
+                  checked={inStockOnly}
+                  onChange={(e) => setInStockOnly(e.target.checked)}
+                  className="size-4 accent-brand-forest"
+                />
+              </label>
+            </DrawerBody>
+            <DrawerFooter className="grid grid-cols-2 gap-2.5 sm:flex sm:justify-end">
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedCollection('All');
+                  setInStockOnly(false);
+                  setSearchQuery('');
+                  close();
+                }}
+                className="h-10 cursor-pointer rounded-full border border-border-button-default px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={close}
+                className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+              >
+                Show {filteredProducts.length} {filteredProducts.length === 1 ? 'piece' : 'pieces'}
+              </button>
+            </DrawerFooter>
+          </>
+        )}
+      </Drawer>
+
+      {/* BoardUI Bottom Sheet Drawer: Nail Studio Quick-Book */}
+      <Drawer
+        placement="bottom"
+        isOpen={Boolean(quickBookService)}
+        onOpenChange={(open) => {
+          if (!open) setQuickBookService(null);
+        }}
+        aria-label="Quick-book nail studio appointment"
+      >
+        {({ close }) =>
+          quickBookService ? (
+            <>
+              <DrawerHeader
+                title={quickBookService.name}
+                description={`${quickBookService.durationMinutes} min · ${formatCurrency(quickBookService.priceInr)} · Status starts Pending`}
+              />
+              <DrawerBody className="space-y-4">
+                <label className="block space-y-1.5">
+                  <span className="text-caption-1-semibold text-text-secondary">
+                    Preferred Date (IST)
+                  </span>
+                  <input
+                    type="date"
+                    min={todayIst}
+                    value={qbDate}
+                    onChange={(e) => setQbDate(e.target.value)}
+                    className="h-11 w-full rounded-xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary"
+                  />
+                </label>
+
+                <div className="space-y-2">
+                  <span className="text-caption-1-semibold text-text-secondary">
+                    Available IST Slots
+                  </span>
+                  {qbLoadingSlots ? (
+                    <p className="text-caption-1-regular text-text-tertiary">
+                      Checking studio calendar...
+                    </p>
+                  ) : qbSlots.length === 0 ? (
+                    <p className="text-caption-1-regular text-text-secondary">
+                      No open slots for this date. Try another date or view full Nail Studio page.
+                    </p>
+                  ) : (
+                    <div className="grid grid-cols-3 gap-2">
+                      {qbSlots.slice(0, 6).map((slot) => {
+                        const selected = qbSelectedSlot === slot.startTime;
+                        return (
+                          <button
+                            key={slot.startTime}
+                            type="button"
+                            onClick={() => setQbSelectedSlot(slot.startTime)}
+                            className={cx(
+                              'h-10 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95',
+                              selected
+                                ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                                : 'border-separator-border bg-background-secondary-default text-text-primary'
+                            )}
+                          >
+                            {slot.startTime}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                <label className="block space-y-1.5">
+                  <span className="text-caption-1-semibold text-text-secondary">
+                    Optional Notes
+                  </span>
+                  <input
+                    type="text"
+                    value={qbNotes}
+                    onChange={(e) => setQbNotes(e.target.value)}
+                    placeholder="Shape, length, or design preference"
+                    className="h-11 w-full rounded-xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary placeholder:text-text-tertiary"
+                  />
+                </label>
+
+                {qbError ? (
+                  <p role="alert" className="text-caption-1-medium text-red-600 dark:text-red-400">
+                    {qbError}
+                  </p>
+                ) : null}
+              </DrawerBody>
+              <DrawerFooter className="grid grid-cols-2 gap-2.5 sm:flex sm:justify-end">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="h-10 cursor-pointer rounded-full border border-border-button-default px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={!qbSelectedSlot || qbSubmitting || !isOnline}
+                  onClick={() => void handleQuickBookSubmit()}
+                  className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-50"
+                >
+                  {qbSubmitting ? 'Submitting...' : 'Request Pending Slot'}
+                </button>
+              </DrawerFooter>
+            </>
+          ) : null
+        }
+      </Drawer>
     </div>
   );
 }

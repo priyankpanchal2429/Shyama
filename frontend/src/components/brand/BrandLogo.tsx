@@ -7,6 +7,7 @@ interface BrandLogoProps {
   src?: string;
   alt?: string;
   href?: string;
+  surface?: 'auto' | 'light' | 'dark';
   className?: string;
   width?: number;
   height?: number;
@@ -14,36 +15,94 @@ interface BrandLogoProps {
 }
 
 /**
- * Renders the official Shyama Nails & Jewels logo without distortion or recoloring.
- * Supports swapping via NEXT_PUBLIC_BRAND_LOGO_URL or dynamic BusinessSettings.
+ * Renders the official Shyama Nails & Jewels transparent logo without distortion,
+ * preserving exact emblem & wordmark proportions across light, dark, and forest surfaces.
  */
 export function BrandLogo({
-  src = process.env.NEXT_PUBLIC_BRAND_LOGO_URL ?? BRAND_METADATA.defaultLogoPath,
+  src = process.env.NEXT_PUBLIC_BRAND_LOGO_URL || BRAND_METADATA.defaultLogoPath,
   alt = BRAND_METADATA.businessName,
   href = '/',
+  surface = 'auto',
   className,
-  width = 172,
-  height = 44,
+  width = 148,
+  height = 62,
   priority = false,
 }: BrandLogoProps) {
-  const image = (
-    <Image
-      src={src}
-      alt={alt}
-      width={width}
-      height={height}
-      priority={priority}
-      className={cx('h-auto w-auto max-h-10 object-contain', className)}
-    />
-  );
+  const isOfficialLocalLogo =
+    !src ||
+    src === BRAND_METADATA.defaultLogoPath ||
+    src === BRAND_METADATA.defaultLightLogoPath ||
+    src === '/brand/logo-placeholder.svg' ||
+    src === '/brand/admin-logo-placeholder.svg';
 
-  if (!href) return image;
+  const imgClass = cx('h-10 w-auto object-contain select-none', className);
+
+  let content: React.ReactNode;
+  if (isOfficialLocalLogo) {
+    if (surface === 'dark') {
+      content = (
+        <Image
+          src={BRAND_METADATA.defaultLightLogoPath}
+          alt={alt}
+          width={width}
+          height={height}
+          priority={priority}
+          className={imgClass}
+        />
+      );
+    } else if (surface === 'light') {
+      content = (
+        <Image
+          src={BRAND_METADATA.defaultLogoPath}
+          alt={alt}
+          width={width}
+          height={height}
+          priority={priority}
+          className={imgClass}
+        />
+      );
+    } else {
+      content = (
+        <>
+          <Image
+            src={BRAND_METADATA.defaultLogoPath}
+            alt={alt}
+            width={width}
+            height={height}
+            priority={priority}
+            className={cx(imgClass, 'theme-logo-light')}
+          />
+          <Image
+            src={BRAND_METADATA.defaultLightLogoPath}
+            alt={alt}
+            width={width}
+            height={height}
+            priority={priority}
+            className={cx(imgClass, 'theme-logo-dark')}
+          />
+        </>
+      );
+    }
+  } else {
+    content = (
+      <Image
+        src={src}
+        alt={alt}
+        width={width}
+        height={height}
+        priority={priority}
+        className={imgClass}
+      />
+    );
+  }
+
+  if (!href) return <span className="inline-flex items-center">{content}</span>;
   return (
     <Link
       href={href}
       className="inline-flex items-center rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring"
     >
-      {image}
+      {content}
     </Link>
   );
 }

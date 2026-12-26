@@ -1,11 +1,12 @@
-const CACHE_NAME = 'shyama-admin-v2';
+const CACHE_NAME = 'shyama-admin-v3';
 const OFFLINE_URL = '/admin/offline';
 
 // Admin SW caches ONLY static shell/brand assets and the offline notice.
 // It NEVER caches /api/* responses, customer data, appointments, or inventory.
 const STATIC_SHELL_ASSETS = [
   '/admin/offline',
-  '/brand/admin-logo-placeholder.svg',
+  '/brand/shyama-logo.png',
+  '/brand/shyama-logo-light.png',
   '/brand/admin/icon-192.png',
   '/brand/admin/icon-512.png',
 ];
@@ -55,7 +56,12 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/brand/admin/')) {
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/brand/admin/') ||
+    url.pathname === '/brand/shyama-logo.png' ||
+    url.pathname === '/brand/shyama-logo-light.png'
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

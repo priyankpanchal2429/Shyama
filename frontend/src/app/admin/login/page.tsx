@@ -46,7 +46,7 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-background-full px-4 py-12">
       <div className="w-full max-w-md rounded-3xl border border-separator-border bg-background-secondary-default p-8 shadow-sm">
         <div className="flex items-center justify-between">
-          <BrandLogo href="/admin" src="/brand/admin-logo-placeholder.svg" alt="Shyama Admin" />
+          <BrandLogo href="/admin" alt="Shyama Admin" />
           <ThemeToggle appearance="segmented" size="small" />
         </div>
 

@@ -32,10 +32,23 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   const isActive = (href: string) =>
     href === '/' ? pathname === '/' : pathname.startsWith(href);
 
+  const activeIdx = Math.max(
+    0,
+    NAV_ITEMS.findIndex((item) => isActive(item.href))
+  );
+
+  // On mobile Home (/), the curved Forest Green header card carries the transparent
+  // official brand logo, theme toggle, search, and filter drawer directly to avoid double top chrome.
+  const hideMobileTopBar = pathname === '/';
+
   return (
     <div className="flex min-h-screen flex-col bg-background-full text-text-primary">
-      {/* Desktop & Mobile Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-separator-border bg-background-primary-default/90 backdrop-blur-md">
+      <header
+        className={cx(
+          'sticky top-0 z-40 border-b border-separator-border bg-background-primary-default/90 backdrop-blur-md',
+          hideMobileTopBar ? 'hidden md:block' : 'block'
+        )}
+      >
         <div className="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <BrandLogo priority />
@@ -57,13 +70,13 @@ export function CustomerShell({ children }: { children: ReactNode }) {
                     'inline-flex h-9 items-center gap-2 rounded-full px-3.5 text-body-medium transition-colors duration-150',
                     active
                       ? 'bg-brand-forest text-brand-forest-ink shadow-2xs'
-                      : 'text-text-secondary hover:bg-background-primary-default/70 hover:text-text-primary',
+                      : 'text-text-secondary hover:bg-background-primary-default/70 hover:text-text-primary'
                   )}
                 >
                   <Icon
                     className={cx(
                       'size-4 shrink-0',
-                      active ? 'text-brand-forest-ink' : 'text-foreground-icon-secondary',
+                      active ? 'text-brand-forest-ink' : 'text-foreground-icon-secondary'
                     )}
                     aria-hidden="true"
                   />
@@ -76,15 +89,6 @@ export function CustomerShell({ children }: { children: ReactNode }) {
           {/* Right Controls */}
           <div className="flex items-center gap-2.5">
             <ThemeToggle appearance="segmented" size="small" />
-            <NavButton
-              href="/nail-studio"
-              variant="primary"
-              size="medium"
-              iconOnly
-              leadingIcon={RiAddLine}
-              aria-label="Book nail studio appointment"
-              className="rounded-full md:hidden"
-            />
             <div className="hidden md:block">
               <NavButton
                 href="/nail-studio"
@@ -119,32 +123,41 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
-      <nav
+      {/* Mobile Floating Pill Dock with Gliding Forest Indicator */}
+      <div
         aria-label="Mobile navigation"
-        className="safe-bottom-bar fixed inset-x-0 bottom-0 z-50 border-t border-separator-border bg-background-primary-default/95 backdrop-blur-md md:hidden"
+        className="fixed inset-x-3 z-50 md:hidden"
+        style={{ bottom: 'calc(0.75rem + var(--shyama-safe-bottom))' }}
       >
-        <div className="grid h-[68px] grid-cols-5 items-center px-1">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.Icon;
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cx(
-                  'flex min-h-[44px] flex-col items-center justify-center gap-1 rounded-xl px-1 transition-colors duration-150',
-                  active ? 'text-text-primary' : 'text-text-tertiary hover:text-text-primary',
-                )}
-              >
-                <Icon className="size-5" aria-hidden="true" />
-                <span className={cx('text-[11px]', active ? 'font-semibold' : 'font-normal')}>
-                  {item.mobileLabel}
-                </span>
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
+        <nav className="rounded-[24px] border border-separator-border bg-background-primary-default/95 p-1.5 shadow-lg backdrop-blur-md">
+          <div className="relative grid grid-cols-5">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 left-0 w-1/5 rounded-2xl bg-brand-forest shadow-2xs transition-transform duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+              style={{ transform: `translateX(${activeIdx * 100}%)` }}
+            />
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.Icon;
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cx(
+                    'relative z-10 flex min-h-[44px] flex-col items-center justify-center gap-0.5 rounded-2xl px-1 transition-colors duration-150 active:brightness-95',
+                    active ? 'text-brand-forest-ink' : 'text-text-tertiary hover:text-text-primary'
+                  )}
+                >
+                  <Icon className="size-4.5" aria-hidden="true" />
+                  <span className={cx('text-xs leading-none', active ? 'font-semibold' : 'font-normal')}>
+                    {item.mobileLabel}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
     </div>
   );
 }

@@ -106,7 +106,7 @@ This idempotently creates:
 NEXT_PUBLIC_APP_NAME=Shyama Nails & Jewels
 NEXT_PUBLIC_ADMIN_APP_NAME=Shyama Admin
 NEXT_PUBLIC_APP_URL=https://shyama-theta.vercel.app
-NEXT_PUBLIC_BRAND_LOGO_URL=/brand/logo-placeholder.svg
+NEXT_PUBLIC_BRAND_LOGO_URL=/brand/shyama-logo.png
 NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME=<your-cloud-name>
 BACKEND_API_URL=https://<your-render-backend>.onrender.com
 CUSTOMER_SESSION_COOKIE_NAME=shyama_customer_sid

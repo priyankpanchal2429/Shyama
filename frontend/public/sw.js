@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-customer-v2';
+const CACHE_NAME = 'shyama-customer-v3';
 const OFFLINE_URL = '/offline';
 
 const PUBLIC_SHELL_ASSETS = [
@@ -8,7 +8,8 @@ const PUBLIC_SHELL_ASSETS = [
   '/pop-ups',
   '/gallery',
   '/offline',
-  '/brand/logo-placeholder.svg',
+  '/brand/shyama-logo.png',
+  '/brand/shyama-logo-light.png',
   '/brand/customer/icon-192.png',
   '/brand/customer/icon-512.png',
   '/images/offers/jewellery-offer.jpg',
@@ -75,6 +76,8 @@ self.addEventListener('fetch', (event) => {
   if (
     url.pathname.startsWith('/_next/static/') ||
     url.pathname.startsWith('/brand/customer/') ||
+    url.pathname === '/brand/shyama-logo.png' ||
+    url.pathname === '/brand/shyama-logo-light.png' ||
     url.pathname.startsWith('/images/offers/')
   ) {
     event.respondWith(

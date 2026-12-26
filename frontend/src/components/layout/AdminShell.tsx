@@ -252,11 +252,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         {/* BoardUI Floating Desktop Sidebar */}
         <aside className="hidden w-[264px] shrink-0 flex-col rounded-3xl bg-background-primary-default p-4 shadow-sidebar lg:flex">
           <div className="flex items-center justify-between border-b border-separator-border pb-4">
-            <BrandLogo
-              href="/admin"
-              src="/brand/admin-logo-placeholder.svg"
-              alt="Shyama Admin"
-            />
+            <BrandLogo href="/admin" alt="Shyama Admin" />
           </div>
 
           <div className="pt-3">
@@ -335,11 +331,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 </Drawer>
               </DrawerTrigger>
 
-              <BrandLogo
-                href="/admin"
-                src="/brand/admin-logo-placeholder.svg"
-                alt="Shyama Admin"
-              />
+              <BrandLogo href="/admin" alt="Shyama Admin" />
             </div>
 
             <div className="hidden items-center gap-3 lg:flex">

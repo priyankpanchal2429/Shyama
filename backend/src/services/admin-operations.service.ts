@@ -246,7 +246,7 @@ export class AdminOperationsService {
     const doc = await SettingsModel.findOne({ singletonKey: 'default' }).lean();
     return {
       businessName: doc?.businessName ?? 'Shyama Nails & Jewels',
-      logoUrl: doc?.logoUrl ?? '/brand/logo-placeholder.svg',
+      logoUrl: doc?.logoUrl ?? '/brand/shyama-logo.png',
       whatsappNumber: doc?.whatsappNumber ?? '+910000000000',
       studioAddress:
         doc?.studioAddress ?? 'Private Studio — Address configurable in Settings',

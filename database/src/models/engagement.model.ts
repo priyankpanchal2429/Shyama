@@ -185,7 +185,7 @@ const settingsSchema = new Schema<SettingsDocument>(
   {
     singletonKey: { type: String, required: true, default: 'default', unique: true },
     businessName: { type: String, required: true, default: 'Shyama Nails & Jewels' },
-    logoUrl: { type: String, required: true, default: '/brand/logo-placeholder.svg' },
+    logoUrl: { type: String, required: true, default: '/brand/shyama-logo.png' },
     whatsappNumber: { type: String, required: true, default: '+910000000000' },
     studioAddress: { type: String, required: true, default: 'Private Studio — Address configurable in Settings' },
     contactPhone: { type: String, required: true, default: '+910000000000' },

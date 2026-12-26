@@ -11,6 +11,7 @@ import {
   RiHeartLine,
   RiWhatsappLine,
 } from '@remixicon/react';
+import { toast } from '@/components/base/toast/toast';
 import { StockBadge } from '@/components/customer/StockBadge';
 import {
   addWishlistItem,
@@ -111,10 +112,16 @@ export default function ProductDetailPage() {
 
     if (wishlisted) {
       const res = await removeWishlistItem(product.id);
-      if (res.ok) setWishlisted(false);
+      if (res.ok) {
+        setWishlisted(false);
+        toast.info('Removed from wishlist');
+      }
     } else {
       const res = await addWishlistItem(product.id);
-      if (res.ok) setWishlisted(true);
+      if (res.ok) {
+        setWishlisted(true);
+        toast.success('Saved to wishlist');
+      }
     }
   };
 
@@ -150,7 +157,7 @@ export default function ProductDetailPage() {
   const specEntries = Object.entries(product.specifications);
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className="mx-auto max-w-[1440px] space-y-6 px-4 pb-28 pt-6 sm:px-6 md:pb-8 lg:px-8">
       <Link
         href="/jewellery"
         className="inline-flex items-center gap-1.5 text-caption-1-medium text-text-secondary hover:text-text-primary"
@@ -302,7 +309,7 @@ export default function ProductDetailPage() {
               type="button"
               disabled={!activeVariant || enquiring}
               onClick={() => void handleWhatsAppEnquiry()}
-              className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-opacity hover:opacity-95 disabled:opacity-60 sm:w-auto"
+              className="hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-all duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-60 md:inline-flex md:w-auto"
             >
               <RiWhatsappLine className="size-5" aria-hidden="true" />
               <span>{enquiring ? 'Preparing WhatsApp...' : 'Enquire on WhatsApp'}</span>
@@ -311,6 +318,46 @@ export default function ProductDetailPage() {
               Records your enquiry and opens WhatsApp with SKU, variant, and INR price prefilled.
             </p>
           </div>
+        </div>
+      </div>
+
+      {/* Thumb-Zone Mobile Sticky WhatsApp & Wishlist Action Bar */}
+      <div
+        className="fixed inset-x-3 z-40 rounded-2xl border border-separator-border bg-background-primary-default/95 p-2.5 shadow-lg backdrop-blur-md md:hidden"
+        style={{ bottom: 'calc(5.25rem + var(--shyama-safe-bottom))' }}
+      >
+        <div className="flex items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void handleWishlistToggle()}
+            aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
+            className={cx(
+              'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-secondary-default transition-colors duration-150 active:brightness-95',
+              wishlisted ? 'text-rose-600' : 'text-text-primary'
+            )}
+          >
+            {wishlisted ? (
+              <RiHeartFill className="size-5" aria-hidden="true" />
+            ) : (
+              <RiHeartLine className="size-5" aria-hidden="true" />
+            )}
+          </button>
+          <button
+            type="button"
+            disabled={!activeVariant || enquiring}
+            onClick={() => void handleWhatsAppEnquiry()}
+            className="flex h-11 flex-1 cursor-pointer items-center justify-between rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 active:brightness-95 disabled:opacity-60"
+          >
+            <span className="inline-flex items-center gap-2">
+              <RiWhatsappLine className="size-4.5" aria-hidden="true" />
+              <span>{enquiring ? 'Preparing...' : 'Enquire on WhatsApp'}</span>
+            </span>
+            {activeVariant ? (
+              <span className="border-l border-white/25 pl-2.5 tabular-nums">
+                {formatCurrency(effectivePrice)}
+              </span>
+            ) : null}
+          </button>
         </div>
       </div>
     </div>

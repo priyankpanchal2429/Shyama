@@ -28,7 +28,7 @@ export async function ensureSingletonDefaults(): Promise<{
     await SettingsModel.create({
       singletonKey: 'default',
       businessName: 'Shyama Nails & Jewels',
-      logoUrl: '/brand/logo-placeholder.svg',
+      logoUrl: '/brand/shyama-logo.png',
       whatsappNumber: '+910000000000',
       studioAddress: 'Private Studio — Address configurable in Settings',
       contactPhone: '+910000000000',

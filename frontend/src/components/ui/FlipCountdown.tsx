@@ -39,10 +39,10 @@ function computeParts(targetIso?: string): TimeParts {
 
 function FlipUnit({ value, label }: { value: string; label: string }) {
   return (
-    <div className="flex flex-col items-center gap-2">
+    <div className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
       <div
         key={value}
-        className="relative flex h-20 w-full min-w-[64px] items-center justify-center overflow-hidden rounded-2xl bg-brand-tile-dark text-brand-tile-dark-ink shadow-md sm:h-24"
+        className="relative flex h-16 w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-tile-dark text-brand-tile-dark-ink shadow-md sm:h-24"
       >
         {/* Top half sheen */}
         <div
@@ -58,11 +58,13 @@ function FlipUnit({ value, label }: { value: string; label: string }) {
           aria-hidden="true"
           className="pointer-events-none absolute right-0 top-1/2 h-2.5 w-1 -translate-y-1/2 rounded-l bg-black/50"
         />
-        <span className="relative z-10 text-display-4 font-semibold tracking-tight tabular-nums sm:text-display-3">
+        <span className="relative z-10 text-title-1-semibold tracking-tight tabular-nums sm:text-display-3">
           {value}
         </span>
       </div>
-      <span className="text-caption-1-medium text-text-secondary">{label}</span>
+      <span className="text-caption-2-medium text-text-secondary sm:text-caption-1-medium">
+        {label}
+      </span>
     </div>
   );
 }
