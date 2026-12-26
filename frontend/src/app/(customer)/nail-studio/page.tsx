@@ -12,6 +12,8 @@ import {
   RiSparklingLine,
   RiTimeLine,
 } from '@remixicon/react';
+import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from '@/components/base/drawer/drawer';
+import { toast } from '@/components/base/toast/toast';
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { createAppointmentRequest, fetchAvailableSlots } from '@/lib/customer-api';
 import {
@@ -56,6 +58,7 @@ function NailStudioContent() {
   const [submittingBooking, setSubmittingBooking] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [bookedConfirmation, setBookedConfirmation] = useState<string | null>(null);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -127,6 +130,19 @@ function NailStudioContent() {
     };
   }, [activeService, selectedDate]);
 
+  const handleSelectOrBook = (svc: NailServiceDto, openDrawerOnMobile: boolean) => {
+    setSelectedServiceId(svc.id);
+    setBookedConfirmation(null);
+    setBookingError(null);
+    if (
+      openDrawerOnMobile &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(max-width: 1023px)').matches
+    ) {
+      setMobileDrawerOpen(true);
+    }
+  };
+
   const handleBookAppointment = async () => {
     if (!activeService) return;
     setBookingError(null);
@@ -136,6 +152,7 @@ function NailStudioContent() {
     const session = await fetchCustomerSession();
     if (!session) {
       setSubmittingBooking(false);
+      setMobileDrawerOpen(false);
       const returnUrl = `/nail-studio?service=${encodeURIComponent(activeService.id)}`;
       router.push(`/account?next=${encodeURIComponent(returnUrl)}`);
       return;
@@ -160,13 +177,102 @@ function NailStudioContent() {
       return;
     }
 
+    const confirmationText = `Request received (${res.data.appointment.status}). Track updates anytime under My Appointments.`;
     setCustomerNotes('');
-    setBookedConfirmation(
-      `Request received (${res.data.appointment.status}). Track updates anytime under My Appointments.`
-    );
+    setBookedConfirmation(confirmationText);
+    toast.success(`Pending slot requested · ${formatTime12Hour(selectedSlotTime)}`);
   };
 
   const showPortfolioOnly = selectedCategory === 'Portfolio';
+
+  const renderBookingFormBody = (compactSlots = false) => (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <label
+          htmlFor={compactSlots ? 'booking-date-mobile' : 'booking-date'}
+          className="block text-caption-1-medium text-text-primary"
+        >
+          Preferred Date (IST)
+        </label>
+        <input
+          id={compactSlots ? 'booking-date-mobile' : 'booking-date'}
+          type="date"
+          min={todayIst}
+          value={selectedDate}
+          onChange={(e) => setSelectedDate(e.target.value)}
+          className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-medium text-text-primary tabular-nums focus:outline-none"
+        />
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-caption-1-medium text-text-primary">Available Time Slots</p>
+        {loadingSlots ? (
+          <div className="h-16 motion-safe:animate-pulse rounded-2xl bg-background-secondary-default" />
+        ) : slots.length > 0 ? (
+          <div className="grid grid-cols-3 gap-2">
+            {slots.map((slot) => {
+              const active = selectedSlotTime === slot.startTime;
+              return (
+                <button
+                  key={slot.startTime}
+                  type="button"
+                  onClick={() => setSelectedSlotTime(slot.startTime)}
+                  className={cx(
+                    'h-11 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95',
+                    active
+                      ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
+                      : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary'
+                  )}
+                >
+                  {formatTime12Hour(slot.startTime)}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="rounded-2xl bg-background-secondary-default px-3.5 py-2.5 text-caption-1-regular text-text-secondary">
+            No open slots on this date (studio closed, holiday, or fully booked).
+          </p>
+        )}
+      </div>
+
+      <div className="space-y-1.5">
+        <label
+          htmlFor={compactSlots ? 'booking-notes-mobile' : 'booking-notes'}
+          className="block text-caption-1-medium text-text-primary"
+        >
+          Optional Notes
+        </label>
+        <textarea
+          id={compactSlots ? 'booking-notes-mobile' : 'booking-notes'}
+          rows={2}
+          maxLength={500}
+          value={customerNotes}
+          onChange={(e) => setCustomerNotes(e.target.value)}
+          placeholder="Inspiration, length preference, or removal needed"
+          className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:outline-none"
+        />
+      </div>
+
+      {bookingError ? (
+        <p
+          role="alert"
+          className="rounded-2xl bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-700 dark:text-red-300"
+        >
+          {bookingError}
+        </p>
+      ) : null}
+
+      {bookedConfirmation ? (
+        <div className="space-y-2 rounded-2xl border border-brand-gold/45 bg-background-secondary-default p-3.5 text-caption-1-regular text-text-primary">
+          <p>{bookedConfirmation}</p>
+          <Link href="/account" className="inline-block font-semibold text-brand-gold-ink underline">
+            View My Appointments
+          </Link>
+        </div>
+      ) : null}
+    </div>
+  );
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
@@ -204,10 +310,12 @@ function NailStudioContent() {
 
       <div className="space-y-6 px-4 md:px-0">
         {/* Service Categories Strip */}
-        <section aria-label="Service categories" className="space-y-3">
-          <div className="flex items-center justify-between">
+        <section aria-label="Service categories" className="min-w-0 space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
             <h2 className="text-title-3-semibold text-text-primary">Studio Menu</h2>
-            <span className="text-caption-1-regular text-text-tertiary">INR pricing</span>
+            <span className="text-caption-1-regular text-text-tertiary tabular-nums">
+              {filteredServices.length} {filteredServices.length === 1 ? 'treatment' : 'treatments'}
+            </span>
           </div>
 
           <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">
@@ -232,87 +340,94 @@ function NailStudioContent() {
           </div>
         </section>
 
-        {/* Two-Column Studio Menu + Booking Sheet */}
-        <div className="grid min-w-0 gap-6 lg:grid-cols-12">
-          <div className={cx('min-w-0 space-y-6', showPortfolioOnly ? 'lg:col-span-12' : 'lg:col-span-8')}>
+        {/* Editorial Salon Menu + Sticky Desktop Booking Sheet */}
+        <div className="grid min-w-0 items-start gap-6 lg:grid-cols-12">
+          <div className={cx('min-w-0 space-y-6', showPortfolioOnly ? 'lg:col-span-12' : 'lg:col-span-7')}>
             {loading ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                {Array.from({ length: 4 }).map((_, idx) => (
+              <div className="space-y-3">
+                {Array.from({ length: 3 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-64 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                    className="h-24 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
                   />
                 ))}
               </div>
             ) : !showPortfolioOnly ? (
               filteredServices.length > 0 ? (
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+                <div className="divide-y divide-separator-border overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default shadow-xs">
                   {filteredServices.map((svc) => {
                     const selected = activeService?.id === svc.id;
                     return (
                       <article
                         key={svc.id}
+                        onClick={() => {
+                          if (svc.isAvailable) handleSelectOrBook(svc, true);
+                        }}
                         className={cx(
-                          'flex flex-col justify-between rounded-3xl border bg-background-primary-default p-4 shadow-xs transition-colors duration-150',
-                          selected ? 'border-brand-forest' : 'border-separator-border'
+                          'flex min-w-0 items-center gap-3.5 p-3.5 transition-colors duration-150 sm:p-4',
+                          svc.isAvailable ? 'cursor-pointer' : 'opacity-65',
+                          selected
+                            ? 'bg-background-secondary-default/80'
+                            : 'hover:bg-background-secondary-default/40'
                         )}
                       >
-                        <div className="relative flex h-40 items-center justify-center overflow-hidden rounded-2xl bg-background-secondary-default">
+                        <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-background-secondary-default sm:size-20">
                           {svc.images[0] ? (
                             <Image
                               src={svc.images[0]}
                               alt={svc.name}
                               fill
-                              sizes="(max-width: 640px) 100vw, 45vw"
+                              sizes="80px"
                               className="object-cover"
                             />
                           ) : (
-                            <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
-                              <RiSparklingLine className="size-6" aria-hidden="true" />
-                            </span>
+                            <RiSparklingLine
+                              className="size-6 text-brand-gold-ink"
+                              aria-hidden="true"
+                            />
                           )}
-                          <span className="absolute left-2.5 top-2.5 rounded-full bg-background-primary-default/90 px-2.5 py-1 text-xs font-medium text-text-primary shadow-2xs">
-                            {svc.category}
-                          </span>
                         </div>
 
-                        <div className="mt-3.5 space-y-2 px-1">
-                          <div className="flex items-start justify-between gap-2">
-                            <h3 className="text-body-medium font-semibold text-text-primary">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex items-baseline justify-between gap-2">
+                            <h3 className="truncate text-body-medium font-semibold text-text-primary">
                               {svc.name}
                             </h3>
                             <span className="shrink-0 text-body-medium font-semibold text-text-primary tabular-nums">
                               {formatCurrency(svc.priceInr)}
                             </span>
                           </div>
-                          <p className="line-clamp-2 text-caption-1-regular text-text-secondary">
+                          <p className="line-clamp-1 text-caption-1-regular text-text-secondary">
                             {svc.description}
                           </p>
+                          <div className="flex items-center gap-2 pt-0.5 text-xs text-text-tertiary tabular-nums">
+                            <span className="inline-flex items-center gap-1">
+                              <RiTimeLine className="size-3.5 shrink-0" aria-hidden="true" />
+                              <span>{svc.durationMinutes} min</span>
+                            </span>
+                            <span aria-hidden="true">·</span>
+                            <span className="truncate font-medium text-brand-gold-ink">
+                              {svc.category}
+                            </span>
+                          </div>
                         </div>
 
-                        <div className="mt-4 flex items-center justify-between border-t border-separator-border pt-3 px-1">
-                          <span className="inline-flex items-center gap-1 text-caption-1-medium text-text-secondary">
-                            <RiTimeLine className="size-3.5" aria-hidden="true" />
-                            <span>{svc.durationMinutes} mins</span>
-                          </span>
-                          <button
-                            type="button"
-                            disabled={!svc.isAvailable}
-                            onClick={() => {
-                              setSelectedServiceId(svc.id);
-                              setBookedConfirmation(null);
-                            }}
-                            className={cx(
-                              'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-caption-1-medium transition-colors duration-150',
-                              selected
-                                ? 'bg-brand-forest text-brand-forest-ink'
-                                : 'border border-separator-border bg-background-secondary-default text-text-primary hover:bg-background-primary-default'
-                            )}
-                          >
-                            <RiCalendarCheckLine className="size-3.5" aria-hidden="true" />
-                            <span>{svc.isAvailable ? (selected ? 'Selected' : 'Select') : 'Unavailable'}</span>
-                          </button>
-                        </div>
+                        <button
+                          type="button"
+                          disabled={!svc.isAvailable}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleSelectOrBook(svc, true);
+                          }}
+                          className={cx(
+                            'inline-flex h-10 shrink-0 cursor-pointer items-center justify-center rounded-full px-4 text-caption-1-semibold transition-colors duration-150 active:brightness-95',
+                            selected
+                              ? 'bg-brand-forest text-brand-forest-ink'
+                              : 'border border-border-button-default bg-background-secondary-default text-text-primary hover:bg-background-primary-default'
+                          )}
+                        >
+                          {svc.isAvailable ? 'Book' : 'Closed'}
+                        </button>
                       </article>
                     );
                   })}
@@ -322,39 +437,48 @@ function NailStudioContent() {
                   <p className="text-body-medium text-text-primary">Studio services menu</p>
                   <p className="mt-1 text-caption-1-regular text-text-secondary">
                     Published nail services, INR pricing, and durations appear here once added by
-                    the studio.
+                    the studio
                   </p>
                 </div>
               )
             ) : null}
 
-            {/* Nail Art Portfolio Section */}
-            <section aria-label="Nail art portfolio" className="space-y-3 pt-2">
+            {/* Nail Art Portfolio Lookbook */}
+            <section aria-label="Nail art portfolio" className="min-w-0 space-y-3 pt-1">
               <div className="flex items-center justify-between">
-                <h2 className="text-title-3-semibold text-text-primary">Nail Art Portfolio</h2>
-                <span className="text-caption-1-regular text-text-tertiary">
-                  {portfolio.length} sets
+                <h2 className="text-title-3-semibold text-text-primary">Studio Lookbook</h2>
+                <span className="text-caption-1-regular text-text-tertiary tabular-nums">
+                  {portfolio.length} {portfolio.length === 1 ? 'set' : 'sets'}
                 </span>
               </div>
 
               {portfolio.length > 0 ? (
-                <div className="grid grid-cols-2 gap-3.5 sm:grid-cols-3">
+                <div
+                  className={cx(
+                    showPortfolioOnly
+                      ? 'grid grid-cols-2 gap-3.5 sm:grid-cols-3'
+                      : 'no-scrollbar flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-3.5 sm:overflow-visible sm:pb-0'
+                  )}
+                >
                   {portfolio.map((item) => (
                     <figure
                       key={item.id}
-                      className="overflow-hidden rounded-3xl border border-separator-border bg-background-primary-default shadow-xs"
+                      className={cx(
+                        'overflow-hidden rounded-2xl border border-separator-border bg-background-primary-default shadow-xs',
+                        !showPortfolioOnly && 'w-40 shrink-0 snap-start sm:w-auto'
+                      )}
                     >
-                      <div className="relative h-44 bg-background-secondary-default">
+                      <div className="relative h-36 bg-background-secondary-default sm:h-44">
                         <Image
                           src={item.imageUrl}
                           alt={item.title}
                           fill
-                          sizes="(max-width: 640px) 50vw, 33vw"
+                          sizes="(max-width: 640px) 160px, 33vw"
                           className="object-cover"
                         />
                       </div>
-                      <figcaption className="p-3">
-                        <span className="text-caption-2-medium text-brand-gold-ink">
+                      <figcaption className="p-2.5 sm:p-3">
+                        <span className="block truncate text-caption-2-medium text-brand-gold-ink">
                           {item.category}
                         </span>
                         <p className="truncate text-caption-1-semibold text-text-primary">
@@ -369,154 +493,107 @@ function NailStudioContent() {
                   <div className="mx-auto mb-2 flex size-10 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink">
                     <RiGalleryLine className="size-5" aria-hidden="true" />
                   </div>
-                  <p className="text-caption-1-medium text-text-primary">Nail Art Portfolio</p>
+                  <p className="text-caption-1-medium text-text-primary">Studio Lookbook</p>
                   <p className="mt-0.5 text-caption-1-regular text-text-secondary">
-                    Portfolio photographs appear here once uploaded in the Admin studio dashboard.
+                    Portfolio photographs appear here once uploaded in the Admin studio dashboard
                   </p>
                 </div>
               )}
             </section>
           </div>
 
-          {/* Right Live Appointment Booking Sheet */}
+          {/* Desktop (>= lg) Sticky Appointment Booking Sheet */}
           {!showPortfolioOnly ? (
-          <aside className="min-w-0 lg:col-span-4">
-            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6 space-y-4">
-              <div className="flex items-center justify-between">
-                <span className="text-caption-1-semibold text-brand-gold-ink">
-                  Appointment Request
-                </span>
-                <span className="rounded-full bg-background-secondary-default px-2.5 py-1 text-caption-1-medium text-text-secondary">
-                  IST
-                </span>
-              </div>
-
-              <div>
-                <h2 className="text-title-3-semibold text-text-primary">
-                  {activeService ? activeService.name : 'Select a Studio Service'}
-                </h2>
-                {activeService ? (
-                  <p className="mt-1 text-caption-1-medium text-text-primary tabular-nums">
-                    {formatCurrency(activeService.priceInr)} · {activeService.durationMinutes} mins
-                  </p>
-                ) : (
-                  <p className="mt-1 text-caption-1-regular text-text-secondary">
-                    Choose a treatment from the studio menu to inspect available slots.
-                  </p>
-                )}
-              </div>
-
-              {activeService ? (
-                <>
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="booking-date"
-                      className="block text-caption-1-medium text-text-primary"
-                    >
-                      Preferred Date
-                    </label>
-                    <input
-                      id="booking-date"
-                      type="date"
-                      min={todayIst}
-                      value={selectedDate}
-                      onChange={(e) => setSelectedDate(e.target.value)}
-                      className="h-10 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-medium text-text-primary tabular-nums focus:outline-none"
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <p className="text-caption-1-medium text-text-primary">Available Time Slots</p>
-                    {loadingSlots ? (
-                      <div className="h-16 motion-safe:animate-pulse rounded-2xl bg-background-secondary-default" />
-                    ) : slots.length > 0 ? (
-                      <div className="grid grid-cols-3 gap-2">
-                        {slots.map((slot) => {
-                          const active = selectedSlotTime === slot.startTime;
-                          return (
-                            <button
-                              key={slot.startTime}
-                              type="button"
-                              onClick={() => setSelectedSlotTime(slot.startTime)}
-                              className={cx(
-                                'h-11 cursor-pointer rounded-full border text-caption-1-medium tabular-nums transition-colors duration-150',
-                                active
-                                  ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
-                                  : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary'
-                              )}
-                            >
-                              {formatTime12Hour(slot.startTime)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    ) : (
-                      <p className="rounded-2xl bg-background-secondary-default px-3.5 py-2.5 text-caption-1-regular text-text-secondary">
-                        No open slots on this date (studio closed, holiday, or fully booked).
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <label
-                      htmlFor="booking-notes"
-                      className="block text-caption-1-medium text-text-primary"
-                    >
-                      Optional Notes
-                    </label>
-                    <textarea
-                      id="booking-notes"
-                      rows={2}
-                      maxLength={500}
-                      value={customerNotes}
-                      onChange={(e) => setCustomerNotes(e.target.value)}
-                      placeholder="Inspiration, length preference, or removal needed"
-                      className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:outline-none"
-                    />
-                  </div>
-                </>
-              ) : null}
-
-              {bookingError ? (
-                <p className="rounded-2xl bg-red-500/10 px-3.5 py-2.5 text-caption-1-medium text-red-700 dark:text-red-300">
-                  {bookingError}
-                </p>
-              ) : null}
-
-              {bookedConfirmation ? (
-                <div className="space-y-2 rounded-2xl border border-brand-gold/45 bg-background-secondary-default p-3.5 text-caption-1-regular text-text-primary">
-                  <p>{bookedConfirmation}</p>
-                  <Link href="/account" className="inline-block font-semibold text-brand-gold-ink underline">
-                    View My Appointments
-                  </Link>
-                </div>
-              ) : null}
-
-              <div className="border-t border-separator-border pt-4">
-                <button
-                  type="button"
-                  disabled={!activeService || submittingBooking || !isOnline}
-                  onClick={() => void handleBookAppointment()}
-                  className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-body-medium text-brand-forest-ink transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
-                >
-                  <RiCalendarCheckLine className="size-4" aria-hidden="true" />
-                  <span>
-                    {!isOnline
-                      ? 'Reconnect to Book'
-                      : submittingBooking
-                        ? 'Submitting...'
-                        : 'Book Appointment'}
+            <aside className="hidden min-w-0 lg:sticky lg:top-24 lg:col-span-5 lg:block">
+              <div className="space-y-4 rounded-3xl border border-separator-border bg-background-primary-default p-6 shadow-xs">
+                <div className="flex items-center justify-between">
+                  <span className="text-caption-1-semibold text-brand-gold-ink">
+                    Appointment Request
                   </span>
-                </button>
-                <p className="mt-2.5 text-center text-caption-1-regular text-text-tertiary">
-                  Starts as Pending until approved by the studio
-                </p>
+                  <span className="rounded-full bg-background-secondary-default px-2.5 py-0.5 text-xs font-medium text-text-secondary">
+                    IST
+                  </span>
+                </div>
+
+                <div>
+                  <h2 className="text-title-3-semibold text-text-primary">
+                    {activeService ? activeService.name : 'Select a Studio Service'}
+                  </h2>
+                  {activeService ? (
+                    <p className="mt-1 text-caption-1-medium text-text-secondary tabular-nums">
+                      {formatCurrency(activeService.priceInr)} · {activeService.durationMinutes} min
+                    </p>
+                  ) : (
+                    <p className="mt-1 text-caption-1-regular text-text-secondary">
+                      Choose a treatment from the studio menu to inspect available slots
+                    </p>
+                  )}
+                </div>
+
+                {activeService ? renderBookingFormBody(false) : null}
+
+                <div className="border-t border-separator-border pt-4">
+                  <button
+                    type="button"
+                    disabled={!activeService || submittingBooking || !isOnline}
+                    onClick={() => void handleBookAppointment()}
+                    className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-body-medium font-semibold text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <RiCalendarCheckLine className="size-4" aria-hidden="true" />
+                    <span>
+                      {!isOnline
+                        ? 'Reconnect to Book'
+                        : submittingBooking
+                          ? 'Submitting...'
+                          : 'Book Appointment'}
+                    </span>
+                  </button>
+                  <p className="mt-2.5 text-center text-caption-1-regular text-text-tertiary">
+                    Starts as Pending until approved by the studio
+                  </p>
+                </div>
               </div>
-            </div>
-          </aside>
+            </aside>
           ) : null}
         </div>
       </div>
+
+      {/* Mobile (< lg) Bottom Sheet Booking Drawer */}
+      <Drawer
+        placement="bottom"
+        isOpen={mobileDrawerOpen && Boolean(activeService)}
+        onOpenChange={setMobileDrawerOpen}
+        aria-label="Book nail studio appointment"
+      >
+        {({ close }) =>
+          activeService ? (
+            <>
+              <DrawerHeader
+                title={activeService.name}
+                description={`${formatCurrency(activeService.priceInr)} · ${activeService.durationMinutes} min · Starts as Pending`}
+              />
+              <DrawerBody>{renderBookingFormBody(true)}</DrawerBody>
+              <DrawerFooter className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={close}
+                  className="h-11 cursor-pointer rounded-full border border-border-button-default px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
+                >
+                  Close
+                </button>
+                <button
+                  type="button"
+                  disabled={!selectedSlotTime || submittingBooking || !isOnline}
+                  onClick={() => void handleBookAppointment()}
+                  className="h-11 cursor-pointer rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-colors duration-150 active:brightness-95 disabled:opacity-50"
+                >
+                  {submittingBooking ? 'Submitting...' : 'Request Slot'}
+                </button>
+              </DrawerFooter>
+            </>
+          ) : null
+        }
+      </Drawer>
     </div>
   );
 }
