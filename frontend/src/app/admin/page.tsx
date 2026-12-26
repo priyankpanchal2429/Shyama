@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <p className="text-caption-1-medium text-brand-forest-ink/75">Live Studio Telemetry</p>
-            <h1 className="text-title-1-semibold text-brand-forest-ink sm:text-display-4">
+            <h1 className="text-title-1-semibold text-brand-forest-ink sm:text-display-4-semibold">
               Studio Overview
             </h1>
           </div>
@@ -172,7 +172,7 @@ export default function AdminDashboardPage() {
                   </span>
                 </div>
                 <div className="mt-5">
-                  <p className="text-display-4 font-semibold text-text-primary tabular-nums">
+                  <p className="text-display-4-semibold text-text-primary tabular-nums">
                     {loading ? '—' : card.value}
                   </p>
                   <p className="mt-0.5 text-caption-1-medium text-text-secondary">{card.label}</p>

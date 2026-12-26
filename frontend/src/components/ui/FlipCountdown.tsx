@@ -60,7 +60,7 @@ function FlipUnit({
   const changed = previousValue !== value && flipTick > 0;
   const digitClasses = compact
     ? 'font-semibold tracking-tight tabular-nums text-[19px] sm:text-title-2-semibold'
-    : 'font-semibold tracking-tight tabular-nums text-title-1-semibold sm:text-display-3';
+    : 'font-semibold tracking-tight tabular-nums text-title-1-semibold sm:text-display-3-semibold';
 
   return (
     <div className={cx('flex min-w-0 flex-col items-center', compact ? 'gap-1' : 'gap-1.5 sm:gap-2')}>

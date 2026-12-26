@@ -279,7 +279,7 @@ export function SpecialOffersCarousel() {
               <div className="relative z-10 my-5 max-w-[78%] space-y-2">
                 <h3
                   className={cx(
-                    'text-title-1-semibold tracking-tight sm:text-display-4',
+                    'text-title-1-semibold tracking-tight sm:text-display-4-semibold',
                     styles.title,
                   )}
                 >

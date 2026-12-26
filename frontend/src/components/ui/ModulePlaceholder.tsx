@@ -17,7 +17,7 @@ export function ModulePlaceholder({
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="space-y-1">
         <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
-        <h1 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4">
+        <h1 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4-semibold">
           {title}
         </h1>
         <p className="max-w-xl text-body-regular text-text-secondary">{description}</p>

@@ -8,7 +8,7 @@ export default function AdminOfflinePage() {
         <RiWifiOffLine className="size-5 text-foreground-icon-secondary" aria-hidden="true" />
       </div>
       <p className="text-caption-1-semibold text-brand-gold-ink">Network required</p>
-      <h1 className="mt-2 font-serif text-display-4 font-medium text-text-primary">
+      <h1 className="mt-2 font-serif text-display-4-medium text-text-primary">
         Admin Console Offline
       </h1>
       <p className="mt-3 text-body-regular text-text-secondary">

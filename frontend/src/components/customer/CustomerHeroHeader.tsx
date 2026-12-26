@@ -44,14 +44,14 @@ export function CustomerHeroHeader({ title, isHome = false, search }: CustomerHe
           {isHome ? (
             <>
               <div className="md:hidden">
-                <BrandLogo surface="dark" priority />
+                <BrandLogo surface="dark" size="hero" priority />
               </div>
-              <h1 className="hidden font-serif text-display-4 font-semibold tracking-tight text-text-primary md:block">
+              <h1 className="hidden font-serif text-display-4-semibold tracking-tight text-text-primary md:block lg:text-display-3-semibold">
                 {title}
               </h1>
             </>
           ) : (
-            <h1 className="truncate font-serif text-[22px] font-semibold leading-tight tracking-tight text-brand-forest-ink md:text-display-4 md:text-text-primary">
+            <h1 className="truncate font-serif text-[28px] font-semibold leading-tight tracking-tight text-brand-forest-ink sm:text-[32px] md:text-display-4-semibold md:text-text-primary lg:text-display-3-semibold">
               {title}
             </h1>
           )}

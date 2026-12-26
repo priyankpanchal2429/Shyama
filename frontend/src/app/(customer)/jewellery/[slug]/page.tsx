@@ -240,7 +240,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
-            <h1 className="text-title-1-semibold text-text-primary sm:text-display-4">
+            <h1 className="text-title-1-semibold text-text-primary sm:text-display-4-semibold">
               {product.name}
             </h1>
             {activeVariant ? (

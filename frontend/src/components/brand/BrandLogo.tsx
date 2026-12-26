@@ -10,6 +10,7 @@ interface BrandLogoProps {
   width?: number;
   height?: number;
   priority?: boolean;
+  size?: 'default' | 'hero';
   subtitle?: string;
 }
 
@@ -21,6 +22,7 @@ export function BrandLogo({
   href = '/',
   surface = 'auto',
   className,
+  size = 'default',
   subtitle = 'by Krishna Panchal',
 }: BrandLogoProps) {
   const onDarkSurface = surface === 'dark';
@@ -29,7 +31,8 @@ export function BrandLogo({
     <span className={cx('inline-flex flex-col leading-none select-none', className)}>
       <span
         className={cx(
-          'font-serif text-[26px] font-semibold leading-none tracking-[-0.015em] sm:text-[28px]',
+          'font-serif font-semibold leading-none tracking-[-0.015em]',
+          size === 'hero' ? 'text-[32px] sm:text-[34px]' : 'text-[26px] sm:text-[28px]',
           onDarkSurface ? 'text-brand-forest-ink' : 'text-text-primary'
         )}
       >
@@ -37,7 +40,8 @@ export function BrandLogo({
       </span>
       <span
         className={cx(
-          'mt-0.5 text-caption-2-medium',
+          'mt-0.5',
+          size === 'hero' ? 'text-xs font-medium' : 'text-caption-2-medium',
           onDarkSurface ? 'text-brand-gold-soft' : 'text-brand-gold-ink'
         )}
       >

@@ -26,7 +26,7 @@ export function SectionHeading({
       )}
     >
       <p className="text-caption-1-semibold text-brand-gold-ink">{eyebrow}</p>
-      <h2 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4">
+      <h2 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4-semibold">
         {title}
       </h2>
       {subtitle ? (
