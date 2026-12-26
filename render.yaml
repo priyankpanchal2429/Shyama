@@ -1,0 +1,58 @@
+services:
+  - type: web
+    name: shyama-backend
+    runtime: node
+    plan: starter
+    region: singapore
+    buildCommand: npm ci && npm run build:shared && npm run build:database && npm run build:backend
+    startCommand: npm run start --workspace=@shyama/backend
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: HOST
+        value: 0.0.0.0
+      - key: LOG_LEVEL
+        value: info
+      - key: APP_TIMEZONE
+        value: Asia/Kolkata
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: shyama_prod
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: CUSTOMER_SESSION_COOKIE_NAME
+        value: shyama_customer_sid
+      - key: ADMIN_SESSION_COOKIE_NAME
+        value: shyama_admin_sid
+      - key: SESSION_TTL_SECONDS
+        value: "604800"
+      - key: COOKIE_DOMAIN
+        value: ""
+      - key: CUSTOMER_APP_ORIGINS
+        value: https://shyama-theta.vercel.app,https://www.shyamanailsandjewels.com
+      - key: ADMIN_APP_ORIGINS
+        value: https://shyama-theta.vercel.app,https://admin.shyamanailsandjewels.com
+      - key: OTP_PROVIDER
+        value: msg91
+      - key: OTP_EXPIRY_SECONDS
+        value: "300"
+      - key: OTP_MAX_ATTEMPTS
+        value: "5"
+      - key: MSG91_AUTH_KEY
+        sync: false
+      - key: MSG91_TEMPLATE_ID
+        sync: false
+      - key: MSG91_SENDER_ID
+        value: SHYAMA
+      - key: RATE_LIMIT_MAX
+        value: "120"
+      - key: RATE_LIMIT_WINDOW_MS
+        value: "60000"
