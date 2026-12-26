@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-admin-v4';
+const CACHE_NAME = 'shyama-admin-v5';
 const OFFLINE_URL = '/admin/offline';
 
 // Admin SW caches ONLY static shell/brand assets and the offline notice.

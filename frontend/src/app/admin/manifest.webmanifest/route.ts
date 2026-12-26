@@ -12,6 +12,7 @@ export function GET(request: NextRequest) {
 
   return NextResponse.json(
     {
+      id: baseScope,
       name: BRAND_METADATA.adminAppName,
       short_name: BRAND_METADATA.adminAppShortName,
       description:
