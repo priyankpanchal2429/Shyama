@@ -10,6 +10,7 @@ import {
   RiDiamondLine,
   RiEqualizerLine,
   RiGalleryLine,
+  RiInstagramLine,
   RiMapPinLine,
   RiPhoneLine,
   RiSearchLine,
@@ -675,7 +676,7 @@ export default function CustomerHomePage() {
                   'Private nail art studio exclusively by appointment, paired with Anti-Tarnish & 18K Gold-Plated jewellery.'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 md:justify-end">
+            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
               {settings?.contactPhone ? (
                 <a
                   href={`tel:${settings.contactPhone}`}
@@ -685,6 +686,18 @@ export default function CustomerHomePage() {
                   <span>{settings.contactPhone}</span>
                 </a>
               ) : null}
+              <a
+                href={
+                  settings?.socialLinks?.instagram ||
+                  'https://www.instagram.com/shyama_nails_and_jewels/'
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex h-10 items-center gap-2 rounded-full border border-separator-border bg-background-primary-default px-4 text-caption-1-medium text-text-primary hover:bg-background-primary-default/80"
+              >
+                <RiInstagramLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
+                <span>@shyama_nails_and_jewels</span>
+              </a>
               <Link
                 href="/nail-studio"
                 className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
@@ -695,6 +708,11 @@ export default function CustomerHomePage() {
             </div>
           </div>
         </section>
+
+        {/* Mobile Credit Line at Bottom */}
+        <p className="pb-2 text-center text-caption-1-regular text-text-tertiary md:hidden">
+          Design &amp; Developed by Priyank Panchal
+        </p>
       </div>
 
       {/* BoardUI Bottom Sheet Drawer: Jewellery & Curation Filters */}

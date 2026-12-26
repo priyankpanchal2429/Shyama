@@ -29,14 +29,16 @@ export async function ensureSingletonDefaults(): Promise<{
       singletonKey: 'default',
       businessName: 'Shyama Nails & Jewels',
       logoUrl: '/brand/shyama-logo.png',
-      whatsappNumber: '+910000000000',
+      whatsappNumber: '+919712121627',
       studioAddress: 'Private Studio — Address configurable in Settings',
-      contactPhone: '+910000000000',
+      contactPhone: '+919712121627',
       timezone: DEFAULT_TIMEZONE,
       currency: DEFAULT_CURRENCY,
       allowInternationalPhones: false,
       allowNegativeInventory: false,
-      socialLinks: {},
+      socialLinks: {
+        instagram: 'https://www.instagram.com/shyama_nails_and_jewels/',
+      },
     });
     settingsCreated = true;
   }

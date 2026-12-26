@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { RiSaveLine } from '@remixicon/react';
 import { useAdminSession } from '@/components/admin/AdminAuthContext';
 import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
+import { CustomerAppQrCard } from '@/components/admin/CustomerAppQrCard';
 import {
   fetchAdminBusinessSettings,
   updateAdminBusinessSettings,
@@ -17,15 +18,15 @@ export default function SettingsModulePage() {
   const [saving, setSaving] = useState(false);
   const [businessName, setBusinessName] = useState('Shyama Nails & Jewels');
   const [logoUrl, setLogoUrl] = useState('/brand/shyama-logo.png');
-  const [whatsappNumber, setWhatsappNumber] = useState('+910000000000');
+  const [whatsappNumber, setWhatsappNumber] = useState('+919712121627');
   const [studioAddress, setStudioAddress] = useState('');
-  const [contactPhone, setContactPhone] = useState('+910000000000');
+  const [contactPhone, setContactPhone] = useState('+919712121627');
   const [contactEmail, setContactEmail] = useState('');
   const [timezone, setTimezone] = useState('Asia/Kolkata');
   const [currency, setCurrency] = useState('INR');
   const [allowInternationalPhones, setAllowInternationalPhones] = useState(false);
   const [allowNegativeInventory, setAllowNegativeInventory] = useState(false);
-  const [instagram, setInstagram] = useState('');
+  const [instagram, setInstagram] = useState('https://www.instagram.com/shyama_nails_and_jewels/');
   const [facebook, setFacebook] = useState('');
   const [youtube, setYoutube] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -282,6 +283,8 @@ export default function SettingsModulePage() {
           </div>
         ) : null}
       </form>
+
+      <CustomerAppQrCard />
     </div>
   );
 }

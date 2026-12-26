@@ -18,14 +18,14 @@ function getFutureIstDate(daysAhead: number): string {
 export const SHOWCASE_SETTINGS: PublicBusinessSettingsDto = {
   businessName: 'Shyama',
   logoUrl: '/brand/shyama-logo.png',
-  whatsappNumber: '+919820012345',
+  whatsappNumber: '+919712121627',
   studioAddress: '14th Road Courtyard Studio, Bandra West, Mumbai',
-  contactPhone: '+919820012345',
+  contactPhone: '+919712121627',
   timezone: 'Asia/Kolkata',
   currency: 'INR',
   allowInternationalPhones: false,
   socialLinks: {
-    instagram: 'https://instagram.com',
+    instagram: 'https://www.instagram.com/shyama_nails_and_jewels/',
   },
 };
 

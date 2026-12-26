@@ -14,6 +14,7 @@ import {
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PageTransition } from '@/components/motion/PageTransition';
+import { InstallAppPrompt } from '@/components/pwa/InstallAppPrompt';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { NavButton } from '@/components/ui/NavButton';
 import { cx } from '@/utils/cx';
@@ -120,17 +121,20 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
       <footer className="hidden border-t border-separator-border bg-background-secondary-default text-text-primary md:block">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <span className="text-body-medium text-text-primary">Shyama Nails &amp; Jewels</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="font-serif text-lg font-semibold text-text-primary">Shyama</span>
+            <span className="text-caption-1-medium text-brand-gold-ink">by Krishna Panchal</span>
             <span className="text-caption-1-regular text-text-tertiary">
-              Private Nail Studio · Anti-Tarnish &amp; 18K Jewellery
+              · +91 97121 21627 · @shyama_nails_and_jewels
             </span>
           </div>
           <p className="text-caption-1-regular text-text-tertiary">
-            &copy; {new Date().getFullYear()} Shyama Nails &amp; Jewels
+            Design &amp; Developed by Priyank Panchal
           </p>
         </div>
       </footer>
+
+      <InstallAppPrompt />
 
       {/* Mobile Floating Pill Dock with Gliding Forest Indicator */}
       <div

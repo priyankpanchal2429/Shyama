@@ -12,6 +12,7 @@ import {
   RiGroupLine,
   RiSparklingLine,
 } from '@remixicon/react';
+import { CustomerAppQrCard } from '@/components/admin/CustomerAppQrCard';
 import { NavButton } from '@/components/ui/NavButton';
 import { fetchAdminDashboard } from '@/lib/admin-api';
 import { formatCurrency, formatStudioDateTime, type AdminDashboardStatsDto } from '@shyama/shared';
@@ -76,6 +77,14 @@ export default function AdminDashboardPage() {
             </h1>
           </div>
           <div className="flex flex-wrap gap-2">
+            <NavButton
+              href="#customer-qr"
+              variant="secondary"
+              size="small"
+              className="rounded-full px-4"
+            >
+              Customer QR
+            </NavButton>
             <NavButton
               href="/admin/products"
               variant="secondary"
@@ -293,6 +302,8 @@ export default function AdminDashboardPage() {
           )}
         </section>
       </div>
+
+      <CustomerAppQrCard />
     </div>
   );
 }

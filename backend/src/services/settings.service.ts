@@ -36,10 +36,10 @@ export class SettingsService {
     return {
       businessName: doc?.businessName ?? 'Shyama Nails & Jewels',
       logoUrl: doc?.logoUrl ?? '/brand/shyama-logo.png',
-      whatsappNumber: doc?.whatsappNumber ?? '+910000000000',
+      whatsappNumber: doc?.whatsappNumber ?? '+919712121627',
       studioAddress:
         doc?.studioAddress ?? 'Private Studio — Address configurable in Settings',
-      contactPhone: doc?.contactPhone ?? '+910000000000',
+      contactPhone: doc?.contactPhone ?? '+919712121627',
       ...(doc?.contactEmail ? { contactEmail: doc.contactEmail } : {}),
       timezone: doc?.timezone ?? DEFAULT_TIMEZONE,
       currency: doc?.currency ?? DEFAULT_CURRENCY,
