@@ -9,15 +9,12 @@ import {
   RiCalendarEventLine,
   RiCloseLine,
   RiDiamondLine,
-  RiGalleryLine,
-  RiHome5Line,
   RiInstagramLine,
   RiMore2Fill,
   RiPhoneLine,
   RiPriceTag3Line,
   RiShoppingBag3Line,
   RiSparklingLine,
-  RiUser3Line,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
@@ -34,15 +31,6 @@ import {
   type WishlistItemDto,
 } from '@shyama/shared';
 import { cx } from '@/utils/cx';
-
-const DRAWER_LINKS = [
-  { href: '/', label: 'Home', Icon: RiHome5Line },
-  { href: '/nail-studio', label: 'Private Nail Studio', Icon: RiSparklingLine },
-  { href: '/jewellery', label: 'Jewellery Catalogue', Icon: RiDiamondLine },
-  { href: '/pop-ups', label: 'Pop-up Schedule', Icon: RiCalendarEventLine },
-  { href: '/gallery', label: 'Editorial Gallery', Icon: RiGalleryLine },
-  { href: '/account', label: 'My Account', Icon: RiUser3Line },
-] as const;
 
 interface CustomerHeaderActionsProps {
   /** Optional pre-fetched upcoming pop-up to avoid duplicate network calls on Home */
@@ -403,57 +391,34 @@ export function CustomerHeaderActions({
               </Link>
             </div>
 
-            {/* Navigation Links */}
-            <nav aria-label="Menu navigation" className="mt-3 space-y-0.5 border-t border-separator-border pt-2.5 md:hidden">
-              {DRAWER_LINKS.map(({ href, label, Icon }) => {
-                const active = href === '/' ? pathname === '/' : pathname.startsWith(href);
-                return (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => setMenuOpen(false)}
-                    className={cx(
-                      'flex min-h-10 items-center gap-2.5 rounded-xl px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring',
-                      active
-                        ? 'bg-background-secondary-default font-semibold text-brand-forest dark:text-brand-gold-soft'
-                        : 'text-text-secondary hover:bg-background-secondary-default/60 hover:text-text-primary'
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" aria-hidden="true" />
-                    <span>{label}</span>
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Footer Orbs + Credit */}
-            <div className="mt-3 flex items-center justify-between border-t border-separator-border pt-2.5">
-              <p className="text-[11px] text-text-tertiary">By Priyank Panchal</p>
-              <div className="flex items-center gap-1.5">
+            {/* Contact Store: Call, WhatsApp, Instagram */}
+            <div className="mt-3 flex items-center justify-between gap-3 border-t border-separator-border pt-3">
+              <span className="text-xs font-semibold text-text-primary">Contact Store</span>
+              <div className="flex items-center gap-2">
                 <a
                   href={`tel:${krishnaPhone}`}
                   aria-label="Call Shyama Studio"
-                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                  className="flex size-10 items-center justify-center rounded-full border border-separator-border bg-background-secondary-default text-brand-forest transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-hover active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring dark:text-brand-gold-soft"
                 >
-                  <RiPhoneLine className="size-3.5" aria-hidden="true" />
+                  <RiPhoneLine className="size-4.5" aria-hidden="true" />
                 </a>
                 <a
                   href={`https://wa.me/${krishnaWhatsappDigits}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="WhatsApp Shyama Studio"
-                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                  className="flex size-10 items-center justify-center rounded-full border border-separator-border bg-background-secondary-default text-brand-forest transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-hover active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring dark:text-brand-gold-soft"
                 >
-                  <RiWhatsappLine className="size-3.5" aria-hidden="true" />
+                  <RiWhatsappLine className="size-4.5" aria-hidden="true" />
                 </a>
                 <a
                   href={krishnaInstagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Instagram Shyama Studio"
-                  className="flex size-8 items-center justify-center rounded-full bg-background-secondary-default text-brand-forest transition-colors hover:bg-background-secondary-hover dark:text-brand-gold-soft"
+                  className="flex size-10 items-center justify-center rounded-full border border-separator-border bg-background-secondary-default text-brand-forest transition-[background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-background-secondary-hover active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-border-focus-ring dark:text-brand-gold-soft"
                 >
-                  <RiInstagramLine className="size-3.5" aria-hidden="true" />
+                  <RiInstagramLine className="size-4.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
