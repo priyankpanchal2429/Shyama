@@ -306,3 +306,29 @@ export interface BusinessSettingsDto extends PublicBusinessSettingsDto {
   allowNegativeInventory: boolean;
   updatedAt: string;
 }
+
+export interface AdminDashboardStatsDto {
+  totalAppointmentRequests: number;
+  pendingAppointments: number;
+  confirmedAppointments: number;
+  upcomingAppointments: number;
+  totalActiveProducts: number;
+  lowStockProducts: number;
+  totalCustomers: number;
+  recentEnquiries: EnquiryDto[];
+  upcomingEvents: PopUpEventDto[];
+}
+
+export interface AdminCustomerDetailDto {
+  user: UserDto;
+  appointments: CustomerAppointmentDto[];
+  enquiries: EnquiryDto[];
+}
+
+export interface CloudinaryUploadSignatureDto {
+  cloudName: string;
+  apiKey: string;
+  timestamp: number;
+  signature: string;
+  folder: string;
+}

@@ -14,15 +14,7 @@ import type {
   StockAvailabilityStatus,
 } from '@shyama/shared';
 import { AppError } from '../errors/app-error';
-import { buildPaginationMeta, escapeRegex } from './query-helpers';
-
-function mapToRecord(mapLike: Map<string, string> | Record<string, string> | undefined): Record<string, string> {
-  if (!mapLike) return {};
-  if (mapLike instanceof Map) {
-    return Object.fromEntries(mapLike.entries());
-  }
-  return { ...mapLike };
-}
+import { buildPaginationMeta, escapeRegex, mapToRecord } from './query-helpers';
 
 function resolveStockStatus(quantity: number, lowStockThreshold: number): StockAvailabilityStatus {
   if (quantity <= 0) return 'out_of_stock';

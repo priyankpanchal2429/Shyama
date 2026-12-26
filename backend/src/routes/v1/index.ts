@@ -2,10 +2,15 @@ import type { FastifyPluginAsync } from 'fastify';
 import type { AppEnv } from '../../config/env';
 import { createAuthMiddleware } from '../../middleware/auth';
 import { AdminAuthService } from '../../services/admin-auth.service';
+import { AdminCatalogService } from '../../services/admin-catalog.service';
+import { AdminCustomerService } from '../../services/admin-customer.service';
+import { AdminDashboardService } from '../../services/admin-dashboard.service';
+import { AdminStudioService } from '../../services/admin-studio.service';
 import { AppointmentService } from '../../services/appointment.service';
 import { AvailabilityService } from '../../services/availability.service';
 import { CustomerAuthService } from '../../services/customer-auth.service';
 import { EnquiryService } from '../../services/enquiry.service';
+import { MediaService } from '../../services/media.service';
 import { createOtpProvider, OtpService, type OtpDeliveryPayload } from '../../services/otp.service';
 import { PasswordService } from '../../services/password.service';
 import { PublicCatalogService } from '../../services/public-catalog.service';
@@ -14,6 +19,11 @@ import { SettingsService } from '../../services/settings.service';
 import { TokenService } from '../../services/token.service';
 import { WishlistService } from '../../services/wishlist.service';
 import { adminAuthRoutes } from './admin-auth.routes';
+import { adminCategoriesRoutes, adminProductsRoutes } from './admin-catalog.routes';
+import { adminCustomersRoutes } from './admin-customers.routes';
+import { adminDashboardRoutes } from './admin-dashboard.routes';
+import { adminMediaRoutes } from './admin-media.routes';
+import { adminNailPortfolioRoutes, adminNailServicesRoutes } from './admin-studio.routes';
 import { adminUsersRoutes } from './admin-users.routes';
 import { appointmentsRoutes } from './appointments.routes';
 import { authRoutes } from './auth.routes';
@@ -53,6 +63,12 @@ export const v1Routes: FastifyPluginAsync<V1RoutesOptions> = async (fastify, opt
     settingsService
   );
   const adminAuthService = new AdminAuthService(passwordService, tokenService);
+  const adminDashboardService = new AdminDashboardService();
+  const adminCatalogService = new AdminCatalogService();
+  const adminStudioService = new AdminStudioService();
+  const adminCustomerService = new AdminCustomerService();
+  const mediaService = new MediaService(env);
+
   const publicCatalogService = new PublicCatalogService();
   const publicStudioService = new PublicStudioService();
   const availabilityService = new AvailabilityService();
@@ -92,6 +108,47 @@ export const v1Routes: FastifyPluginAsync<V1RoutesOptions> = async (fastify, opt
     adminAuthService,
     requireAdminAuth,
     requirePermission,
+  });
+  await fastify.register(adminDashboardRoutes, {
+    prefix: '/admin/dashboard',
+    adminDashboardService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminCategoriesRoutes, {
+    prefix: '/admin/categories',
+    adminCatalogService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminProductsRoutes, {
+    prefix: '/admin/products',
+    adminCatalogService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminNailServicesRoutes, {
+    prefix: '/admin/nail-services',
+    adminStudioService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminNailPortfolioRoutes, {
+    prefix: '/admin/nail-portfolio',
+    adminStudioService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminCustomersRoutes, {
+    prefix: '/admin/customers',
+    adminCustomerService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminMediaRoutes, {
+    prefix: '/admin/media',
+    mediaService,
+    requireAdminAuth,
   });
 
   // Public browsing endpoints (accessible without login)

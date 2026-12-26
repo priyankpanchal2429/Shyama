@@ -12,3 +12,13 @@ export function buildPaginationMeta(page: number, limit: number, total: number):
     totalPages: Math.max(1, Math.ceil(total / limit)),
   };
 }
+
+export function mapToRecord(
+  mapLike: Map<string, string> | Record<string, string> | undefined
+): Record<string, string> {
+  if (!mapLike) return {};
+  if (mapLike instanceof Map) {
+    return Object.fromEntries(mapLike.entries());
+  }
+  return { ...mapLike };
+}
