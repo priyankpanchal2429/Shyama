@@ -104,6 +104,13 @@ body {
   color: var(--color-text-primary);
 }
 
+@media (max-width: 767px) {
+  html:has([data-shyama-customer-root]),
+  html:has([data-shyama-customer-root]) body {
+    background-color: var(--color-brand-forest);
+  }
+}
+
 /* Theme-aware monochrome BoardUI mark. Both images keep their intrinsic
  * dimensions while the root theme class decides which one participates in
  * layout, avoiding a light-logo flash during hydration. */

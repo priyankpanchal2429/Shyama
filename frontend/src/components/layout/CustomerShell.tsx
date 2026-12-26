@@ -56,7 +56,10 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   const hideMobileTopBar = CURVED_HEADER_ROUTES.has(pathname);
 
   return (
-    <div className="flex min-h-screen flex-col bg-background-full text-text-primary">
+    <div
+      data-shyama-customer-root="true"
+      className="flex min-h-screen flex-col bg-background-full text-text-primary"
+    >
       {/* Seamless edge-to-edge Deep Forest Green behind iOS Dynamic Island / notch */}
       <div
         aria-hidden="true"

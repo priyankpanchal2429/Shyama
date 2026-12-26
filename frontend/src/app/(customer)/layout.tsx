@@ -17,6 +17,9 @@ export const metadata: Metadata = {
     statusBarStyle: 'black-translucent',
     title: BRAND_METADATA.customerAppShortName,
   },
+  other: {
+    'apple-mobile-web-app-capable': 'yes',
+  },
   icons: {
     icon: [
       { url: '/brand/customer/icon-192.png', sizes: '192x192', type: 'image/png' },
