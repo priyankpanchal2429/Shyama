@@ -21,10 +21,10 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 6, scale: 0.992, filter: 'blur(3px)' }}
-      animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-      transition={{ duration: 0.26, ease: BOARDUI_EASE }}
-      className="transform-gpu will-change-[opacity,transform,filter]"
+      initial={{ opacity: 0, filter: 'blur(2px)' }}
+      animate={{ opacity: 1, filter: 'blur(0px)' }}
+      transition={{ duration: 0.22, ease: BOARDUI_EASE }}
+      className="transform-gpu will-change-[opacity,filter]"
     >
       {children}
     </motion.div>

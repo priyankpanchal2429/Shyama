@@ -58,12 +58,20 @@ export function CustomerShell({ children }: { children: ReactNode }) {
   return (
     <div
       data-shyama-customer-root="true"
-      className="flex min-h-screen flex-col bg-background-full text-text-primary"
+      className={cx(
+        'flex min-h-screen flex-col text-text-primary md:bg-background-full',
+        hideMobileTopBar
+          ? 'bg-[linear-gradient(to_bottom,var(--color-brand-forest)_0,var(--color-brand-forest)_72px,var(--color-background-full)_72px)]'
+          : 'bg-background-full'
+      )}
     >
-      {/* Seamless edge-to-edge Deep Forest Green behind iOS Dynamic Island / notch */}
+      {/* Seamless edge-to-edge Deep Forest Green behind iOS Dynamic Island / notch (+2px overlap prevents subpixel white joint line) */}
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-brand-forest md:hidden"
+        className={cx(
+          'pointer-events-none fixed inset-x-0 top-0 z-30 bg-brand-forest md:hidden',
+          hideMobileTopBar ? 'h-[calc(env(safe-area-inset-top)+2px)]' : 'h-[env(safe-area-inset-top)]'
+        )}
       />
 
       <header

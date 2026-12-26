@@ -25,7 +25,7 @@ export function CustomerHeroHeader({
   rightSlot,
 }: CustomerHeroHeaderProps) {
   return (
-    <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-[max(1rem,env(safe-area-inset-top))] text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
+    <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-[max(1rem,calc(env(safe-area-inset-top)+0.5rem))] text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
       {/* Consistent Mobile Top Row: Wordmark + Theme Toggle */}
       <div className="relative mb-4 flex items-center justify-between gap-3 md:hidden">
         <BrandLogo surface="dark" priority className="h-9" />
