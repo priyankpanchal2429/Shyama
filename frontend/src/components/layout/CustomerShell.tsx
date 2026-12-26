@@ -27,6 +27,7 @@ import {
   type DockNavItem,
 } from '@/components/layout/CustomerLiquidDock';
 import { PageTransition } from '@/components/motion/PageTransition';
+import { AppLaunchSplash } from '@/components/pwa/AppLaunchSplash';
 import { InstallAppPrompt } from '@/components/pwa/InstallAppPrompt';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { PullToRefresh } from '@/components/pwa/PullToRefresh';
@@ -235,6 +236,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         </div>
       </footer>
 
+      <AppLaunchSplash />
       <InstallAppPrompt />
 
       <CustomerLiquidDock items={NAV_ITEMS} activeIndex={activeIdx} />

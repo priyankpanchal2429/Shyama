@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-customer-v15';
+const CACHE_NAME = 'shyama-customer-v16';
 const OFFLINE_URL = '/offline';
 
 const PUBLIC_SHELL_ASSETS = [
@@ -8,6 +8,7 @@ const PUBLIC_SHELL_ASSETS = [
   '/pop-ups',
   '/gallery',
   '/offline',
+  '/brand/shyama-logo-light.png',
   '/brand/customer/icon-192.png',
   '/brand/customer/icon-512.png',
   '/images/offers/jewellery-offer.jpg',
