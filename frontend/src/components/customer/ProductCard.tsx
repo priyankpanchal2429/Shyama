@@ -17,6 +17,7 @@ interface ProductCardProps {
   layout?: 'grid' | 'rail';
   isWishlisted?: boolean;
   onWishlistChange?: (productId: string, saved: boolean) => void;
+  onQuickView?: (product: PublicProductDto) => void;
 }
 
 export function ProductCard({
@@ -24,6 +25,7 @@ export function ProductCard({
   layout = 'grid',
   isWishlisted = false,
   onWishlistChange,
+  onQuickView,
 }: ProductCardProps) {
   const router = useRouter();
   const [saved, setSaved] = useState(isWishlisted);
@@ -80,6 +82,22 @@ export function ProductCard({
     }
   };
 
+  const mediaContent = product.images[0] ? (
+    <Image
+      src={product.images[0]}
+      alt={product.name}
+      fill
+      sizes="(max-width: 640px) 55vw, (max-width: 1024px) 33vw, 25vw"
+      className="object-cover"
+    />
+  ) : (
+    <div className="flex h-full items-center justify-center">
+      <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
+        <RiDiamondLine className="size-6" aria-hidden="true" />
+      </span>
+    </div>
+  );
+
   return (
     <article
       className={cx(
@@ -88,28 +106,28 @@ export function ProductCard({
       )}
     >
       <div className="relative h-40 overflow-hidden rounded-2xl bg-background-secondary-default sm:h-52">
-        <Link href={`/jewellery/${product.slug}`} className="block h-full w-full">
-          {product.images[0] ? (
-            <Image
-              src={product.images[0]}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 55vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex h-full items-center justify-center">
-              <span className="flex size-12 items-center justify-center rounded-full bg-background-primary-default text-brand-gold-ink shadow-xs">
-                <RiDiamondLine className="size-6" aria-hidden="true" />
-              </span>
-            </div>
-          )}
-        </Link>
+        {onQuickView ? (
+          <button
+            type="button"
+            onClick={() => onQuickView(product)}
+            aria-label={`Quick view ${product.name}`}
+            className="block h-full w-full cursor-pointer text-left"
+          >
+            {mediaContent}
+          </button>
+        ) : (
+          <Link href={`/jewellery/${product.slug}`} className="block h-full w-full">
+            {mediaContent}
+          </Link>
+        )}
 
         <button
           type="button"
           disabled={toggling}
-          onClick={() => void handleWishlistClick()}
+          onClick={(e) => {
+            e.stopPropagation();
+            void handleWishlistClick();
+          }}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           className={cx(
             'absolute right-2 top-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full bg-background-primary-default/95 shadow-2xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95',
@@ -139,11 +157,23 @@ export function ProductCard({
             <StockBadge status={overallStatus} />
           </div>
 
-          <Link href={`/jewellery/${product.slug}`} className="mt-1 block">
-            <h3 className="truncate text-body-medium font-semibold text-text-primary group-hover:underline">
-              {product.name}
-            </h3>
-          </Link>
+          {onQuickView ? (
+            <button
+              type="button"
+              onClick={() => onQuickView(product)}
+              className="mt-1 block w-full cursor-pointer text-left"
+            >
+              <h3 className="truncate text-body-medium font-semibold text-text-primary group-hover:underline">
+                {product.name}
+              </h3>
+            </button>
+          ) : (
+            <Link href={`/jewellery/${product.slug}`} className="mt-1 block">
+              <h3 className="truncate text-body-medium font-semibold text-text-primary group-hover:underline">
+                {product.name}
+              </h3>
+            </Link>
+          )}
         </div>
 
         <div className="flex items-end justify-between gap-2">
@@ -167,13 +197,24 @@ export function ProductCard({
             </p>
           </div>
 
-          <Link
-            href={`/jewellery/${product.slug}`}
-            aria-label={`View ${product.name}`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
-          >
-            <RiArrowRightLine className="size-4" aria-hidden="true" />
-          </Link>
+          {onQuickView ? (
+            <button
+              type="button"
+              onClick={() => onQuickView(product)}
+              aria-label={`Quick view ${product.name}`}
+              className="flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
+            >
+              <RiArrowRightLine className="size-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href={`/jewellery/${product.slug}`}
+              aria-label={`View ${product.name}`}
+              className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
+            >
+              <RiArrowRightLine className="size-4" aria-hidden="true" />
+            </Link>
+          )}
         </div>
       </div>
     </article>
