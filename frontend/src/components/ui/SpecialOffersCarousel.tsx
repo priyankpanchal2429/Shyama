@@ -201,7 +201,7 @@ export function SpecialOffersCarousel() {
             onClick={() => goToSlide(activeIndex - 1)}
             disabled={activeIndex === 0}
             aria-label="Previous offer"
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors duration-150 hover:bg-background-secondary-default disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors duration-150 hover:bg-background-secondary-default disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RiArrowLeftSLine className="size-4" aria-hidden="true" />
           </button>
@@ -210,7 +210,7 @@ export function SpecialOffersCarousel() {
             onClick={() => goToSlide(activeIndex + 1)}
             disabled={activeIndex === OFFER_SLIDES.length - 1}
             aria-label="Next offer"
-            className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors duration-150 hover:bg-background-secondary-default disabled:cursor-not-allowed disabled:opacity-40"
+            className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors duration-150 hover:bg-background-secondary-default disabled:cursor-not-allowed disabled:opacity-40"
           >
             <RiArrowRightSLine className="size-4" aria-hidden="true" />
           </button>
@@ -245,7 +245,7 @@ export function SpecialOffersCarousel() {
                 fill
                 priority={index === 0}
                 sizes="(max-width: 640px) 86vw, (max-width: 1024px) 60vw, 46vw"
-                className="object-cover object-center transition-transform duration-500 ease-out group-hover:scale-105"
+                className="object-cover object-center"
               />
 
               {/* Directional scrim keeping text contrast sharp over photo */}
@@ -303,7 +303,7 @@ export function SpecialOffersCarousel() {
                 </span>
                 <span
                   className={cx(
-                    'flex size-9 shrink-0 items-center justify-center rounded-full transition-transform duration-150 group-hover:translate-x-0.5',
+                    'flex size-10 shrink-0 items-center justify-center rounded-full transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none',
                     styles.ctaCircle,
                   )}
                 >

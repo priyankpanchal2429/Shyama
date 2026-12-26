@@ -1135,3 +1135,66 @@ body {
 .safe-bottom-pad {
   padding-bottom: calc(var(--shyama-safe-bottom) + 1rem);
 }
+
+/* 3D Split-Flap Flip Clock keyframes (gpu-only transform/opacity) */
+.shyama-flip-perspective {
+  perspective: 420px;
+}
+
+.shyama-flip-half {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.shyama-flip-top {
+  top: 0;
+  transform-origin: 50% 100%;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.shyama-flip-bottom {
+  bottom: 0;
+  transform-origin: 50% 0%;
+  border-bottom-left-radius: inherit;
+  border-bottom-right-radius: inherit;
+}
+
+@keyframes shyamaFlipTopFold {
+  0% {
+    transform: rotateX(0deg);
+  }
+  100% {
+    transform: rotateX(-90deg);
+  }
+}
+
+@keyframes shyamaFlipBottomDrop {
+  0% {
+    transform: rotateX(90deg);
+  }
+  100% {
+    transform: rotateX(0deg);
+  }
+}
+
+.animate-shyama-flip-top {
+  animation: shyamaFlipTopFold 190ms cubic-bezier(0.4, 0, 1, 1) forwards;
+}
+
+.animate-shyama-flip-bottom {
+  transform: rotateX(90deg);
+  animation: shyamaFlipBottomDrop 210ms cubic-bezier(0, 0, 0.2, 1) 185ms forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-shyama-flip-top,
+  .animate-shyama-flip-bottom {
+    animation: none !important;
+    transform: none !important;
+  }
+}

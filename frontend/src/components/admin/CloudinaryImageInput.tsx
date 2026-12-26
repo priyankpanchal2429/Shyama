@@ -76,7 +76,7 @@ export function CloudinaryImageInput({
             type="url"
             value={urlDraft}
             onChange={(e) => setUrlDraft(e.target.value)}
-            placeholder="Or paste image URL (https://...)"
+            placeholder="Paste image URL (https://)"
             className="h-9 flex-1 rounded-full border border-separator-border bg-background-secondary-default px-3.5 text-caption-1-regular text-text-primary focus:outline-none"
           />
           <button

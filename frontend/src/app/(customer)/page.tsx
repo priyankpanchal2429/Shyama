@@ -44,6 +44,9 @@ import {
 } from '@/lib/public-api';
 import {
   formatCurrency,
+  formatEventDateDdMmmYy,
+  formatTime12Hour,
+  formatTimeRange12Hour,
   JEWELLERY_COLLECTIONS,
   type AvailableTimeSlotDto,
   type CategoryDto,
@@ -327,7 +330,7 @@ export default function CustomerHomePage() {
             >
               <RiEqualizerLine className="size-5" aria-hidden="true" />
               {activeFilterCount > 0 ? (
-                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-brand-gold text-[11px] font-bold text-white tabular-nums">
+                <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-brand-gold text-xs font-bold text-white tabular-nums">
                   {activeFilterCount}
                 </span>
               ) : null}
@@ -396,7 +399,7 @@ export default function CustomerHomePage() {
                       type="button"
                       onClick={() => scrollRailBy(railRef, -220)}
                       aria-label="Scroll featured jewellery left"
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors active:brightness-95"
                     >
                       <RiArrowLeftSLine className="size-4" aria-hidden="true" />
                     </button>
@@ -404,7 +407,7 @@ export default function CustomerHomePage() {
                       type="button"
                       onClick={() => scrollRailBy(railRef, 220)}
                       aria-label="Scroll featured jewellery right"
-                      className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                      className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors active:brightness-95"
                     >
                       <RiArrowRightSLine className="size-4" aria-hidden="true" />
                     </button>
@@ -504,7 +507,7 @@ export default function CustomerHomePage() {
                         type="button"
                         onClick={() => scrollRailBy(nailRailRef, -230)}
                         aria-label="Scroll nail services left"
-                        className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                        className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors active:brightness-95"
                       >
                         <RiArrowLeftSLine className="size-4" aria-hidden="true" />
                       </button>
@@ -512,7 +515,7 @@ export default function CustomerHomePage() {
                         type="button"
                         onClick={() => scrollRailBy(nailRailRef, 230)}
                         aria-label="Scroll nail services right"
-                        className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                        className="flex size-9 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary transition-colors active:brightness-95"
                       >
                         <RiArrowRightSLine className="size-4" aria-hidden="true" />
                       </button>
@@ -680,100 +683,89 @@ export default function CustomerHomePage() {
         <SpecialOffersCarousel />
 
         {/* Compact Next Pop-up Store Section */}
-        <section ref={popUpRef} aria-label="Next pop-up store" className="space-y-3">
+        <section ref={popUpRef} aria-label="Next pop-up store" className="min-w-0 space-y-2.5">
           <div className="flex items-center justify-between gap-2">
-            <div>
-              <h2 className="text-title-3-semibold text-text-primary sm:text-title-2-semibold">
-                Next Pop-up Store
-              </h2>
-              <p className="text-caption-1-regular text-text-secondary">
-                Weekend stall location &amp; IST hours
-              </p>
-            </div>
+            <h2 className="text-title-3-semibold text-text-primary sm:text-title-2-semibold">
+              Next Pop-up Store
+            </h2>
             <Link
               href="/pop-ups"
-              className="text-caption-1-medium text-text-secondary hover:text-text-primary"
+              className="shrink-0 text-caption-1-medium text-text-secondary hover:text-text-primary"
             >
               All events
             </Link>
           </div>
 
-          <div className="grid items-center gap-4 rounded-3xl border border-separator-border bg-background-primary-default p-4 shadow-sm sm:p-6 lg:grid-cols-12 lg:gap-6">
-            <div className="space-y-3.5 lg:col-span-6">
-              <div className="flex items-center gap-3.5">
-                <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-background-secondary-default">
-                  <Image
-                    src={nextEvent?.images[0] || '/images/offers/popup-offer.jpg'}
-                    alt={nextEvent?.title ?? 'Shyama Pop-up Store'}
-                    fill
-                    sizes="64px"
-                    className="object-cover"
-                  />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-2.5 py-0.5 text-caption-2-medium text-text-primary">
-                      <StatusDot color="green" />
-                      <span>{nextEvent ? nextEvent.status : 'Upcoming'}</span>
-                    </span>
-                    <span className="text-caption-2-regular text-text-tertiary">
-                      {nextEvent ? `${nextEvent.startDate} · ${nextEvent.startTime}–${nextEvent.endTime} IST` : 'Weekend IST'}
-                    </span>
-                  </div>
-                  <h3 className="mt-1 truncate text-headline-semibold text-text-primary sm:text-title-2-semibold">
-                    {nextEvent ? nextEvent.title : 'Weekend Jewellery Pop-up'}
-                  </h3>
-                  <p className="mt-0.5 flex items-center gap-1 truncate text-caption-1-regular text-text-secondary">
-                    <RiMapPinLine className="size-3.5 shrink-0 text-brand-gold-ink" aria-hidden="true" />
-                    <span className="truncate">
-                      {nextEvent ? `${nextEvent.venue}, ${nextEvent.address}` : 'Venue updates live'}
-                    </span>
-                  </p>
-                </div>
+          <div className="grid min-w-0 items-center gap-3.5 rounded-3xl border border-separator-border bg-background-primary-default p-4 shadow-xs sm:p-5 lg:grid-cols-12 lg:gap-x-6 lg:gap-y-3">
+            {/* Compact Identity Row */}
+            <div className="flex min-w-0 items-center gap-3 lg:col-span-6">
+              <div className="relative size-12 shrink-0 overflow-hidden rounded-xl bg-background-secondary-default">
+                <Image
+                  src={nextEvent?.images[0] || '/images/offers/popup-offer.jpg'}
+                  alt={nextEvent?.title ?? 'Shyama Pop-up Store'}
+                  fill
+                  sizes="48px"
+                  className="object-cover"
+                />
               </div>
-
-              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
-                {nextEvent?.googleMapsUrl ? (
-                  <a
-                    href={nextEvent.googleMapsUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border-button-default bg-background-secondary-default px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-primary-default active:brightness-95"
-                  >
-                    <RiMapPinLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
-                    <span>Directions</span>
-                  </a>
-                ) : (
-                  <NavButton
-                    href="/pop-ups"
-                    variant="secondary"
-                    size="small"
-                    leadingIcon={RiMapPinLine}
-                    className="h-9 rounded-full px-4"
-                  >
-                    Directions
-                  </NavButton>
-                )}
-                <NavButton
-                  href="/pop-ups"
-                  variant="primary"
-                  size="small"
-                  leadingIcon={RiCalendarEventLine}
-                  className="h-9 rounded-full px-4"
-                >
-                  Event details
-                </NavButton>
+              <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center gap-1.5 text-xs text-text-secondary tabular-nums">
+                  <StatusDot color="green" className="shrink-0" />
+                  <span className="truncate">
+                    {nextEvent
+                      ? `${formatEventDateDdMmmYy(nextEvent.startDate)} · ${formatTimeRange12Hour(nextEvent.startTime, nextEvent.endTime)}`
+                      : 'Weekend · 11:00 AM – 8:00 PM IST'}
+                  </span>
+                </div>
+                <h3 className="mt-0.5 truncate text-headline-semibold text-text-primary">
+                  {nextEvent ? nextEvent.title : 'Weekend Jewellery Pop-up'}
+                </h3>
+                <p className="flex min-w-0 items-center gap-1 text-xs text-text-secondary">
+                  <RiMapPinLine className="size-3.5 shrink-0 text-brand-gold-ink" aria-hidden="true" />
+                  <span className="truncate">
+                    {nextEvent ? nextEvent.venue : 'Venue updates live'}
+                  </span>
+                </p>
               </div>
             </div>
 
-            <div className="rounded-2xl border border-separator-border bg-background-secondary-default p-3 sm:p-4 lg:col-span-6">
-              <div className="mb-2 flex items-center justify-between">
-                <span className="text-caption-2-semibold text-brand-gold-ink">
-                  Opening Countdown
-                </span>
-                <span className="text-caption-2-regular text-text-tertiary">IST</span>
-              </div>
+            {/* Live 3D Split-Flap Countdown */}
+            <div className="min-w-0 lg:col-span-6 lg:row-span-2">
               <FlipCountdown targetIso={nextEventTargetIso} compact />
+            </div>
+
+            {/* Dual 44px Touch Actions */}
+            <div className="grid min-w-0 grid-cols-2 gap-2.5 lg:col-span-6 lg:flex lg:flex-wrap lg:items-center">
+              {nextEvent?.googleMapsUrl ? (
+                <a
+                  href={nextEvent.googleMapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex h-11 min-w-0 items-center justify-center gap-1.5 rounded-full border border-border-button-default bg-background-secondary-default px-4 text-xs font-medium text-text-primary transition-colors duration-150 hover:bg-background-primary-default active:brightness-95"
+                >
+                  <RiMapPinLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
+                  <span className="truncate">Directions</span>
+                </a>
+              ) : (
+                <NavButton
+                  href="/pop-ups"
+                  variant="secondary"
+                  size="small"
+                  leadingIcon={RiMapPinLine}
+                  className="h-11 rounded-full px-4"
+                >
+                  Directions
+                </NavButton>
+              )}
+              <NavButton
+                href="/pop-ups"
+                variant="primary"
+                size="small"
+                leadingIcon={RiCalendarEventLine}
+                className="h-11 rounded-full px-4"
+              >
+                Details
+              </NavButton>
             </div>
           </div>
         </section>
@@ -994,13 +986,13 @@ export default function CustomerHomePage() {
                             type="button"
                             onClick={() => setQbSelectedSlot(slot.startTime)}
                             className={cx(
-                              'h-10 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95',
+                              'h-11 cursor-pointer rounded-xl border text-caption-1-medium tabular-nums transition-colors duration-150 active:brightness-95',
                               selected
                                 ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                                 : 'border-separator-border bg-background-secondary-default text-text-primary'
                             )}
                           >
-                            {slot.startTime}
+                            {formatTime12Hour(slot.startTime)}
                           </button>
                         );
                       })}

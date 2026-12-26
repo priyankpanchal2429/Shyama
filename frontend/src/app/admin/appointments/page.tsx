@@ -350,7 +350,7 @@ export default function AppointmentsModulePage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-background-secondary-default px-3 py-0.5 text-[11px] font-semibold text-text-primary">
+                    <span className="rounded-full bg-background-secondary-default px-3 py-0.5 text-xs font-semibold text-text-primary">
                       {appt.status}
                     </span>
                     <span className="text-caption-1-medium text-brand-gold-ink tabular-nums">
@@ -435,7 +435,7 @@ export default function AppointmentsModulePage() {
                   className="grid gap-3 border-t border-separator-border pt-3 sm:grid-cols-4 items-end"
                 >
                   <div>
-                    <label className="text-[11px] text-text-secondary">Proposed Date</label>
+                    <label className="text-xs text-text-secondary">Proposed Date</label>
                     <input
                       type="date"
                       required
@@ -445,7 +445,7 @@ export default function AppointmentsModulePage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-text-secondary">Time (IST)</label>
+                    <label className="text-xs text-text-secondary">Time (IST)</label>
                     <input
                       type="time"
                       required
@@ -455,7 +455,7 @@ export default function AppointmentsModulePage() {
                     />
                   </div>
                   <div>
-                    <label className="text-[11px] text-text-secondary">Admin Note</label>
+                    <label className="text-xs text-text-secondary">Admin Note</label>
                     <input
                       type="text"
                       value={adminNotes}

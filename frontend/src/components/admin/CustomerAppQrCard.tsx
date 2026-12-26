@@ -335,16 +335,16 @@ export function CustomerAppQrCard({
 
             <div className="space-y-0.5">
               <p className="text-caption-1-semibold text-white">{activeTarget.tagline}</p>
-              <p className="text-[11px] text-white/75">
+              <p className="text-xs text-white/75">
                 Scan camera · iPhone: Share → Add to Home Screen
               </p>
             </div>
 
-            <div className="space-y-1 border-t border-white/15 pt-2.5 text-[11px] text-white/85">
+            <div className="space-y-1 border-t border-white/15 pt-2.5 text-xs text-white/85">
               <p className="font-medium text-brand-gold-soft">
                 Private Nail Studio · Anti-Tarnish Jewellery
               </p>
-              <p className="text-[10px] text-white/60">Design &amp; Developed by Priyank Panchal</p>
+              <p className="text-xs text-white/60">Design &amp; Developed by Priyank Panchal</p>
             </div>
           </div>
         </div>

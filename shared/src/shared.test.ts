@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatIsoDobToDisplay, normalizePhoneNumber, parseDobToIso } from './validation/common';
-import { buildWhatsAppEnquiryUrl, formatCurrency } from './utils/format';
+import {
+  buildWhatsAppEnquiryUrl,
+  formatCurrency,
+  formatEventDateDdMmmYy,
+  formatStudioDateTime,
+  formatTime12Hour,
+  formatTimeRange12Hour,
+} from './utils/format';
 
 test('normalizePhoneNumber normalizes Indian mobile numbers to E.164', () => {
   assert.equal(normalizePhoneNumber('9876543210'), '+919876543210');
@@ -37,4 +44,14 @@ test('formatCurrency formats INR cleanly and buildWhatsAppEnquiryUrl encodes mes
   });
   assert.ok(url.startsWith('https://wa.me/919876543210?text='));
   assert.ok(url.includes('SHY-KC-01'));
+});
+
+test('date and time helpers format DD-MMM-YY and 12-hour IST cleanly', () => {
+  assert.equal(formatEventDateDdMmmYy('2026-12-29'), '29-Dec-26');
+  assert.equal(formatTime12Hour('00:05'), '12:05 AM');
+  assert.equal(formatTime12Hour('11:00'), '11:00 AM');
+  assert.equal(formatTime12Hour('12:30'), '12:30 PM');
+  assert.equal(formatTime12Hour('20:00'), '8:00 PM');
+  assert.equal(formatTimeRange12Hour('11:00', '20:00'), '11:00 AM – 8:00 PM IST');
+  assert.equal(formatStudioDateTime('2026-12-29T09:30:00.000Z'), '29-Dec-26, 3:00 PM');
 });

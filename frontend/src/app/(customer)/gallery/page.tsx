@@ -43,7 +43,7 @@ export default function GalleryPage() {
       />
 
       <div className="space-y-5 px-4 md:px-0">
-        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">
           {CATEGORY_TABS.map((cat) => {
             const active = selectedCategory === cat;
             return (
@@ -52,7 +52,7 @@ export default function GalleryPage() {
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
                 className={cx(
-                  'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                  'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
                   active
                     ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                     : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'

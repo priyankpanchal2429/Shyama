@@ -143,7 +143,10 @@ export default function ProductDetailPage() {
     const targetUrl = recorded.ok
       ? recorded.data.whatsappUrl
       : buildWhatsAppEnquiryUrl({
-          whatsappNumber: settings?.whatsappNumber ?? '+910000000000',
+          whatsappNumber:
+            settings?.whatsappNumber && !settings.whatsappNumber.endsWith('0000000000')
+              ? settings.whatsappNumber
+              : '+919712121627',
           productName: product.name,
           sku: activeVariant.sku,
           variantLabel: activeVariant.label,
@@ -226,10 +229,10 @@ export default function ProductDetailPage() {
                 type="button"
                 onClick={() => void handleWishlistToggle()}
                 aria-label={wishlisted ? 'Remove from wishlist' : 'Save to wishlist'}
-                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border border-separator-border px-3.5 text-caption-1-medium text-text-primary hover:bg-background-secondary-default"
+                className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-separator-border px-3.5 text-caption-1-medium text-text-primary hover:bg-background-secondary-default"
               >
                 {wishlisted ? (
-                  <RiHeartFill className="size-4 text-brand-forest" aria-hidden="true" />
+                  <RiHeartFill className="size-4 text-rose-600 dark:text-rose-400" aria-hidden="true" />
                 ) : (
                   <RiHeartLine className="size-4" aria-hidden="true" />
                 )}
@@ -315,7 +318,7 @@ export default function ProductDetailPage() {
               <span>{enquiring ? 'Preparing WhatsApp...' : 'Enquire on WhatsApp'}</span>
             </button>
             <p className="mt-2 text-caption-1-regular text-text-tertiary">
-              Records your enquiry and opens WhatsApp with SKU, variant, and INR price prefilled.
+              Records your enquiry and opens WhatsApp with SKU, variant, and INR price prefilled
             </p>
           </div>
         </div>

@@ -101,8 +101,8 @@ export default function JewelleryPage() {
 
       <div className="space-y-5 px-4 md:px-0">
         {/* Category Pills & Collection Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">
             <button
               type="button"
               onClick={() => {
@@ -110,7 +110,7 @@ export default function JewelleryPage() {
                 setPage(1);
               }}
               className={cx(
-                'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
                 categorySlug === 'all'
                   ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                   : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -127,7 +127,7 @@ export default function JewelleryPage() {
                   setPage(1);
                 }}
                 className={cx(
-                  'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                  'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
                   categorySlug === cat.slug
                     ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                     : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -138,7 +138,7 @@ export default function JewelleryPage() {
             ))}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex min-w-0 flex-wrap items-center gap-2">
             <button
               type="button"
               onClick={() => {
@@ -146,7 +146,7 @@ export default function JewelleryPage() {
                 setPage(1);
               }}
               className={cx(
-                'inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-caption-1-medium transition-colors duration-150',
+                'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-caption-1-medium transition-colors duration-150',
                 saleOnly
                   ? 'border-brand-gold bg-brand-gold/15 text-brand-gold-ink'
                   : 'border-separator-border bg-background-primary-default text-text-secondary hover:text-text-primary'
@@ -166,7 +166,7 @@ export default function JewelleryPage() {
                     setPage(1);
                   }}
                   className={cx(
-                    'h-7 cursor-pointer rounded-full px-3 text-caption-1-medium transition-colors duration-150',
+                    'h-8 cursor-pointer rounded-full px-3 text-caption-1-medium transition-colors duration-150',
                     collection === col
                       ? 'bg-background-primary-default text-text-primary shadow-2xs'
                       : 'text-text-secondary hover:text-text-primary'
@@ -207,7 +207,7 @@ export default function JewelleryPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="h-9 cursor-pointer rounded-full border border-separator-border px-4 text-caption-1-medium disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-10 cursor-pointer rounded-full border border-separator-border px-4 text-caption-1-medium disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Previous
                 </button>
@@ -218,7 +218,7 @@ export default function JewelleryPage() {
                   type="button"
                   disabled={page >= meta.totalPages}
                   onClick={() => setPage((p) => Math.min(meta.totalPages, p + 1))}
-                  className="h-9 cursor-pointer rounded-full border border-separator-border px-4 text-caption-1-medium disabled:cursor-not-allowed disabled:opacity-40"
+                  className="h-10 cursor-pointer rounded-full border border-separator-border px-4 text-caption-1-medium disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   Next
                 </button>

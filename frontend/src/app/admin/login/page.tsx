@@ -54,7 +54,7 @@ export default function AdminLoginPage() {
         <div className="space-y-1 text-center">
           <h1 className="text-title-1-semibold text-text-primary">Admin Sign-In</h1>
           <p className="text-body-regular text-text-secondary">
-            Owner, Administrator &amp; Staff private access.
+            Owner, Administrator &amp; Staff private access
           </p>
         </div>
 

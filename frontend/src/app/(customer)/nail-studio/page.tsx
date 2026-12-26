@@ -22,6 +22,7 @@ import {
 import { useOnlineStatus } from '@/hooks/use-online-status';
 import {
   formatCurrency,
+  formatTime12Hour,
   type AvailableTimeSlotDto,
   type NailPortfolioItemDto,
   type NailServiceDto,
@@ -209,7 +210,7 @@ function NailStudioContent() {
             <span className="text-caption-1-regular text-text-tertiary">INR pricing</span>
           </div>
 
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex min-w-0 items-center gap-2 overflow-x-auto pb-1">
             {categoryPills.map((category) => {
               const active = selectedCategory === category;
               return (
@@ -218,7 +219,7 @@ function NailStudioContent() {
                   type="button"
                   onClick={() => setSelectedCategory(category)}
                   className={cx(
-                    'h-9 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
+                    'h-10 shrink-0 cursor-pointer rounded-full border px-4 text-caption-1-medium transition-colors duration-150',
                     active
                       ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                       : 'border-separator-border bg-background-primary-default text-text-secondary hover:border-border-button-hover hover:text-text-primary'
@@ -232,8 +233,8 @@ function NailStudioContent() {
         </section>
 
         {/* Two-Column Studio Menu + Booking Sheet */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-8">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+          <div className={cx('min-w-0 space-y-6', showPortfolioOnly ? 'lg:col-span-12' : 'lg:col-span-8')}>
             {loading ? (
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 {Array.from({ length: 4 }).map((_, idx) => (
@@ -270,7 +271,7 @@ function NailStudioContent() {
                               <RiSparklingLine className="size-6" aria-hidden="true" />
                             </span>
                           )}
-                          <span className="absolute left-2.5 top-2.5 rounded-full bg-background-primary-default/90 px-2.5 py-1 text-[11px] font-medium text-text-primary shadow-2xs">
+                          <span className="absolute left-2.5 top-2.5 rounded-full bg-background-primary-default/90 px-2.5 py-1 text-xs font-medium text-text-primary shadow-2xs">
                             {svc.category}
                           </span>
                         </div>
@@ -302,7 +303,7 @@ function NailStudioContent() {
                               setBookedConfirmation(null);
                             }}
                             className={cx(
-                              'inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-caption-1-medium transition-opacity',
+                              'inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full px-4 text-caption-1-medium transition-colors duration-150',
                               selected
                                 ? 'bg-brand-forest text-brand-forest-ink'
                                 : 'border border-separator-border bg-background-secondary-default text-text-primary hover:bg-background-primary-default'
@@ -378,7 +379,8 @@ function NailStudioContent() {
           </div>
 
           {/* Right Live Appointment Booking Sheet */}
-          <aside className="lg:col-span-4">
+          {!showPortfolioOnly ? (
+          <aside className="min-w-0 lg:col-span-4">
             <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6 space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-caption-1-semibold text-brand-gold-ink">
@@ -437,13 +439,13 @@ function NailStudioContent() {
                               type="button"
                               onClick={() => setSelectedSlotTime(slot.startTime)}
                               className={cx(
-                                'h-9 cursor-pointer rounded-full border text-caption-1-medium tabular-nums transition-colors',
+                                'h-11 cursor-pointer rounded-full border text-caption-1-medium tabular-nums transition-colors duration-150',
                                 active
                                   ? 'border-brand-forest bg-brand-forest text-brand-forest-ink'
                                   : 'border-separator-border bg-background-secondary-default text-text-secondary hover:text-text-primary'
                               )}
                             >
-                              {slot.startTime}
+                              {formatTime12Hour(slot.startTime)}
                             </button>
                           );
                         })}
@@ -468,7 +470,7 @@ function NailStudioContent() {
                       maxLength={500}
                       value={customerNotes}
                       onChange={(e) => setCustomerNotes(e.target.value)}
-                      placeholder="Inspiration, length preference, removal needed..."
+                      placeholder="Inspiration, length preference, or removal needed"
                       className="w-full rounded-2xl border border-separator-border bg-background-secondary-default p-3 text-caption-1-regular text-text-primary focus:outline-none"
                     />
                   </div>
@@ -507,11 +509,12 @@ function NailStudioContent() {
                   </span>
                 </button>
                 <p className="mt-2.5 text-center text-caption-1-regular text-text-tertiary">
-                  Starts as Pending until approved by the studio.
+                  Starts as Pending until approved by the studio
                 </p>
               </div>
             </div>
           </aside>
+          ) : null}
         </div>
       </div>
     </div>

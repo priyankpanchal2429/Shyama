@@ -12,7 +12,7 @@ import {
 import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { StatusDot } from '@/components/base/badges/status-dot';
 import { fetchPopUpEvents } from '@/lib/public-api';
-import type { PopUpEventDto } from '@shyama/shared';
+import { formatEventDateDdMmmYy, formatTimeRange12Hour, type PopUpEventDto } from '@shyama/shared';
 import { cx } from '@/utils/cx';
 
 const EVENT_FILTERS = [
@@ -65,8 +65,8 @@ export default function PopUpsPage() {
       />
 
       <div className="space-y-6 px-4 md:px-0">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
+        <div className="flex min-w-0 flex-wrap items-center justify-between gap-3">
+          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
             {EVENT_FILTERS.map((tab) => {
               const active = bucket === tab.bucket;
               return (
@@ -145,19 +145,17 @@ export default function PopUpsPage() {
                         {evt.address}
                       </span>
                     </p>
-                    <p className="flex items-center gap-2">
+                    <p className="flex items-center gap-2 tabular-nums">
                       <RiCalendarEventLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
                       <span>
                         {evt.startDate === evt.endDate
-                          ? evt.startDate
-                          : `${evt.startDate} to ${evt.endDate}`}
+                          ? formatEventDateDdMmmYy(evt.startDate)
+                          : `${formatEventDateDdMmmYy(evt.startDate)} – ${formatEventDateDdMmmYy(evt.endDate)}`}
                       </span>
                     </p>
-                    <p className="flex items-center gap-2">
+                    <p className="flex items-center gap-2 tabular-nums">
                       <RiTimeLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
-                      <span>
-                        {evt.startTime} – {evt.endTime} IST
-                      </span>
+                      <span>{formatTimeRange12Hour(evt.startTime, evt.endTime)}</span>
                     </p>
                   </div>
                 </div>
@@ -167,14 +165,14 @@ export default function PopUpsPage() {
                     href={evt.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-forest px-4 text-caption-1-medium text-brand-forest-ink"
+                    className="inline-flex h-11 items-center gap-1.5 rounded-full bg-brand-forest px-4 text-caption-1-medium text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
                   >
                     <RiMapPinLine className="size-4" aria-hidden="true" />
                     <span>Get directions</span>
                   </a>
                   <Link
                     href="/jewellery"
-                    className="inline-flex h-9 items-center rounded-full border border-separator-border px-4 text-caption-1-medium text-text-primary hover:bg-background-secondary-default"
+                    className="inline-flex h-11 items-center rounded-full border border-separator-border px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default"
                   >
                     Featured collections
                   </Link>

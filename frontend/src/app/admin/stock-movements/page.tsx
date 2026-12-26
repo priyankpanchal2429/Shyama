@@ -67,7 +67,7 @@ export default function StockMovementsModulePage() {
             >
               <div className="space-y-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="rounded-full bg-background-secondary-default px-2.5 py-0.5 text-[11px] font-semibold uppercase text-text-primary">
+                  <span className="rounded-full bg-background-secondary-default px-2.5 py-0.5 text-xs font-medium capitalize text-text-primary">
                     {mov.movementType.replace('_', ' ')}
                   </span>
                   <span className="text-caption-2-medium text-brand-gold-ink tabular-nums">

@@ -95,7 +95,7 @@ export function ProductCard({
               alt={product.name}
               fill
               sizes="(max-width: 640px) 55vw, (max-width: 1024px) 33vw, 25vw"
-              className="object-cover transition-transform duration-300 group-hover:scale-105"
+              className="object-cover"
             />
           ) : (
             <div className="flex h-full items-center justify-center">
@@ -112,7 +112,7 @@ export function ProductCard({
           onClick={() => void handleWishlistClick()}
           aria-label={saved ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
           className={cx(
-            'absolute right-2.5 top-2.5 z-10 flex size-8 cursor-pointer items-center justify-center rounded-full bg-background-primary-default/95 shadow-2xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95',
+            'absolute right-2 top-2 z-10 flex size-10 cursor-pointer items-center justify-center rounded-full bg-background-primary-default/95 shadow-2xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95',
             saved ? 'text-rose-600' : 'text-text-secondary hover:text-text-primary'
           )}
         >
@@ -170,7 +170,7 @@ export function ProductCard({
           <Link
             href={`/jewellery/${product.slug}`}
             aria-label={`View ${product.name}`}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
           >
             <RiArrowRightLine className="size-4" aria-hidden="true" />
           </Link>

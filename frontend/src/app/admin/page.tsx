@@ -15,7 +15,13 @@ import {
 import { CustomerAppQrCard } from '@/components/admin/CustomerAppQrCard';
 import { NavButton } from '@/components/ui/NavButton';
 import { fetchAdminDashboard } from '@/lib/admin-api';
-import { formatCurrency, formatStudioDateTime, type AdminDashboardStatsDto } from '@shyama/shared';
+import {
+  formatCurrency,
+  formatEventDateDdMmmYy,
+  formatStudioDateTime,
+  formatTimeRange12Hour,
+  type AdminDashboardStatsDto,
+} from '@shyama/shared';
 
 export default function AdminDashboardPage() {
   const [stats, setStats] = useState<AdminDashboardStatsDto | null>(null);
@@ -250,7 +256,7 @@ export default function AdminDashboardPage() {
                       {formatStudioDateTime(enq.createdAt)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-background-primary-default px-2.5 py-0.5 text-[11px] font-medium text-text-primary">
+                  <span className="shrink-0 rounded-full bg-background-primary-default px-2.5 py-0.5 text-xs font-medium text-text-primary">
                     {enq.status}
                   </span>
                 </div>
@@ -285,11 +291,12 @@ export default function AdminDashboardPage() {
                 >
                   <div className="min-w-0">
                     <p className="truncate font-semibold text-text-primary">{evt.title}</p>
-                    <p className="truncate text-text-secondary">
-                      {evt.venue} · {evt.startDate} · {evt.startTime}–{evt.endTime} IST
+                    <p className="truncate text-text-secondary tabular-nums">
+                      {evt.venue} · {formatEventDateDdMmmYy(evt.startDate)} ·{' '}
+                      {formatTimeRange12Hour(evt.startTime, evt.endTime)}
                     </p>
                   </div>
-                  <span className="shrink-0 rounded-full bg-brand-forest px-2.5 py-0.5 text-[11px] font-medium text-brand-forest-ink">
+                  <span className="shrink-0 rounded-full bg-brand-forest px-2.5 py-0.5 text-xs font-medium text-brand-forest-ink">
                     {evt.status}
                   </span>
                 </div>

@@ -7,6 +7,8 @@ import { CloudinaryImageInput } from '@/components/admin/CloudinaryImageInput';
 import { createAdminEvent, fetchAdminEvents, updateAdminEvent } from '@/lib/admin-api';
 import {
   EVENT_STATUSES,
+  formatEventDateDdMmmYy,
+  formatTimeRange12Hour,
   JEWELLERY_COLLECTIONS,
   type EventStatus,
   type JewelleryCollection,
@@ -259,7 +261,7 @@ export default function EventsModulePage() {
                 required
                 value={googleMapsUrl}
                 onChange={(e) => setGoogleMapsUrl(e.target.value)}
-                placeholder="https://maps.google.com/..."
+                placeholder="https://maps.google.com"
                 className="h-10 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular"
               />
             </div>
@@ -323,20 +325,20 @@ export default function EventsModulePage() {
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="rounded-full bg-background-secondary-default px-3 py-0.5 text-[11px] font-semibold">
+                  <span className="rounded-full bg-background-secondary-default px-3 py-0.5 text-xs font-semibold">
                     {evt.status} · {evt.isPublished ? 'Published' : 'Draft'}
                   </span>
                   <span className="text-caption-2-regular text-text-tertiary tabular-nums">
-                    {evt.startDate} &rarr; {evt.endDate}
+                    {formatEventDateDdMmmYy(evt.startDate)} – {formatEventDateDdMmmYy(evt.endDate)}
                   </span>
                 </div>
                 <h3 className="mt-2 text-body-medium font-semibold text-text-primary">
                   {evt.title}
                 </h3>
-                <p className="mt-1 flex items-center gap-1.5 text-caption-1-regular text-text-secondary">
+                <p className="mt-1 flex items-center gap-1.5 text-caption-1-regular text-text-secondary tabular-nums">
                   <RiMapPinLine className="size-4 shrink-0 text-brand-gold-ink" aria-hidden="true" />
                   <span>
-                    {evt.venue} · {evt.startTime}–{evt.endTime} IST
+                    {evt.venue} · {formatTimeRange12Hour(evt.startTime, evt.endTime)}
                   </span>
                 </p>
               </div>
@@ -346,7 +348,7 @@ export default function EventsModulePage() {
                   <button
                     type="button"
                     onClick={() => openEdit(evt)}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-separator-border px-3 text-caption-2-medium"
+                    className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full border border-separator-border px-3.5 text-caption-2-medium"
                   >
                     <RiEditLine className="size-3.5" aria-hidden="true" />
                     <span>Edit</span>
@@ -359,8 +361,8 @@ export default function EventsModulePage() {
                       )
                     }
                     className={cx(
-                      'h-8 cursor-pointer rounded-full border border-separator-border px-3 text-caption-2-medium',
-                      evt.isPublished ? 'text-text-secondary' : 'text-brand-forest'
+                      'h-9 cursor-pointer rounded-full border border-separator-border px-3.5 text-caption-2-medium transition-colors',
+                      evt.isPublished ? 'text-text-secondary' : 'text-brand-gold-ink'
                     )}
                   >
                     {evt.isPublished ? 'Unpublish' : 'Publish'}
