@@ -332,3 +332,34 @@ export interface CloudinaryUploadSignatureDto {
   signature: string;
   folder: string;
 }
+
+export interface AdminInventoryRowDto extends InventoryDto {
+  productName: string;
+  productSlug: string;
+  sku: string;
+  variantLabel: string;
+  priceInr: number;
+  isLowStock: boolean;
+}
+
+export interface AdminStockMovementRowDto extends StockMovementDto {
+  productName?: string;
+  sku?: string;
+  variantLabel?: string;
+  adminName?: string;
+}
+
+export interface AdminAppointmentRowDto extends AppointmentDto {
+  customer?: {
+    id: string;
+    fullName: string;
+    phoneNumber: string;
+  };
+  service?: {
+    id: string;
+    name: string;
+    category: string;
+    priceInr: number;
+    durationMinutes: number;
+  };
+}

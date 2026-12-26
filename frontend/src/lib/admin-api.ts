@@ -1,24 +1,45 @@
 import type {
+  AdminAppointmentActionInput,
+  AdminAppointmentRowDto,
+  AdminAvailabilityUpdateInput,
+  AdminBusinessSettingsUpdateInput,
   AdminCategoryCreateInput,
   AdminCategoryUpdateInput,
   AdminCreateInput,
   AdminCustomerDetailDto,
   AdminDashboardStatsDto,
   AdminDto,
+  AdminEnquiryUpdateInput,
+  AdminEventCreateInput,
+  AdminEventUpdateInput,
+  AdminGalleryCreateInput,
+  AdminGalleryUpdateInput,
+  AdminInventoryAdjustInput,
+  AdminInventoryAllocateInput,
+  AdminInventoryRowDto,
   AdminNailPortfolioCreateInput,
   AdminNailPortfolioUpdateInput,
   AdminNailServiceCreateInput,
   AdminNailServiceUpdateInput,
   AdminProductCreateInput,
   AdminProductUpdateInput,
+  AdminStockMovementRowDto,
   AdminUpdateInput,
   ApiErrorResponse,
   ApiResponse,
+  AppointmentStatus,
+  AvailabilityRuleDto,
+  BusinessSettingsDto,
   CategoryDto,
   CloudinaryUploadSignatureDto,
+  EnquiryDto,
+  EnquiryStatus,
+  GalleryItemDto,
+  InventoryLocationType,
   NailPortfolioItemDto,
   NailServiceDto,
   PaginationMeta,
+  PopUpEventDto,
   ProductDto,
   UserDto,
 } from '@shyama/shared';
@@ -285,4 +306,146 @@ export async function uploadImageWithCloudinarySignature(
       message: 'Failed to reach Cloudinary upload service',
     };
   }
+}
+
+export async function fetchAdminInventory(params: {
+  lowStockOnly?: boolean;
+  locationType?: InventoryLocationType;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (params.lowStockOnly) sp.set('lowStockOnly', 'true');
+  if (params.locationType) sp.set('locationType', params.locationType);
+  const qs = sp.toString();
+  return requestAdminApi<AdminInventoryRowDto[]>(`/admin/inventory${qs ? `?${qs}` : ''}`);
+}
+
+export async function adjustAdminInventory(payload: AdminInventoryAdjustInput) {
+  return requestAdminApi<{ inventory: AdminInventoryRowDto }>('/admin/inventory/adjust', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function allocateAdminInventory(payload: AdminInventoryAllocateInput) {
+  return requestAdminApi<{ studioQuantity: number; eventQuantity: number }>(
+    '/admin/inventory/allocate',
+    { method: 'POST', body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchAdminStockMovements(params: { page?: number; limit?: number } = {}) {
+  const sp = new URLSearchParams();
+  if (params.page) sp.set('page', String(params.page));
+  if (params.limit) sp.set('limit', String(params.limit));
+  const qs = sp.toString();
+  return requestAdminApi<AdminStockMovementRowDto[]>(
+    `/admin/stock-movements${qs ? `?${qs}` : ''}`
+  );
+}
+
+export async function fetchAdminAppointments(params: {
+  status?: AppointmentStatus;
+  date?: string;
+  limit?: number;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (params.status) sp.set('status', params.status);
+  if (params.date) sp.set('date', params.date);
+  if (params.limit) sp.set('limit', String(params.limit));
+  const qs = sp.toString();
+  return requestAdminApi<AdminAppointmentRowDto[]>(`/admin/appointments${qs ? `?${qs}` : ''}`);
+}
+
+export async function updateAdminAppointmentStatus(
+  id: string,
+  payload: AdminAppointmentActionInput
+) {
+  return requestAdminApi<{ appointment: AdminAppointmentRowDto }>(
+    `/admin/appointments/${encodeURIComponent(id)}/status`,
+    { method: 'PATCH', body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchAdminAvailabilityRules() {
+  return requestAdminApi<{ availability: AvailabilityRuleDto }>('/admin/appointments/availability');
+}
+
+export async function updateAdminAvailabilityRules(payload: AdminAvailabilityUpdateInput) {
+  return requestAdminApi<{ availability: AvailabilityRuleDto }>(
+    '/admin/appointments/availability',
+    { method: 'PUT', body: JSON.stringify(payload) }
+  );
+}
+
+export async function fetchAdminEvents() {
+  return requestAdminApi<PopUpEventDto[]>('/admin/events');
+}
+
+export async function createAdminEvent(payload: AdminEventCreateInput) {
+  return requestAdminApi<{ event: PopUpEventDto }>('/admin/events', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminEvent(id: string, payload: AdminEventUpdateInput) {
+  return requestAdminApi<{ event: PopUpEventDto }>(`/admin/events/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdminEnquiries(params: {
+  status?: EnquiryStatus;
+  search?: string;
+  limit?: number;
+} = {}) {
+  const sp = new URLSearchParams();
+  if (params.status) sp.set('status', params.status);
+  if (params.search?.trim()) sp.set('search', params.search.trim());
+  if (params.limit) sp.set('limit', String(params.limit));
+  const qs = sp.toString();
+  return requestAdminApi<EnquiryDto[]>(`/admin/enquiries${qs ? `?${qs}` : ''}`);
+}
+
+export async function updateAdminEnquiry(id: string, payload: AdminEnquiryUpdateInput) {
+  return requestAdminApi<{ enquiry: EnquiryDto }>(`/admin/enquiries/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdminGallery() {
+  return requestAdminApi<GalleryItemDto[]>('/admin/gallery');
+}
+
+export async function createAdminGalleryItem(payload: AdminGalleryCreateInput) {
+  return requestAdminApi<{ item: GalleryItemDto }>('/admin/gallery', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function updateAdminGalleryItem(id: string, payload: AdminGalleryUpdateInput) {
+  return requestAdminApi<{ item: GalleryItemDto }>(`/admin/gallery/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function deleteAdminGalleryItem(id: string) {
+  return requestAdminApi<{ deleted: true }>(`/admin/gallery/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+}
+
+export async function fetchAdminBusinessSettings() {
+  return requestAdminApi<{ settings: BusinessSettingsDto }>('/admin/settings');
+}
+
+export async function updateAdminBusinessSettings(payload: AdminBusinessSettingsUpdateInput) {
+  return requestAdminApi<{ settings: BusinessSettingsDto }>('/admin/settings', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  });
 }

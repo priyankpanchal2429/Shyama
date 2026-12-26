@@ -1,10 +1,13 @@
 import type { FastifyPluginAsync } from 'fastify';
 import type { AppEnv } from '../../config/env';
 import { createAuthMiddleware } from '../../middleware/auth';
+import { AdminAppointmentService } from '../../services/admin-appointment.service';
 import { AdminAuthService } from '../../services/admin-auth.service';
 import { AdminCatalogService } from '../../services/admin-catalog.service';
 import { AdminCustomerService } from '../../services/admin-customer.service';
 import { AdminDashboardService } from '../../services/admin-dashboard.service';
+import { AdminInventoryService } from '../../services/admin-inventory.service';
+import { AdminOperationsService } from '../../services/admin-operations.service';
 import { AdminStudioService } from '../../services/admin-studio.service';
 import { AppointmentService } from '../../services/appointment.service';
 import { AvailabilityService } from '../../services/availability.service';
@@ -18,11 +21,22 @@ import { PublicStudioService } from '../../services/public-studio.service';
 import { SettingsService } from '../../services/settings.service';
 import { TokenService } from '../../services/token.service';
 import { WishlistService } from '../../services/wishlist.service';
+import { adminAppointmentsRoutes } from './admin-appointments.routes';
 import { adminAuthRoutes } from './admin-auth.routes';
 import { adminCategoriesRoutes, adminProductsRoutes } from './admin-catalog.routes';
 import { adminCustomersRoutes } from './admin-customers.routes';
 import { adminDashboardRoutes } from './admin-dashboard.routes';
+import {
+  adminInventoryRoutes,
+  adminStockMovementsRoutes,
+} from './admin-inventory.routes';
 import { adminMediaRoutes } from './admin-media.routes';
+import {
+  adminEnquiriesRoutes,
+  adminEventsRoutes,
+  adminGalleryRoutes,
+  adminSettingsRoutes,
+} from './admin-operations.routes';
 import { adminNailPortfolioRoutes, adminNailServicesRoutes } from './admin-studio.routes';
 import { adminUsersRoutes } from './admin-users.routes';
 import { appointmentsRoutes } from './appointments.routes';
@@ -67,6 +81,9 @@ export const v1Routes: FastifyPluginAsync<V1RoutesOptions> = async (fastify, opt
   const adminCatalogService = new AdminCatalogService();
   const adminStudioService = new AdminStudioService();
   const adminCustomerService = new AdminCustomerService();
+  const adminInventoryService = new AdminInventoryService(settingsService);
+  const adminAppointmentService = new AdminAppointmentService();
+  const adminOperationsService = new AdminOperationsService();
   const mediaService = new MediaService(env);
 
   const publicCatalogService = new PublicCatalogService();
@@ -127,6 +144,24 @@ export const v1Routes: FastifyPluginAsync<V1RoutesOptions> = async (fastify, opt
     requireAdminAuth,
     requirePermission,
   });
+  await fastify.register(adminInventoryRoutes, {
+    prefix: '/admin/inventory',
+    adminInventoryService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminStockMovementsRoutes, {
+    prefix: '/admin/stock-movements',
+    adminInventoryService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminAppointmentsRoutes, {
+    prefix: '/admin/appointments',
+    adminAppointmentService,
+    requireAdminAuth,
+    requirePermission,
+  });
   await fastify.register(adminNailServicesRoutes, {
     prefix: '/admin/nail-services',
     adminStudioService,
@@ -142,6 +177,30 @@ export const v1Routes: FastifyPluginAsync<V1RoutesOptions> = async (fastify, opt
   await fastify.register(adminCustomersRoutes, {
     prefix: '/admin/customers',
     adminCustomerService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminEventsRoutes, {
+    prefix: '/admin/events',
+    adminOperationsService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminEnquiriesRoutes, {
+    prefix: '/admin/enquiries',
+    adminOperationsService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminGalleryRoutes, {
+    prefix: '/admin/gallery',
+    adminOperationsService,
+    requireAdminAuth,
+    requirePermission,
+  });
+  await fastify.register(adminSettingsRoutes, {
+    prefix: '/admin/settings',
+    adminOperationsService,
     requireAdminAuth,
     requirePermission,
   });

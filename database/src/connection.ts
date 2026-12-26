@@ -71,6 +71,13 @@ export function getDatabaseHealth(configuredUri: string): DatabaseHealthState {
 export async function withOptionalTransaction<T>(
   work: (session: ClientSession | null) => Promise<T>
 ): Promise<T> {
+  const client = mongoose.connection.getClient() as unknown as {
+    topology?: { description?: { type?: string } };
+  };
+  if (client?.topology?.description?.type === 'Single') {
+    return await work(null);
+  }
+
   const session = await mongoose.startSession();
   try {
     let result: T | undefined;
@@ -80,10 +87,18 @@ export async function withOptionalTransaction<T>(
       });
       return result as T;
     } catch (error: unknown) {
-      const message = error instanceof Error ? error.message : '';
+      const errObj = error as {
+        message?: string;
+        code?: number;
+        originalError?: { code?: number; message?: string };
+      };
+      const message = `${errObj?.message ?? ''} ${errObj?.originalError?.message ?? ''}`;
       const isStandaloneUnsupported =
+        errObj?.code === 20 ||
+        errObj?.originalError?.code === 20 ||
         message.includes('Transaction numbers are only allowed on a replica set member') ||
-        message.includes('does not support transactions');
+        message.includes('does not support transactions') ||
+        message.includes('does not support retryable writes');
       if (isStandaloneUnsupported) {
         return await work(null);
       }
