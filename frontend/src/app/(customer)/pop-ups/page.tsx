@@ -9,6 +9,7 @@ import {
   RiSearchLine,
   RiTimeLine,
 } from '@remixicon/react';
+import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { StatusDot } from '@/components/base/badges/status-dot';
 import { fetchPopUpEvents } from '@/lib/public-api';
 import type { PopUpEventDto } from '@shyama/shared';
@@ -44,20 +45,12 @@ export default function PopUpsPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
-      {/* Curved Forest Green Header */}
-      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-7 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1">
-            <p className="text-caption-1-medium text-brand-forest-ink/75">Weekend Showcases</p>
-            <h1 className="text-title-1-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
-              Pop-up Events
-            </h1>
-            <p className="text-body-regular text-brand-forest-ink/80">
-              Venues, opening hours &amp; Google Maps directions
-            </p>
-          </div>
-
-          <label className="flex h-11 w-full max-w-md items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink focus-within:bg-white/20">
+      <CustomerHeroHeader
+        eyebrow="Weekend Showcases"
+        title="Pop-up Events"
+        subtitle="Venues, opening hours & Google Maps directions"
+        rightSlot={
+          <label className="flex h-11 w-full items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink focus-within:bg-white/20">
             <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
             <input
               type="search"
@@ -68,8 +61,8 @@ export default function PopUpsPage() {
               className="w-full bg-transparent text-body-regular text-brand-forest-ink placeholder:text-brand-forest-ink/65 focus:outline-none"
             />
           </label>
-        </div>
-      </section>
+        }
+      />
 
       <div className="space-y-6 px-4 md:px-0">
         <div className="flex flex-wrap items-center justify-between gap-3">

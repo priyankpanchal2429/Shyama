@@ -2,6 +2,7 @@
 
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { CustomerAuthPanel } from '@/components/customer/CustomerAuthPanel';
 import { CustomerPortal } from '@/components/customer/CustomerPortal';
 import { fetchCustomerSession } from '@/lib/public-api';
@@ -43,17 +44,15 @@ function AccountContent() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-10 md:px-6 md:py-6 lg:px-8">
-      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-6 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-7">
-        <p className="text-caption-1-medium text-brand-forest-ink/75">Client Portal</p>
-        <h1 className="mt-1 text-title-1-semibold text-brand-forest-ink sm:text-display-4">
-          My Account
-        </h1>
-        <p className="mt-1 text-body-regular text-brand-forest-ink/80">
-          {user
+      <CustomerHeroHeader
+        eyebrow="Client Portal"
+        title="My Account"
+        subtitle={
+          user
             ? 'Manage appointments, saved jewellery, WhatsApp enquiries & profile details'
-            : 'Sign in or verify your mobile number via OTP to book appointments'}
-        </p>
-      </section>
+            : 'Sign in or verify your mobile number via OTP to book appointments'
+        }
+      />
 
       <div className="px-4 md:px-0">
         {loading ? (

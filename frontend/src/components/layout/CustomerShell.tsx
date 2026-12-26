@@ -26,6 +26,15 @@ const NAV_ITEMS = [
   { href: '/account', label: 'My Account', mobileLabel: 'Account', Icon: RiUser3Line },
 ] as const;
 
+const CURVED_HEADER_ROUTES = new Set([
+  '/',
+  '/nail-studio',
+  '/jewellery',
+  '/pop-ups',
+  '/gallery',
+  '/account',
+]);
+
 export function CustomerShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
 
@@ -37,9 +46,9 @@ export function CustomerShell({ children }: { children: ReactNode }) {
     NAV_ITEMS.findIndex((item) => isActive(item.href))
   );
 
-  // On mobile Home (/), the curved Forest Green header card carries the transparent
-  // official brand logo, theme toggle, search, and filter drawer directly to avoid double top chrome.
-  const hideMobileTopBar = pathname === '/';
+  // Primary customer routes render their unified curved Forest Green header with
+  // the transparent official logo and theme toggle on mobile, avoiding double top chrome.
+  const hideMobileTopBar = CURVED_HEADER_ROUTES.has(pathname);
 
   return (
     <div className="flex min-h-screen flex-col bg-background-full text-text-primary">

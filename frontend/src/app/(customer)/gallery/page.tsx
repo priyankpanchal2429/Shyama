@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { GalleryGrid } from '@/components/customer/GalleryGrid';
 import { fetchGalleryItems } from '@/lib/public-api';
 import {
@@ -35,15 +36,11 @@ export default function GalleryPage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
-      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-6 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-7">
-        <p className="text-caption-1-medium text-brand-forest-ink/75">Editorial Archive</p>
-        <h1 className="mt-1 text-title-1-semibold text-brand-forest-ink sm:text-display-4">
-          Shyama Lookbook &amp; Gallery
-        </h1>
-        <p className="mt-1 text-body-regular text-brand-forest-ink/80">
-          Curated highlights from the studio, jewellery collections, and pop-up showcases
-        </p>
-      </section>
+      <CustomerHeroHeader
+        eyebrow="Editorial Archive"
+        title="Shyama Lookbook & Gallery"
+        subtitle="Curated highlights from the studio, jewellery collections, and pop-up showcases"
+      />
 
       <div className="space-y-5 px-4 md:px-0">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">

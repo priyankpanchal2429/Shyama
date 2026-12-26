@@ -12,6 +12,7 @@ import {
   RiSparklingLine,
   RiTimeLine,
 } from '@remixicon/react';
+import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { createAppointmentRequest, fetchAvailableSlots } from '@/lib/customer-api';
 import {
   fetchCustomerSession,
@@ -168,20 +169,12 @@ function NailStudioContent() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:px-6 md:py-6 lg:px-8">
-      {/* Curved Forest Green Header */}
-      <section className="rounded-b-[30px] bg-brand-forest px-5 pb-7 pt-5 text-brand-forest-ink shadow-md md:rounded-3xl md:px-8 md:py-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1">
-            <p className="text-caption-1-medium text-brand-forest-ink/75">By appointment only</p>
-            <h1 className="text-title-1-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
-              Private Nail Studio
-            </h1>
-            <p className="text-body-regular text-brand-forest-ink/80">
-              One-on-one artistry, bespoke sets &amp; nail care
-            </p>
-          </div>
-
-          <div className="flex w-full max-w-md items-center gap-2.5">
+      <CustomerHeroHeader
+        eyebrow="By appointment only"
+        title="Private Nail Studio"
+        subtitle="One-on-one artistry, bespoke sets & nail care"
+        rightSlot={
+          <div className="flex w-full items-center gap-2.5">
             <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink focus-within:bg-white/20">
               <RiSearchLine className="size-4 shrink-0 text-brand-forest-ink/80" aria-hidden="true" />
               <input
@@ -200,13 +193,13 @@ function NailStudioContent() {
                 setSearchQuery('');
               }}
               aria-label="Reset service filters"
-              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default"
+              className="flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-2xl bg-background-primary-default text-text-primary shadow-xs transition-colors duration-150 hover:bg-background-secondary-default active:brightness-95"
             >
               <RiEqualizerLine className="size-5" aria-hidden="true" />
             </button>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       <div className="space-y-6 px-4 md:px-0">
         {/* Service Categories Strip */}

@@ -18,11 +18,10 @@ import {
   RiTimeLine,
   RiWhatsappLine,
 } from '@remixicon/react';
-import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { StatusDot } from '@/components/base/badges/status-dot';
 import { Drawer, DrawerBody, DrawerFooter, DrawerHeader } from '@/components/base/drawer/drawer';
 import { toast } from '@/components/base/toast/toast';
-import { BrandLogo } from '@/components/brand/BrandLogo';
+import { CustomerHeroHeader } from '@/components/customer/CustomerHeroHeader';
 import { GalleryGrid } from '@/components/customer/GalleryGrid';
 import { ProductCard } from '@/components/customer/ProductCard';
 import { FlipCountdown } from '@/components/ui/FlipCountdown';
@@ -56,7 +55,7 @@ import { cx } from '@/utils/cx';
 const FALLBACK_CARDS = [
   {
     id: 'nail-studio',
-    title: 'Private Nail Studio',
+    title: 'Nail Studio',
     subtitle: 'By appointment',
     meta: 'INR menu',
     href: '/nail-studio',
@@ -66,7 +65,7 @@ const FALLBACK_CARDS = [
   {
     id: 'anti-tarnish',
     title: 'Anti-Tarnish',
-    subtitle: 'Waterproof collection',
+    subtitle: 'Waterproof wear',
     meta: 'Everyday wear',
     href: '/jewellery?collection=Anti-Tarnish+Jewellery',
     Icon: RiDiamondLine,
@@ -74,17 +73,17 @@ const FALLBACK_CARDS = [
   },
   {
     id: 'gold-plated',
-    title: '18K Gold-Plated',
-    subtitle: 'Signature editions',
-    meta: 'Curated pieces',
+    title: '18K Gold',
+    subtitle: 'Curated pieces',
+    meta: 'Signature line',
     href: '/jewellery?collection=18K+Gold-Plated+Jewellery',
     Icon: RiDiamondLine,
     ctaIcon: RiShoppingBag3Line,
   },
   {
     id: 'pop-ups',
-    title: 'Weekend Pop-ups',
-    subtitle: 'Live stalls & venues',
+    title: 'Pop-up Stalls',
+    subtitle: 'Live weekends',
     meta: 'Schedule',
     href: '/pop-ups',
     Icon: RiMapPinLine,
@@ -279,38 +278,13 @@ export default function CustomerHomePage() {
 
   return (
     <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
-      {/* Unified Curved Forest Green Header (carries transparent official logo on mobile) */}
-      <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-4 text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
-        {/* Subtle Warm-Gold Botanical Hairline Arcs */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full border border-brand-gold/20"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-4 -top-4 size-28 rounded-full border border-brand-gold/15"
-        />
-
-        {/* Compact Mobile Top Utility Row (Transparent Official Logo on #143125 + Theme Toggle) */}
-        <div className="relative mb-4 flex items-center justify-between gap-3 md:hidden">
-          <BrandLogo surface="dark" priority className="h-9" />
-          <ThemeToggle appearance="segmented" size="small" />
-        </div>
-
-        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-          <div className="space-y-1">
-            <p className="hidden text-caption-1-medium text-brand-forest-ink/75 md:block">
-              {settings?.businessName ?? 'Shyama Nails & Jewels'}
-            </p>
-            <h1 className="text-title-2-semibold tracking-tight text-brand-forest-ink sm:text-display-4">
-              Discover Your Style
-            </h1>
-            <p className="text-caption-1-regular text-brand-forest-ink/80 sm:text-body-regular">
-              Private nail studio &amp; curated anti-tarnish jewellery
-            </p>
-          </div>
-
-          <div className="flex w-full max-w-md items-center gap-2.5">
+      <CustomerHeroHeader
+        eyebrow={settings?.businessName ?? 'Shyama Nails & Jewels'}
+        hideEyebrowOnMobile
+        title="Discover Your Style"
+        subtitle="Private nail studio & curated anti-tarnish jewellery"
+        rightSlot={
+          <div className="flex w-full items-center gap-2.5">
             <label className="flex h-11 flex-1 items-center gap-2.5 rounded-2xl bg-white/15 px-3.5 text-brand-forest-ink backdrop-blur-xs transition-colors duration-150 focus-within:bg-white/20">
               <RiSearchLine
                 className="size-4 shrink-0 text-brand-forest-ink/80"
@@ -339,8 +313,8 @@ export default function CustomerHomePage() {
               ) : null}
             </button>
           </div>
-        </div>
-      </section>
+        }
+      />
 
       <div className="space-y-7 px-4 md:space-y-8 md:px-0">
         {/* Top Categories Pill Strip */}
