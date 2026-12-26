@@ -115,7 +115,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </header>
 
       <OfflineBanner scope="customer" />
-      <main className="pb-safe-nav flex-1 md:pb-16">
+      <main className="pb-safe-nav w-full min-w-0 flex-1 md:pb-16">
         <PageTransition>{children}</PageTransition>
       </main>
 

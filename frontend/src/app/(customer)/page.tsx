@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
+  RiArrowLeftSLine,
   RiArrowRightLine,
+  RiArrowRightSLine,
   RiCalendarCheckLine,
   RiCalendarEventLine,
   RiDiamondLine,
@@ -100,6 +103,7 @@ export default function CustomerHomePage() {
   const router = useRouter();
   const isOnline = useOnlineStatus();
   const nailStudioRef = useRef<HTMLElement | null>(null);
+  const nailRailRef = useRef<HTMLDivElement | null>(null);
   const popUpRef = useRef<HTMLElement | null>(null);
   const railRef = useRef<HTMLDivElement | null>(null);
 
@@ -237,6 +241,10 @@ export default function CustomerHomePage() {
     setActiveRailDot(idx);
   };
 
+  const scrollRailBy = (ref: RefObject<HTMLDivElement | null>, delta: number) => {
+    ref.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
   const handleQuickBookSubmit = async () => {
     if (!quickBookService || !qbSelectedSlot) return;
     if (!isOnline) {
@@ -278,7 +286,7 @@ export default function CustomerHomePage() {
     : undefined;
 
   return (
-    <div className="mx-auto max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
+    <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
       <CustomerHeroHeader
         eyebrow={settings?.businessName ?? 'Shyama Nails & Jewels'}
         hideEyebrowOnMobile
@@ -317,9 +325,9 @@ export default function CustomerHomePage() {
         }
       />
 
-      <div className="space-y-7 px-4 md:space-y-8 md:px-0">
+      <div className="min-w-0 space-y-7 px-4 md:space-y-8 md:px-0">
         {/* Top Categories Pill Strip */}
-        <section aria-label="Browse curations" className="space-y-2.5">
+        <section aria-label="Browse curations" className="min-w-0 space-y-2.5">
           <div className="flex items-center justify-between">
             <h2 className="text-title-3-semibold text-text-primary">Browse Curations</h2>
             <Link
@@ -330,7 +338,7 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="no-scrollbar flex items-center gap-2 overflow-x-auto pb-1">
+          <div className="no-scrollbar flex w-full items-center gap-2 overflow-x-auto pb-1">
             {categoryPills.map((pill) => {
               const active = selectedCategory === pill;
               return (
@@ -353,24 +361,42 @@ export default function CustomerHomePage() {
         </section>
 
         {/* Featured Jewellery Rail (Mobile Snap-Scroll Rail -> Desktop Grid) */}
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="space-y-3.5 lg:col-span-8">
-            <div className="flex items-center justify-between">
+        <div className="grid min-w-0 gap-6 lg:grid-cols-12">
+          <div className="min-w-0 space-y-3.5 lg:col-span-8">
+            <div className="flex items-center justify-between gap-2">
               <h2 className="text-title-3-semibold text-text-primary">
                 {filteredProducts.length > 0 ? 'Featured Jewellery' : 'Explore Shyama'}
               </h2>
               <div className="flex items-center gap-2">
                 {filteredProducts.length > 1 ? (
-                  <div className="flex items-center gap-1 md:hidden" aria-hidden="true">
-                    {[0, 1, 2].map((dot) => (
-                      <span
-                        key={dot}
-                        className={cx(
-                          'h-1.5 rounded-full transition-all duration-200',
-                          activeRailDot === dot ? 'w-4 bg-brand-forest' : 'w-1.5 bg-separator-border'
-                        )}
-                      />
-                    ))}
+                  <div className="flex items-center gap-1.5 md:hidden">
+                    <div className="flex items-center gap-1" aria-hidden="true">
+                      {[0, 1, 2].map((dot) => (
+                        <span
+                          key={dot}
+                          className={cx(
+                            'h-1.5 rounded-full transition-all duration-200',
+                            activeRailDot === dot ? 'w-4 bg-brand-forest' : 'w-1.5 bg-separator-border'
+                          )}
+                        />
+                      ))}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => scrollRailBy(railRef, -220)}
+                      aria-label="Scroll featured jewellery left"
+                      className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                    >
+                      <RiArrowLeftSLine className="size-4" aria-hidden="true" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollRailBy(railRef, 220)}
+                      aria-label="Scroll featured jewellery right"
+                      className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                    >
+                      <RiArrowRightSLine className="size-4" aria-hidden="true" />
+                    </button>
                   </div>
                 ) : null}
                 <Link
@@ -386,7 +412,7 @@ export default function CustomerHomePage() {
               <div
                 ref={railRef}
                 onScroll={handleRailScroll}
-                className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-1 md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0"
+                className="no-scrollbar flex w-full snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-1 [-webkit-overflow-scrolling:touch] md:grid md:grid-cols-2 md:gap-5 md:overflow-visible md:pb-0"
               >
                 {filteredProducts.slice(0, 6).map((product) => (
                   <ProductCard
@@ -449,9 +475,116 @@ export default function CustomerHomePage() {
             )}
           </div>
 
-          {/* Private Nail Studio Card + Quick-Book Bottom Sheet Trigger */}
-          <aside ref={nailStudioRef} className="lg:col-span-4">
-            <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-xs sm:p-6">
+          {/* Private Nail Studio Section: Photo-First Rail on Mobile + Sidebar on Desktop */}
+          <aside ref={nailStudioRef} className="min-w-0 lg:col-span-4">
+            {/* Mobile (< lg): Fits screen cleanly with horizontal photo cards */}
+            <div className="min-w-0 space-y-3.5 lg:hidden">
+              <div className="flex items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <h2 className="text-title-3-semibold text-text-primary">Private Nail Studio</h2>
+                  <p className="text-caption-1-regular text-text-secondary">
+                    By appointment · INR menu
+                  </p>
+                </div>
+                <div className="flex shrink-0 items-center gap-1.5">
+                  {nailServices.length > 1 ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => scrollRailBy(nailRailRef, -230)}
+                        aria-label="Scroll nail services left"
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                      >
+                        <RiArrowLeftSLine className="size-4" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => scrollRailBy(nailRailRef, 230)}
+                        aria-label="Scroll nail services right"
+                        className="flex size-7 cursor-pointer items-center justify-center rounded-full border border-separator-border bg-background-primary-default text-text-primary active:brightness-95"
+                      >
+                        <RiArrowRightSLine className="size-4" aria-hidden="true" />
+                      </button>
+                    </>
+                  ) : null}
+                  <Link
+                    href="/nail-studio"
+                    className="pl-1 text-caption-1-medium text-text-secondary hover:text-text-primary"
+                  >
+                    Full menu
+                  </Link>
+                </div>
+              </div>
+
+              {nailServices.length > 0 ? (
+                <div
+                  ref={nailRailRef}
+                  className="no-scrollbar flex w-full snap-x snap-mandatory gap-3.5 overflow-x-auto scroll-smooth pb-1 [-webkit-overflow-scrolling:touch]"
+                >
+                  {nailServices.map((svc) => (
+                    <article
+                      key={svc.id}
+                      className="flex w-[216px] shrink-0 snap-start flex-col justify-between rounded-3xl border border-separator-border bg-background-primary-default p-3 shadow-xs"
+                    >
+                      <div className="relative h-32 overflow-hidden rounded-2xl bg-background-secondary-default">
+                        <Image
+                          src={svc.images[0] || '/images/offers/nail-studio-offer.jpg'}
+                          alt={svc.name}
+                          fill
+                          sizes="216px"
+                          className="object-cover"
+                        />
+                        <span className="absolute left-2 top-2 rounded-full bg-brand-forest/90 px-2.5 py-0.5 text-xs font-medium text-brand-forest-ink backdrop-blur-xs tabular-nums">
+                          {svc.durationMinutes} min
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 space-y-2 px-0.5">
+                        <div>
+                          <p className="text-caption-2-medium text-brand-gold-ink">
+                            {svc.category}
+                          </p>
+                          <h3 className="mt-0.5 line-clamp-2 text-body-medium font-semibold leading-snug text-text-primary">
+                            {svc.name}
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center justify-between gap-2 pt-0.5">
+                          <span className="text-body-medium font-semibold text-text-primary tabular-nums">
+                            {formatCurrency(svc.priceInr)}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setQuickBookService(svc)}
+                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3.5 text-xs font-semibold text-brand-forest-ink transition-all duration-150 active:brightness-95"
+                          >
+                            Book
+                          </button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+              ) : (
+                <div className="rounded-3xl border border-separator-border bg-background-primary-default p-5">
+                  <p className="text-caption-1-regular text-text-secondary">
+                    Explore bespoke nail extensions, gel artistry, and private appointments.
+                  </p>
+                  <NavButton
+                    href="/nail-studio"
+                    variant="primary"
+                    size="medium"
+                    leadingIcon={RiCalendarCheckLine}
+                    className="mt-3 w-full rounded-full"
+                  >
+                    Open Nail Studio
+                  </NavButton>
+                </div>
+              )}
+            </div>
+
+            {/* Desktop (>= lg): Sleek Sidebar Card with Thumbnails */}
+            <div className="hidden rounded-3xl border border-separator-border bg-background-primary-default p-6 shadow-xs lg:block">
               <div className="flex items-center justify-between">
                 <span className="text-caption-1-semibold text-brand-gold-ink">
                   Private Nail Studio
@@ -474,15 +607,26 @@ export default function CustomerHomePage() {
                     {nailServices.slice(0, 3).map((svc) => (
                       <div
                         key={svc.id}
-                        className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary-default px-3.5 py-2.5"
+                        className="flex items-center justify-between gap-3 rounded-2xl bg-background-secondary-default p-2.5"
                       >
-                        <div className="min-w-0">
-                          <p className="truncate text-caption-1-semibold text-text-primary">
-                            {svc.name}
-                          </p>
-                          <p className="text-caption-2-regular text-text-secondary">
-                            {svc.durationMinutes} min · {svc.category}
-                          </p>
+                        <div className="flex min-w-0 items-center gap-2.5">
+                          <div className="relative size-11 shrink-0 overflow-hidden rounded-xl bg-background-primary-default">
+                            <Image
+                              src={svc.images[0] || '/images/offers/nail-studio-offer.jpg'}
+                              alt={svc.name}
+                              fill
+                              sizes="44px"
+                              className="object-cover"
+                            />
+                          </div>
+                          <div className="min-w-0">
+                            <p className="truncate text-caption-1-semibold text-text-primary">
+                              {svc.name}
+                            </p>
+                            <p className="text-caption-2-regular text-text-secondary">
+                              {svc.durationMinutes} min · {svc.category}
+                            </p>
+                          </div>
                         </div>
                         <div className="flex shrink-0 items-center gap-2">
                           <span className="text-caption-1-semibold text-text-primary tabular-nums">
@@ -505,16 +649,7 @@ export default function CustomerHomePage() {
                   </p>
                 )}
 
-                <div className="grid grid-cols-2 gap-2.5 pt-2">
-                  <NavButton
-                    href="/jewellery"
-                    variant="secondary"
-                    size="medium"
-                    leadingIcon={RiDiamondLine}
-                    className="w-full rounded-full"
-                  >
-                    Jewellery
-                  </NavButton>
+                <div className="pt-2">
                   <NavButton
                     href="/nail-studio"
                     variant="primary"
@@ -522,7 +657,7 @@ export default function CustomerHomePage() {
                     leadingIcon={RiCalendarCheckLine}
                     className="w-full rounded-full"
                   >
-                    Book studio
+                    Book studio appointment
                   </NavButton>
                 </div>
               </div>

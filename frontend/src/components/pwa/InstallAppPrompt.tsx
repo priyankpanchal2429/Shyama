@@ -5,7 +5,6 @@ import Image from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import {
   RiAddBoxLine,
-  RiArrowRightLine,
   RiDownloadCloud2Line,
   RiShareForwardLine,
   RiSmartphoneLine,
@@ -15,8 +14,6 @@ interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
-
-const DISMISS_STORAGE_KEY = 'shyama:qr-install-dismissed';
 
 function InstallPromptInner() {
   const searchParams = useSearchParams();
@@ -36,9 +33,6 @@ function InstallPromptInner() {
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     if (isStandalone) return;
 
-    const alreadyDismissed = window.sessionStorage.getItem(DISMISS_STORAGE_KEY) === '1';
-    if (alreadyDismissed) return;
-
     const ua = window.navigator.userAgent;
     const lowerUa = ua.toLowerCase();
     const isIosDevice =
@@ -57,7 +51,7 @@ function InstallPromptInner() {
     const onBeforeInstall = (event: Event) => {
       event.preventDefault();
       setDeferredPrompt(event as BeforeInstallPromptEvent);
-      if (openedFromQr && !alreadyDismissed) {
+      if (openedFromQr) {
         setVisible(true);
       }
     };
@@ -66,7 +60,7 @@ function InstallPromptInner() {
     return () => window.removeEventListener('beforeinstallprompt', onBeforeInstall);
   }, [openedFromQr]);
 
-  // Lock background scroll while full-screen QR install gate is visible
+  // Lock background scroll while full-screen QR install screen is visible
   useEffect(() => {
     if (!visible || typeof document === 'undefined') return;
     const prevOverflow = document.body.style.overflow;
@@ -78,15 +72,6 @@ function InstallPromptInner() {
 
   if (!visible) return null;
 
-  const dismissToMainPage = () => {
-    try {
-      window.sessionStorage.setItem(DISMISS_STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage failures in strict private browsing
-    }
-    setVisible(false);
-  };
-
   const handleAndroidInstall = async () => {
     if (!deferredPrompt) {
       setAndroidManualHint(true);
@@ -96,13 +81,13 @@ function InstallPromptInner() {
     const choice = await deferredPrompt.userChoice;
     setDeferredPrompt(null);
     if (choice.outcome === 'accepted') {
-      dismissToMainPage();
+      setVisible(false);
     } else {
       setAndroidManualHint(true);
     }
   };
 
-  // iOS Safari Full-Screen Home Screen Install Guide
+  // iOS Safari Full-Screen Home Screen Install Guide (no browser bypass)
   if (platform === 'ios') {
     return (
       <div
@@ -138,7 +123,7 @@ function InstallPromptInner() {
               Add Shyama to Home Screen
             </h2>
             <p className="mt-1 text-body-regular text-[#5A6B62]">
-              Save the boutique app for quick Nail Studio bookings and jewellery enquiries.
+              Save the boutique app first to explore Nail Studio slots and jewellery collections.
             </p>
           </div>
 
@@ -187,21 +172,16 @@ function InstallPromptInner() {
         </div>
 
         <div className="mx-auto w-full max-w-md space-y-2.5 text-center">
-          <button
-            type="button"
-            onClick={dismissToMainPage}
-            className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#143125] px-5 text-body-medium font-semibold text-white shadow-md transition-all active:brightness-95"
-          >
-            <span>Open Main Storefront</span>
-            <RiArrowRightLine className="size-4" aria-hidden="true" />
-          </button>
+          <div className="rounded-2xl bg-[#143125] px-4 py-3 text-caption-1-medium text-white shadow-sm">
+            After tapping <strong>Add</strong>, launch <strong>Shyama</strong> from your Home Screen
+          </div>
           <p className="text-[11px] text-[#5A6B62]">Design &amp; Developed by Priyank Panchal</p>
         </div>
       </div>
     );
   }
 
-  // Android / Chrome Full-Screen 1-Tap Install Gate
+  // Android / Chrome Full-Screen 1-Tap Install Gate (no browser bypass)
   return (
     <div
       role="dialog"
@@ -239,7 +219,7 @@ function InstallPromptInner() {
           <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-left text-caption-1-regular text-white/90">
             <p className="inline-flex items-center gap-1.5 font-semibold text-[#DFC78F]">
               <RiSmartphoneLine className="size-4" aria-hidden="true" />
-              <span>Quick Manual Install</span>
+              <span>Install via Browser Menu</span>
             </p>
             <p className="mt-1">
               {inAppBrowser
@@ -260,14 +240,9 @@ function InstallPromptInner() {
           <span>Install Shyama App</span>
         </button>
 
-        <button
-          type="button"
-          onClick={dismissToMainPage}
-          className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-white/25 text-caption-1-medium text-white/85 transition-colors hover:bg-white/10 active:brightness-95"
-        >
-          <span>Continue in Browser</span>
-          <RiArrowRightLine className="size-4" aria-hidden="true" />
-        </button>
+        <p className="pt-1 text-caption-1-regular text-white/80">
+          Once installed, open <strong>Shyama</strong> from your Home Screen.
+        </p>
 
         <p className="pt-1 text-[11px] text-white/55">Design &amp; Developed by Priyank Panchal</p>
       </div>
