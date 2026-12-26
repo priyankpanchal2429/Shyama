@@ -81,7 +81,7 @@ async function requestAdminApi<T>(
   }
 }
 
-export async function loginAdmin(payload: { email: string; password: string }) {
+export async function loginAdmin(payload: { userId: string; password: string }) {
   return requestAdminApi<{ admin: AdminDto }>('/admin/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),

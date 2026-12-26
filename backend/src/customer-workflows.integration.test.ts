@@ -53,7 +53,7 @@ before(async () => {
   const pw = new PasswordService();
   await seedInitialDatabase({
     fullName: 'Shyama Owner',
-    email: 'owner@shyamanailsandjewels.com',
+    userId: 'krishna',
     passwordHash: await pw.hashPassword('OwnerPass#123'),
   });
 

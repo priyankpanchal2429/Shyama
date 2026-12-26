@@ -114,6 +114,17 @@ export const passwordSchema = z
   .regex(/\d/, 'Password must include at least one number')
   .regex(/[^A-Za-z0-9]/, 'Password must include at least one special character');
 
+export const adminUserIdSchema = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .min(3, 'User ID must be at least 3 characters long')
+  .max(40, 'User ID must not exceed 40 characters')
+  .regex(
+    /^[a-z0-9][a-z0-9._-]*$/,
+    'User ID must start with a letter or digit and use only letters, numbers, dots, underscores, or hyphens'
+  );
+
 export const objectIdSchema = z
   .string()
   .regex(/^[a-fA-F0-9]{24}$/, 'Invalid resource identifier');

@@ -36,7 +36,7 @@ before(async () => {
   const ownerHash = await new PasswordService().hashPassword('OwnerPass#123');
   await seedInitialDatabase({
     fullName: 'Shyama Owner',
-    email: 'owner@shyamanailsandjewels.com',
+    userId: 'krishna',
     passwordHash: ownerHash,
   });
 

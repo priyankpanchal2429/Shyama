@@ -18,7 +18,8 @@ export function toAdminDto(doc: HydratedAdminDocument): AdminDto {
   return {
     id: doc._id.toString(),
     fullName: doc.fullName,
-    email: doc.email,
+    userId: doc.userId,
+    ...(doc.email ? { email: doc.email } : {}),
     role: doc.role,
     permissions: [...doc.permissions],
     isActive: doc.isActive,

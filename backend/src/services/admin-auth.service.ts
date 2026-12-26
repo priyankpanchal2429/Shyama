@@ -30,11 +30,12 @@ export class AdminAuthService {
   ) {}
 
   async login(input: AdminLoginInput): Promise<AdminAuthSessionResult> {
-    const admin = await AdminModel.findOne({ email: input.email.trim().toLowerCase() }).select(
-      '+passwordHash'
-    );
+    const normalizedIdentifier = input.userId.trim().toLowerCase();
+    const admin = await AdminModel.findOne({
+      $or: [{ userId: normalizedIdentifier }, { email: normalizedIdentifier }],
+    }).select('+passwordHash');
     if (!admin) {
-      throw AppError.unauthorized('Invalid email or password');
+      throw AppError.unauthorized('Invalid User ID or password');
     }
 
     if (!admin.isActive) {
@@ -50,7 +51,7 @@ export class AdminAuthService {
       admin.passwordHash
     );
     if (!passwordMatches) {
-      throw AppError.unauthorized('Invalid email or password');
+      throw AppError.unauthorized('Invalid User ID or password');
     }
 
     admin.lastLoginAt = new Date();
@@ -76,7 +77,7 @@ export class AdminAuthService {
     const filter: Record<string, unknown> = {};
     if (params.search) {
       const safeRegex = new RegExp(escapeRegex(params.search), 'i');
-      filter.$or = [{ fullName: safeRegex }, { email: safeRegex }];
+      filter.$or = [{ fullName: safeRegex }, { userId: safeRegex }, { email: safeRegex }];
     }
 
     const skip = (params.page - 1) * params.limit;
@@ -96,10 +97,15 @@ export class AdminAuthService {
       throw AppError.forbidden('Only an Owner can create another Owner account');
     }
 
-    const normalizedEmail = input.email.trim().toLowerCase();
-    const existing = await AdminModel.findOne({ email: normalizedEmail }).lean();
+    const normalizedUserId = input.userId.trim().toLowerCase();
+    const normalizedEmail = input.email?.trim().toLowerCase() || undefined;
+    const duplicateFilter = normalizedEmail
+      ? { $or: [{ userId: normalizedUserId }, { email: normalizedEmail }] }
+      : { userId: normalizedUserId };
+
+    const existing = await AdminModel.findOne(duplicateFilter).lean();
     if (existing) {
-      throw AppError.conflict('An administrator with this email already exists');
+      throw AppError.conflict('An administrator with this User ID already exists');
     }
 
     const passwordHash = await this.passwordService.hashPassword(input.password);
@@ -109,7 +115,8 @@ export class AdminAuthService {
 
     const created = await AdminModel.create({
       fullName: input.fullName,
-      email: normalizedEmail,
+      userId: normalizedUserId,
+      ...(normalizedEmail ? { email: normalizedEmail } : {}),
       passwordHash,
       role: input.role,
       permissions: resolvedPermissions,

@@ -32,22 +32,24 @@ test('MongoDB schemas, unique indexes, and idempotent seeding work cleanly in me
 
     const firstSeed = await seedInitialDatabase({
       fullName: 'Shyama Owner',
-      email: 'owner@shyamanailsandjewels.com',
+      userId: 'krishna',
       passwordHash: '$2b$12$hashed_owner_placeholder_value',
     });
     assert.equal(firstSeed.settingsCreated, true);
     assert.equal(firstSeed.availabilityCreated, true);
     assert.equal(firstSeed.ownerAction, 'created');
+    assert.equal(firstSeed.ownerUserId, 'krishna');
 
     // Second run must be idempotent and never recreate or overwrite defaults
     const secondSeed = await seedInitialDatabase({
       fullName: 'Another Owner',
-      email: 'other@shyamanailsandjewels.com',
+      userId: 'other_owner',
       passwordHash: '$2b$12$another_hash',
     });
     assert.equal(secondSeed.settingsCreated, false);
     assert.equal(secondSeed.availabilityCreated, false);
     assert.equal(secondSeed.ownerAction, 'already_exists');
+    assert.equal(secondSeed.ownerUserId, 'krishna');
 
     // Verify phone uniqueness constraint on UserModel
     await UserModel.create({

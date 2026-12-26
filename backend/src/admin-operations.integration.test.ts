@@ -44,7 +44,7 @@ before(async () => {
   const pw = new PasswordService();
   await seedInitialDatabase({
     fullName: 'Shyama Owner',
-    email: 'owner@shyamanailsandjewels.com',
+    userId: 'krishna',
     passwordHash: await pw.hashPassword('OwnerPass#123'),
   });
 
@@ -112,7 +112,7 @@ before(async () => {
   const loginOwner = await app.inject({
     method: 'POST',
     url: '/api/v1/admin/auth/login',
-    payload: { email: 'owner@shyamanailsandjewels.com', password: 'OwnerPass#123' },
+    payload: { userId: 'krishna', password: 'OwnerPass#123' },
   });
   ownerCookie = pickCookie(loginOwner.headers['set-cookie'], 'shyama_admin_sid');
 
@@ -122,7 +122,7 @@ before(async () => {
     headers: { cookie: ownerCookie },
     payload: {
       fullName: 'Desk Staff',
-      email: 'desk@shyamanailsandjewels.com',
+      userId: 'desk_staff',
       password: 'Staff#Pass123',
       role: 'Staff',
     },
@@ -131,7 +131,7 @@ before(async () => {
   const loginStaff = await app.inject({
     method: 'POST',
     url: '/api/v1/admin/auth/login',
-    payload: { email: 'desk@shyamanailsandjewels.com', password: 'Staff#Pass123' },
+    payload: { userId: 'desk_staff', password: 'Staff#Pass123' },
   });
   staffCookie = pickCookie(loginStaff.headers['set-cookie'], 'shyama_admin_sid');
 

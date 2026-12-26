@@ -78,7 +78,8 @@ export interface UserDto {
 export interface AdminDto {
   id: string;
   fullName: string;
-  email: string;
+  userId: string;
+  email?: string;
   role: AdminRole;
   permissions: AdminPermission[];
   isActive: boolean;

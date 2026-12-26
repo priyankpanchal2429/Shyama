@@ -12,7 +12,8 @@ export interface CustomerAuthContext {
 
 export interface AdminAuthContext {
   id: string;
-  email: string;
+  userId: string;
+  email?: string;
   role: AdminRole;
   permissions: AdminPermission[];
 }
@@ -68,7 +69,8 @@ export function createAuthMiddleware(env: AppEnv, tokenService: TokenService) {
 
     request.adminAuth = {
       id: admin._id.toString(),
-      email: admin.email,
+      userId: admin.userId,
+      ...(admin.email ? { email: admin.email } : {}),
       role: admin.role,
       permissions: [...admin.permissions],
     };

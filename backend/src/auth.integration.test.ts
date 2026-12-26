@@ -42,7 +42,7 @@ before(async () => {
   const passwordHash = await new PasswordService().hashPassword('OwnerPass#123');
   await seedInitialDatabase({
     fullName: 'Shyama Owner',
-    email: 'owner@shyamanailsandjewels.com',
+    userId: 'krishna',
     passwordHash,
   });
 });
@@ -196,7 +196,7 @@ test('Admin login, RBAC enforcement, session isolation, and last-Owner safeguard
   const ownerLogin = await app.inject({
     method: 'POST',
     url: '/api/v1/admin/auth/login',
-    payload: { email: 'owner@shyamanailsandjewels.com', password: 'OwnerPass#123' },
+    payload: { userId: 'krishna', password: 'OwnerPass#123' },
   });
   assert.equal(ownerLogin.statusCode, 200);
   const ownerId = ownerLogin.json().data.admin.id as string;
@@ -226,7 +226,7 @@ test('Admin login, RBAC enforcement, session isolation, and last-Owner safeguard
     headers: { cookie: ownerCookie },
     payload: {
       fullName: 'Studio Staff',
-      email: 'staff@shyamanailsandjewels.com',
+      userId: 'studio_staff',
       password: 'Staff#Password1',
       role: 'Staff',
     },
@@ -237,7 +237,7 @@ test('Admin login, RBAC enforcement, session isolation, and last-Owner safeguard
   const staffLogin = await app.inject({
     method: 'POST',
     url: '/api/v1/admin/auth/login',
-    payload: { email: 'staff@shyamanailsandjewels.com', password: 'Staff#Password1' },
+    payload: { userId: 'studio_staff', password: 'Staff#Password1' },
   });
   assert.equal(staffLogin.statusCode, 200);
   const staffCookie = extractCookie(staffLogin.headers['set-cookie'], 'shyama_admin_sid');
@@ -260,7 +260,7 @@ test('Admin login enforces route-level rate limiting', async () => {
     const res = await app.inject({
       method: 'POST',
       url: '/api/v1/admin/auth/login',
-      payload: { email: 'owner@shyamanailsandjewels.com', password: 'Wrong#Password1' },
+      payload: { userId: 'krishna', password: 'Wrong#Password1' },
     });
     assert.equal(res.statusCode, 401);
   }
@@ -268,7 +268,7 @@ test('Admin login enforces route-level rate limiting', async () => {
   const rateLimited = await app.inject({
     method: 'POST',
     url: '/api/v1/admin/auth/login',
-    payload: { email: 'owner@shyamanailsandjewels.com', password: 'Wrong#Password1' },
+    payload: { userId: 'krishna', password: 'Wrong#Password1' },
   });
   assert.equal(rateLimited.statusCode, 429);
   assert.equal(rateLimited.json().error.code, 'RATE_LIMITED');

@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { ADMIN_PERMISSIONS, ADMIN_ROLES, OTP_PURPOSES } from '../constants/domain';
-import { normalizePhoneNumber, parseDobToIso, passwordSchema } from './common';
+import {
+  adminUserIdSchema,
+  normalizePhoneNumber,
+  parseDobToIso,
+  passwordSchema,
+} from './common';
 
 export function buildPhoneSchema(allowInternational = false) {
   return z
@@ -79,7 +84,7 @@ export const forgotPasswordResetSchema = z.object({
 });
 
 export const adminLoginSchema = z.object({
-  email: z.string().trim().toLowerCase().email('Enter a valid admin email address'),
+  userId: z.string().trim().toLowerCase().min(1, 'User ID is required').max(64),
   password: z.string().min(1, 'Password is required').max(128),
 });
 
@@ -108,7 +113,8 @@ export const adminCreateSchema = z.object({
     .trim()
     .min(2, 'Full name must be at least 2 characters')
     .max(100, 'Full name must not exceed 100 characters'),
-  email: z.string().trim().toLowerCase().email('Enter a valid admin email address'),
+  userId: adminUserIdSchema,
+  email: z.string().trim().toLowerCase().email('Enter a valid admin email address').optional(),
   password: passwordSchema,
   role: z.enum(ADMIN_ROLES),
   permissions: z.array(z.enum(ADMIN_PERMISSIONS)).optional(),

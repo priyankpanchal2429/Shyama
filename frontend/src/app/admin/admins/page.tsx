@@ -21,7 +21,7 @@ export default function AdminsModulePage() {
   const [admins, setAdmins] = useState<AdminDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [fullName, setFullName] = useState('');
-  const [email, setEmail] = useState('');
+  const [userId, setUserId] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<AdminRole>('Staff');
   const [permissions, setPermissions] = useState<AdminPermission[]>([
@@ -54,13 +54,19 @@ export default function AdminsModulePage() {
   const handleCreate = async (e: FormEvent) => {
     e.preventDefault();
     setErrorMsg(null);
-    const res = await createAdminUser({ fullName, email, password, role, permissions });
+    const res = await createAdminUser({
+      fullName,
+      userId: userId.trim().toLowerCase(),
+      password,
+      role,
+      permissions,
+    });
     if (!res.ok) {
       setErrorMsg(res.details?.[0]?.message ?? res.message);
       return;
     }
     setFullName('');
-    setEmail('');
+    setUserId('');
     setPassword('');
     handleRoleChange('Staff');
     void load();
@@ -114,12 +120,15 @@ export default function AdminsModulePage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="block text-caption-1-medium">Email</label>
+              <label className="block text-caption-1-medium">User ID</label>
               <input
-                type="email"
+                type="text"
                 required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="e.g. salon_staff"
+                value={userId}
+                onChange={(e) => setUserId(e.target.value)}
                 className="h-10 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular"
               />
             </div>
@@ -203,7 +212,7 @@ export default function AdminsModulePage() {
                       </span>
                     </div>
                     <p className="text-caption-1-regular text-text-secondary">
-                      {item.email} · {item.permissions.length} permissions
+                      {item.userId} · {item.permissions.length} permissions
                     </p>
                   </div>
                 </div>

@@ -3,15 +3,17 @@ import { AdminModel, AvailabilityRuleModel, SettingsModel } from './models';
 
 export interface InitialOwnerInput {
   fullName: string;
-  email: string;
+  userId: string;
+  email?: string;
   passwordHash: string;
+  syncExistingOwner?: boolean;
 }
 
 export interface SeedResult {
   settingsCreated: boolean;
   availabilityCreated: boolean;
-  ownerAction: 'created' | 'already_exists';
-  ownerEmail: string;
+  ownerAction: 'created' | 'updated' | 'already_exists';
+  ownerUserId: string;
 }
 
 /**
@@ -67,29 +69,49 @@ export async function ensureSingletonDefaults(): Promise<{
 }
 
 /**
- * Bootstraps initial Owner account idempotently. Never resets an existing Owner
- * so manual password changes in production are preserved across re-runs.
+ * Bootstraps initial Owner account idempotently. Preserves existing Owners unless
+ * `userId` is missing (legacy migration) or `syncExistingOwner` is explicitly enabled.
  */
 export async function seedInitialDatabase(owner: InitialOwnerInput): Promise<SeedResult> {
   const { settingsCreated, availabilityCreated } = await ensureSingletonDefaults();
-  const normalizedEmail = owner.email.trim().toLowerCase();
+  const normalizedUserId = owner.userId.trim().toLowerCase();
+  const normalizedEmail = owner.email?.trim().toLowerCase() || undefined;
 
   const existingOwner = await AdminModel.findOne({
-    $or: [{ email: normalizedEmail }, { role: 'Owner' }],
-  }).lean();
+    $or: [{ userId: normalizedUserId }, { role: 'Owner' }],
+  });
 
   if (existingOwner) {
+    let updated = false;
+    if (!existingOwner.userId) {
+      existingOwner.userId = normalizedUserId;
+      updated = true;
+    }
+    if (owner.syncExistingOwner) {
+      existingOwner.fullName = owner.fullName.trim();
+      existingOwner.userId = normalizedUserId;
+      existingOwner.passwordHash = owner.passwordHash;
+      if (normalizedEmail) {
+        existingOwner.email = normalizedEmail;
+      }
+      updated = true;
+    }
+    if (updated) {
+      await existingOwner.save();
+    }
+
     return {
       settingsCreated,
       availabilityCreated,
-      ownerAction: 'already_exists',
-      ownerEmail: existingOwner.email,
+      ownerAction: updated ? 'updated' : 'already_exists',
+      ownerUserId: existingOwner.userId,
     };
   }
 
   await AdminModel.create({
     fullName: owner.fullName.trim(),
-    email: normalizedEmail,
+    userId: normalizedUserId,
+    ...(normalizedEmail ? { email: normalizedEmail } : {}),
     passwordHash: owner.passwordHash,
     role: 'Owner',
     permissions: [...DEFAULT_ROLE_PERMISSIONS.Owner],
@@ -100,6 +122,6 @@ export async function seedInitialDatabase(owner: InitialOwnerInput): Promise<See
     settingsCreated,
     availabilityCreated,
     ownerAction: 'created',
-    ownerEmail: normalizedEmail,
+    ownerUserId: normalizedUserId,
   };
 }

@@ -8,7 +8,8 @@ import {
 
 export interface AdminDocument {
   fullName: string;
-  email: string;
+  userId: string;
+  email?: string;
   passwordHash: string;
   role: AdminRole;
   permissions: AdminPermission[];
@@ -29,12 +30,22 @@ const adminSchema = new Schema<AdminDocument>(
       minlength: 2,
       maxlength: 100,
     },
-    email: {
+    userId: {
       type: String,
       required: true,
       trim: true,
       lowercase: true,
       unique: true,
+      minlength: 3,
+      maxlength: 40,
+    },
+    email: {
+      type: String,
+      required: false,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
     },
     passwordHash: {
       type: String,
