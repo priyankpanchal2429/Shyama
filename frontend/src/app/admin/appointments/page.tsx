@@ -8,6 +8,7 @@ import {
   RiTimeLine,
 } from '@remixicon/react';
 import { useAdminSession } from '@/components/admin/AdminAuthContext';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import {
   fetchAdminAppointments,
   fetchAdminAvailabilityRules,
@@ -28,8 +29,9 @@ const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 export default function AppointmentsModulePage() {
   const { hasPermission } = useAdminSession();
-  const canManage = hasPermission('appointments:manage');
-  const canEditHours = hasPermission('settings:manage');
+  const isOnline = useOnlineStatus();
+  const canManage = hasPermission('appointments:manage') && isOnline;
+  const canEditHours = hasPermission('settings:manage') && isOnline;
 
   const [appointments, setAppointments] = useState<AdminAppointmentRowDto[]>([]);
   const [availability, setAvailability] = useState<AvailabilityRuleDto | null>(null);

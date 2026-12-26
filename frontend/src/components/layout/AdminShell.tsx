@@ -36,6 +36,7 @@ import {
 import { SearchField } from '@/components/base/search-field/search-field';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PageTransition } from '@/components/motion/PageTransition';
+import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { NavButton } from '@/components/ui/NavButton';
 import { fetchAdminMe, logoutAdmin } from '@/lib/admin-api';
 import type { AdminDto, AdminPermission } from '@shyama/shared';
@@ -406,6 +407,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </div>
           </header>
 
+          <OfflineBanner scope="admin" />
           <main className="safe-bottom-pad flex-1 px-4 py-2 sm:px-6 lg:px-2 lg:py-1">
             <PageTransition>{children}</PageTransition>
           </main>

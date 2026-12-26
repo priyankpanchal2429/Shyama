@@ -5,7 +5,9 @@ import { BRAND_COLORS, BRAND_METADATA } from '@shyama/shared';
 export const dynamic = 'force-dynamic';
 
 export function GET(request: NextRequest) {
-  const isSubdomainAdmin = request.headers.get('x-shyama-host-mode') === 'admin';
+  const host = (request.headers.get('host') ?? '').toLowerCase();
+  const isSubdomainAdmin =
+    request.headers.get('x-shyama-host-mode') === 'admin' || host.startsWith('admin.');
   const baseScope = isSubdomainAdmin ? '/' : '/admin';
 
   return NextResponse.json(

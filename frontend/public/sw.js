@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-customer-v1';
+const CACHE_NAME = 'shyama-customer-v2';
 const OFFLINE_URL = '/offline';
 
 const PUBLIC_SHELL_ASSETS = [
@@ -6,10 +6,14 @@ const PUBLIC_SHELL_ASSETS = [
   '/nail-studio',
   '/jewellery',
   '/pop-ups',
+  '/gallery',
   '/offline',
   '/brand/logo-placeholder.svg',
   '/brand/customer/icon-192.png',
   '/brand/customer/icon-512.png',
+  '/images/offers/jewellery-offer.jpg',
+  '/images/offers/nail-studio-offer.jpg',
+  '/images/offers/popup-offer.jpg',
 ];
 
 const BYPASS_PREFIXES = ['/api/', '/account', '/admin'];
@@ -45,7 +49,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Never intercept or cache API calls, private customer routes, or Admin PWA routes
+  // Strictly bypass API calls, private customer routes, and Admin PWA paths
   if (BYPASS_PREFIXES.some((prefix) => url.pathname.startsWith(prefix))) {
     return;
   }
@@ -68,7 +72,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname.startsWith('/brand/customer/')) {
+  if (
+    url.pathname.startsWith('/_next/static/') ||
+    url.pathname.startsWith('/brand/customer/') ||
+    url.pathname.startsWith('/images/offers/')
+  ) {
     event.respondWith(
       caches.match(request).then(
         (cached) =>

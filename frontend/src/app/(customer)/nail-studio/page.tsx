@@ -18,6 +18,7 @@ import {
   fetchNailPortfolio,
   fetchNailServices,
 } from '@/lib/public-api';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import {
   formatCurrency,
   type AvailableTimeSlotDto,
@@ -32,6 +33,7 @@ function getTodayIstYyyyMmDd(): string {
 
 function NailStudioContent() {
   const router = useRouter();
+  const isOnline = useOnlineStatus();
   const searchParams = useSearchParams();
   const preselectedServiceId = searchParams.get('service');
 
@@ -498,12 +500,18 @@ function NailStudioContent() {
               <div className="border-t border-separator-border pt-4">
                 <button
                   type="button"
-                  disabled={!activeService || submittingBooking}
+                  disabled={!activeService || submittingBooking || !isOnline}
                   onClick={() => void handleBookAppointment()}
                   className="inline-flex h-11 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-5 text-body-medium text-brand-forest-ink transition-opacity hover:opacity-95 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <RiCalendarCheckLine className="size-4" aria-hidden="true" />
-                  <span>{submittingBooking ? 'Submitting...' : 'Book Appointment'}</span>
+                  <span>
+                    {!isOnline
+                      ? 'Reconnect to Book'
+                      : submittingBooking
+                        ? 'Submitting...'
+                        : 'Book Appointment'}
+                  </span>
                 </button>
                 <p className="mt-2.5 text-center text-caption-1-regular text-text-tertiary">
                   Starts as Pending until approved by the studio.

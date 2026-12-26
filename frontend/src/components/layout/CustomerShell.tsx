@@ -14,6 +14,7 @@ import {
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PageTransition } from '@/components/motion/PageTransition';
+import { OfflineBanner } from '@/components/pwa/OfflineBanner';
 import { NavButton } from '@/components/ui/NavButton';
 import { cx } from '@/utils/cx';
 
@@ -99,6 +100,7 @@ export function CustomerShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
+      <OfflineBanner scope="customer" />
       <main className="pb-safe-nav flex-1 md:pb-16">
         <PageTransition>{children}</PageTransition>
       </main>

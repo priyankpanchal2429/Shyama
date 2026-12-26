@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-admin-v1';
+const CACHE_NAME = 'shyama-admin-v2';
 const OFFLINE_URL = '/admin/offline';
 
 // Admin SW caches ONLY static shell/brand assets and the offline notice.
@@ -46,7 +46,12 @@ self.addEventListener('fetch', (event) => {
   }
 
   if (request.mode === 'navigate') {
-    event.respondWith(fetch(request).catch(async () => caches.match(OFFLINE_URL)));
+    event.respondWith(
+      fetch(request).catch(async () => {
+        const offlineFallback = await caches.match(OFFLINE_URL);
+        return offlineFallback || Response.error();
+      })
+    );
     return;
   }
 

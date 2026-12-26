@@ -32,7 +32,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <ServiceWorkerRegistrar swUrl="/admin/sw.js" scope="/admin" />
+      <ServiceWorkerRegistrar swUrl="/admin/sw.js" scope="/admin" useRootScopeOnAdminSubdomain />
       <AdminShell>{children}</AdminShell>
     </>
   );

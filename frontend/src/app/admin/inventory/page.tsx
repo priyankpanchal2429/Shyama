@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { RiArrowLeftRightLine, RiAlertLine, RiBox3Line } from '@remixicon/react';
 import { useAdminSession } from '@/components/admin/AdminAuthContext';
+import { useOnlineStatus } from '@/hooks/use-online-status';
 import {
   adjustAdminInventory,
   allocateAdminInventory,
@@ -21,7 +22,8 @@ import { cx } from '@/utils/cx';
 
 export default function InventoryModulePage() {
   const { hasPermission } = useAdminSession();
-  const canAdjust = hasPermission('inventory:adjust');
+  const isOnline = useOnlineStatus();
+  const canAdjust = hasPermission('inventory:adjust') && isOnline;
 
   const [rows, setRows] = useState<AdminInventoryRowDto[]>([]);
   const [events, setEvents] = useState<PopUpEventDto[]>([]);

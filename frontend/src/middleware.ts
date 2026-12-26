@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
 import { NextResponse } from 'next/server';
 
-const SKIP_PREFIXES = ['/api/', '/_next/', '/brand/', '/admin'];
+const SKIP_PREFIXES = ['/api/', '/_next/', '/brand/', '/images/', '/admin'];
 
 /**
  * Supports running both Customer and Admin PWAs from one unified Next.js deployment:
