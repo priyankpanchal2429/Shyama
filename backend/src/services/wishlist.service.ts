@@ -1,27 +1,31 @@
-import { ProductModel, WishlistModel } from '@shyama/database';
+import { ProductModel, UserModel } from '@shyama/database';
 import type { WishlistItemDto } from '@shyama/shared';
 import { AppError } from '../errors/app-error';
 import type { PublicCatalogService } from './public-catalog.service';
 
 /**
- * Manages customer-isolated jewellery wishlists.
+ * Manages customer-isolated jewellery wishlists stored directly on the User document.
  */
 export class WishlistService {
   constructor(private readonly publicCatalogService: PublicCatalogService) {}
 
   async listWishlist(customerId: string): Promise<WishlistItemDto[]> {
-    const docs = await WishlistModel.find({ customerId }).sort({ createdAt: -1 }).lean();
-    const productIds = docs.map((d) => d.productId.toString());
-    const productMap = await this.publicCatalogService.getProductsByIds(productIds);
+    const user = await UserModel.findById(customerId).select('wishlistProductIds createdAt').lean();
+    const productIds = (user?.wishlistProductIds ?? []).map((id) => id.toString());
+    if (productIds.length === 0) return [];
 
-    return docs
-      .filter((doc) => productMap.has(doc.productId.toString()))
-      .map((doc) => ({
-        id: doc._id.toString(),
-        customerId: doc.customerId.toString(),
-        productId: doc.productId.toString(),
-        createdAt: doc.createdAt.toISOString(),
-        product: productMap.get(doc.productId.toString()),
+    const productMap = await this.publicCatalogService.getProductsByIds(productIds);
+    const createdIso = user?.createdAt ? user.createdAt.toISOString() : new Date().toISOString();
+
+    return [...productIds]
+      .reverse()
+      .filter((productId) => productMap.has(productId))
+      .map((productId) => ({
+        id: `${customerId}:${productId}`,
+        customerId,
+        productId,
+        createdAt: createdIso,
+        product: productMap.get(productId),
       }));
   }
 
@@ -35,23 +39,25 @@ export class WishlistService {
       throw AppError.notFound('Jewellery product not found');
     }
 
-    const saved = await WishlistModel.findOneAndUpdate(
-      { customerId, productId },
-      { $setOnInsert: { customerId, productId } },
-      { upsert: true, returnDocument: 'after' }
+    await UserModel.updateOne(
+      { _id: customerId },
+      { $addToSet: { wishlistProductIds: productId } }
     );
 
     const productMap = await this.publicCatalogService.getProductsByIds([productId]);
     return {
-      id: saved._id.toString(),
-      customerId: saved.customerId.toString(),
-      productId: saved.productId.toString(),
-      createdAt: saved.createdAt.toISOString(),
+      id: `${customerId}:${productId}`,
+      customerId,
+      productId,
+      createdAt: new Date().toISOString(),
       product: productMap.get(productId),
     };
   }
 
   async removeItem(customerId: string, productId: string): Promise<void> {
-    await WishlistModel.deleteOne({ customerId, productId });
+    await UserModel.updateOne(
+      { _id: customerId },
+      { $pull: { wishlistProductIds: productId } }
+    );
   }
 }

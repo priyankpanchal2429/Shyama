@@ -1,11 +1,5 @@
-import {
-  AdminModel,
-  InventoryModel,
-  PopUpEventModel,
-  ProductModel,
-  StockMovementModel,
-  withOptionalTransaction,
-} from '@shyama/database';
+import { Types } from 'mongoose';
+import { AdminModel, PopUpEventModel, ProductModel } from '@shyama/database';
 import type {
   AdminInventoryAdjustInput,
   AdminInventoryAllocateInput,
@@ -20,7 +14,7 @@ import type { SettingsService } from './settings.service';
 
 /**
  * Handles concurrency-safe variant inventory adjustments, pop-up event allocations,
- * low-stock detection, and immutable StockMovement audit records.
+ * low-stock detection, and stock movement logs directly on Product documents.
  */
 export class AdminInventoryService {
   constructor(private readonly settingsService: SettingsService) {}
@@ -29,46 +23,62 @@ export class AdminInventoryService {
     lowStockOnly?: boolean;
     locationType?: InventoryLocationType;
   }): Promise<AdminInventoryRowDto[]> {
-    const filter: Record<string, unknown> = {};
-    if (params.locationType) {
-      filter.locationType = params.locationType;
-    }
-    if (params.lowStockOnly) {
-      filter.$expr = { $lte: ['$quantity', '$lowStockThreshold'] };
-    }
-
-    const docs = await InventoryModel.find(filter).sort({ quantity: 1, updatedAt: -1 }).lean();
-    if (docs.length === 0) return [];
-
-    const productIds = Array.from(new Set(docs.map((d) => d.productId.toString())));
-    const products = await ProductModel.find({ _id: { $in: productIds }, isArchived: false }).lean();
-    const productMap = new Map(products.map((p) => [p._id.toString(), p]));
+    const products = await ProductModel.find({ isArchived: false })
+      .sort({ updatedAt: -1 })
+      .lean();
 
     const rows: AdminInventoryRowDto[] = [];
-    for (const inv of docs) {
-      const prod = productMap.get(inv.productId.toString());
-      if (!prod) continue;
-      const variant = prod.variants.find((v) => v._id.toString() === inv.variantId.toString());
-      if (!variant) continue;
+    for (const prod of products) {
+      for (const variant of prod.variants) {
+        if (!params.locationType || params.locationType === 'studio') {
+          const isLowStock = variant.studioQuantity <= variant.lowStockThreshold;
+          if (!params.lowStockOnly || isLowStock) {
+            rows.push({
+              id: `${prod._id.toString()}:${variant._id.toString()}:studio:main-studio`,
+              productId: prod._id.toString(),
+              variantId: variant._id.toString(),
+              locationType: 'studio',
+              locationId: 'main-studio',
+              quantity: variant.studioQuantity,
+              lowStockThreshold: variant.lowStockThreshold,
+              updatedAt: prod.updatedAt.toISOString(),
+              productName: prod.name,
+              productSlug: prod.slug,
+              sku: variant.sku,
+              variantLabel: variant.label,
+              priceInr: variant.salePriceInr ?? variant.priceInr,
+              isLowStock,
+            });
+          }
+        }
 
-      rows.push({
-        id: inv._id.toString(),
-        productId: inv.productId.toString(),
-        variantId: inv.variantId.toString(),
-        locationType: inv.locationType,
-        locationId: inv.locationId,
-        quantity: inv.quantity,
-        lowStockThreshold: inv.lowStockThreshold,
-        updatedAt: inv.updatedAt.toISOString(),
-        productName: prod.name,
-        productSlug: prod.slug,
-        sku: variant.sku,
-        variantLabel: variant.label,
-        priceInr: variant.salePriceInr ?? variant.priceInr,
-        isLowStock: inv.quantity <= inv.lowStockThreshold,
-      });
+        if (!params.locationType || params.locationType === 'event') {
+          for (const alloc of variant.eventAllocations ?? []) {
+            const isLowStock = alloc.quantity <= alloc.lowStockThreshold;
+            if (!params.lowStockOnly || isLowStock) {
+              rows.push({
+                id: `${prod._id.toString()}:${variant._id.toString()}:event:${alloc.eventId}`,
+                productId: prod._id.toString(),
+                variantId: variant._id.toString(),
+                locationType: 'event',
+                locationId: alloc.eventId,
+                quantity: alloc.quantity,
+                lowStockThreshold: alloc.lowStockThreshold,
+                updatedAt: (alloc.updatedAt ?? prod.updatedAt).toISOString(),
+                productName: prod.name,
+                productSlug: prod.slug,
+                sku: variant.sku,
+                variantLabel: variant.label,
+                priceInr: variant.salePriceInr ?? variant.priceInr,
+                isLowStock,
+              });
+            }
+          }
+        }
+      }
     }
 
+    rows.sort((a, b) => a.quantity - b.quantity);
     return rows;
   }
 
@@ -79,48 +89,68 @@ export class AdminInventoryService {
   }): Promise<{ items: AdminStockMovementRowDto[]; meta: PaginationMeta }> {
     const filter: Record<string, unknown> = {};
     if (params.productId) {
-      filter.productId = params.productId;
+      filter._id = params.productId;
     }
 
+    const products = await ProductModel.find(filter)
+      .select('name variants._id variants.sku variants.label stockMovements')
+      .lean();
+
+    const flattened: Array<{
+      productId: string;
+      productName: string;
+      sku?: string;
+      variantLabel?: string;
+      mov: NonNullable<(typeof products)[number]['stockMovements']>[number];
+    }> = [];
+
+    for (const prod of products) {
+      for (const mov of prod.stockMovements ?? []) {
+        const variant = prod.variants.find(
+          (v) => v._id.toString() === mov.variantId.toString()
+        );
+        flattened.push({
+          productId: prod._id.toString(),
+          productName: prod.name,
+          sku: variant?.sku,
+          variantLabel: variant?.label,
+          mov,
+        });
+      }
+    }
+
+    flattened.sort(
+      (a, b) => new Date(b.mov.createdAt).getTime() - new Date(a.mov.createdAt).getTime()
+    );
+
+    const total = flattened.length;
     const skip = (params.page - 1) * params.limit;
-    const [docs, total] = await Promise.all([
-      StockMovementModel.find(filter).sort({ createdAt: -1 }).skip(skip).limit(params.limit).lean(),
-      StockMovementModel.countDocuments(filter),
-    ]);
+    const pageSlice = flattened.slice(skip, skip + params.limit);
 
-    const productIds = Array.from(new Set(docs.map((d) => d.productId.toString())));
-    const adminIds = Array.from(new Set(docs.map((d) => d.adminId.toString())));
-    const [products, admins] = await Promise.all([
-      productIds.length > 0 ? ProductModel.find({ _id: { $in: productIds } }).lean() : [],
-      adminIds.length > 0 ? AdminModel.find({ _id: { $in: adminIds } }).lean() : [],
-    ]);
-
-    const productMap = new Map(products.map((p) => [p._id.toString(), p]));
+    const adminIds = Array.from(new Set(pageSlice.map((entry) => entry.mov.adminId.toString())));
+    const admins =
+      adminIds.length > 0 ? await AdminModel.find({ _id: { $in: adminIds } }).lean() : [];
     const adminMap = new Map(admins.map((a) => [a._id.toString(), a.fullName]));
 
     return {
-      items: docs.map((doc) => {
-        const prod = productMap.get(doc.productId.toString());
-        const variant = prod?.variants.find((v) => v._id.toString() === doc.variantId.toString());
-        return {
-          id: doc._id.toString(),
-          productId: doc.productId.toString(),
-          variantId: doc.variantId.toString(),
-          locationType: doc.locationType,
-          locationId: doc.locationId,
-          previousQuantity: doc.previousQuantity,
-          quantityChanged: doc.quantityChanged,
-          newQuantity: doc.newQuantity,
-          movementType: doc.movementType,
-          reason: doc.reason,
-          adminId: doc.adminId.toString(),
-          createdAt: doc.createdAt.toISOString(),
-          productName: prod?.name,
-          sku: variant?.sku,
-          variantLabel: variant?.label,
-          adminName: adminMap.get(doc.adminId.toString()),
-        };
-      }),
+      items: pageSlice.map(({ productId, productName, sku, variantLabel, mov }) => ({
+        id: mov._id.toString(),
+        productId,
+        variantId: mov.variantId.toString(),
+        locationType: mov.locationType,
+        locationId: mov.locationId,
+        previousQuantity: mov.previousQuantity,
+        quantityChanged: mov.quantityChanged,
+        newQuantity: mov.newQuantity,
+        movementType: mov.movementType,
+        reason: mov.reason,
+        adminId: mov.adminId.toString(),
+        createdAt: new Date(mov.createdAt).toISOString(),
+        productName,
+        sku,
+        variantLabel,
+        adminName: adminMap.get(mov.adminId.toString()),
+      })),
       meta: buildPaginationMeta(params.page, params.limit, total),
     };
   }
@@ -141,47 +171,31 @@ export class AdminInventoryService {
     const { allowNegativeInventory } = await this.settingsService.getEffectiveSettings();
     const negativePermitted = allowNegativeInventory && actingAdmin.canAllowNegative;
 
-    const result = await withOptionalTransaction(async (session) => {
-      const baseKey = {
-        productId: product._id,
-        variantId: variant._id,
-        locationType: input.locationType,
-        locationId: input.locationId,
-      };
-
-      // Ensure baseline row exists if adjusting an uninitialized location cleanly
-      if (input.quantityDelta > 0 || negativePermitted) {
-        await InventoryModel.updateOne(
-          baseKey,
-          {
-            $setOnInsert: {
-              ...baseKey,
-              quantity: 0,
-              lowStockThreshold: input.lowStockThreshold ?? 5,
-            },
-          },
-          { upsert: true, session: session ?? undefined }
-        );
-      }
-
-      const atomicFilter: Record<string, unknown> = { ...baseKey };
+    if (input.locationType === 'studio') {
+      const elemMatch: Record<string, unknown> = { _id: variant._id };
       if (input.quantityDelta < 0 && !negativePermitted) {
-        atomicFilter.quantity = { $gte: Math.abs(input.quantityDelta) };
+        elemMatch.studioQuantity = { $gte: Math.abs(input.quantityDelta) };
       }
 
-      const updateOps: Record<string, unknown> = {
-        $inc: { quantity: input.quantityDelta },
-      };
+      const setFields: Record<string, unknown> = {};
       if (input.lowStockThreshold !== undefined) {
-        updateOps.$set = { lowStockThreshold: input.lowStockThreshold };
+        setFields['variants.$.lowStockThreshold'] = input.lowStockThreshold;
       }
 
-      const updated = await InventoryModel.findOneAndUpdate(atomicFilter, updateOps, {
-        returnDocument: 'after',
-        session: session ?? undefined,
-      });
+      const updatedDoc = await ProductModel.findOneAndUpdate(
+        {
+          _id: product._id,
+          isArchived: false,
+          variants: { $elemMatch: elemMatch },
+        },
+        {
+          $inc: { 'variants.$.studioQuantity': input.quantityDelta },
+          ...(Object.keys(setFields).length > 0 ? { $set: setFields } : {}),
+        },
+        { returnDocument: 'after' }
+      );
 
-      if (!updated) {
+      if (!updatedDoc) {
         throw new AppError({
           statusCode: 409,
           code: 'INSUFFICIENT_STOCK',
@@ -189,45 +203,130 @@ export class AdminInventoryService {
         });
       }
 
-      const newQuantity = updated.quantity;
+      const updatedVariant = updatedDoc.variants.find(
+        (v) => v._id.toString() === variant._id.toString()
+      )!;
+      const newQuantity = updatedVariant.studioQuantity;
       const previousQuantity = newQuantity - input.quantityDelta;
 
-      await StockMovementModel.create(
-        [
-          {
-            productId: product._id,
-            variantId: variant._id,
-            locationType: input.locationType,
-            locationId: input.locationId,
-            previousQuantity,
-            quantityChanged: input.quantityDelta,
-            newQuantity,
-            movementType: input.movementType,
-            reason: input.reason,
-            adminId: actingAdmin.id,
+      await ProductModel.updateOne(
+        { _id: product._id },
+        {
+          $push: {
+            stockMovements: {
+              $each: [
+                {
+                  _id: new Types.ObjectId(),
+                  variantId: variant._id,
+                  locationType: 'studio',
+                  locationId: input.locationId,
+                  previousQuantity,
+                  quantityChanged: input.quantityDelta,
+                  newQuantity,
+                  movementType: input.movementType,
+                  reason: input.reason,
+                  adminId: new Types.ObjectId(actingAdmin.id),
+                  createdAt: new Date(),
+                },
+              ],
+              $slice: -200,
+            },
           },
-        ],
-        { session: session ?? undefined }
+        }
       );
 
-      return updated;
+      return {
+        id: `${product._id.toString()}:${variant._id.toString()}:studio:${input.locationId}`,
+        productId: product._id.toString(),
+        variantId: variant._id.toString(),
+        locationType: 'studio',
+        locationId: input.locationId,
+        quantity: newQuantity,
+        lowStockThreshold: updatedVariant.lowStockThreshold,
+        updatedAt: updatedDoc.updatedAt.toISOString(),
+        productName: product.name,
+        productSlug: product.slug,
+        sku: variant.sku,
+        variantLabel: variant.label,
+        priceInr: variant.salePriceInr ?? variant.priceInr,
+        isLowStock: newQuantity <= updatedVariant.lowStockThreshold,
+      };
+    }
+
+    // Event location adjustment on embedded eventAllocations
+    const prodDoc = await ProductModel.findOne({ _id: input.productId, isArchived: false });
+    if (!prodDoc) throw AppError.notFound('Product not found or archived');
+    const targetVariant = prodDoc.variants.find((v) => v._id.toString() === input.variantId);
+    if (!targetVariant) throw AppError.notFound('Product variant not found');
+
+    let alloc = targetVariant.eventAllocations.find((a) => a.eventId === input.locationId);
+    if (!alloc) {
+      if (input.quantityDelta < 0 && !negativePermitted) {
+        throw new AppError({
+          statusCode: 409,
+          code: 'INSUFFICIENT_STOCK',
+          message: 'Insufficient stock available for this adjustment (negative stock prevented)',
+        });
+      }
+      targetVariant.eventAllocations.push({
+        eventId: input.locationId,
+        quantity: 0,
+        lowStockThreshold: input.lowStockThreshold ?? 2,
+        updatedAt: new Date(),
+      });
+      alloc = targetVariant.eventAllocations[targetVariant.eventAllocations.length - 1]!;
+    }
+
+    const previousQuantity = alloc.quantity;
+    const newQuantity = previousQuantity + input.quantityDelta;
+    if (newQuantity < 0 && !negativePermitted) {
+      throw new AppError({
+        statusCode: 409,
+        code: 'INSUFFICIENT_STOCK',
+        message: 'Insufficient stock available for this adjustment (negative stock prevented)',
+      });
+    }
+
+    alloc.quantity = newQuantity;
+    if (input.lowStockThreshold !== undefined) {
+      alloc.lowStockThreshold = input.lowStockThreshold;
+    }
+    alloc.updatedAt = new Date();
+
+    prodDoc.stockMovements.push({
+      _id: new Types.ObjectId(),
+      variantId: targetVariant._id,
+      locationType: 'event',
+      locationId: input.locationId,
+      previousQuantity,
+      quantityChanged: input.quantityDelta,
+      newQuantity,
+      movementType: input.movementType,
+      reason: input.reason,
+      adminId: new Types.ObjectId(actingAdmin.id),
+      createdAt: new Date(),
     });
+    if (prodDoc.stockMovements.length > 200) {
+      prodDoc.stockMovements = prodDoc.stockMovements.slice(-200);
+    }
+
+    await prodDoc.save();
 
     return {
-      id: result._id.toString(),
-      productId: result.productId.toString(),
-      variantId: result.variantId.toString(),
-      locationType: result.locationType,
-      locationId: result.locationId,
-      quantity: result.quantity,
-      lowStockThreshold: result.lowStockThreshold,
-      updatedAt: result.updatedAt.toISOString(),
-      productName: product.name,
-      productSlug: product.slug,
-      sku: variant.sku,
-      variantLabel: variant.label,
-      priceInr: variant.salePriceInr ?? variant.priceInr,
-      isLowStock: result.quantity <= result.lowStockThreshold,
+      id: `${prodDoc._id.toString()}:${targetVariant._id.toString()}:event:${input.locationId}`,
+      productId: prodDoc._id.toString(),
+      variantId: targetVariant._id.toString(),
+      locationType: 'event',
+      locationId: input.locationId,
+      quantity: alloc.quantity,
+      lowStockThreshold: alloc.lowStockThreshold,
+      updatedAt: prodDoc.updatedAt.toISOString(),
+      productName: prodDoc.name,
+      productSlug: prodDoc.slug,
+      sku: targetVariant.sku,
+      variantLabel: targetVariant.label,
+      priceInr: targetVariant.salePriceInr ?? targetVariant.priceInr,
+      isLowStock: alloc.quantity <= alloc.lowStockThreshold,
     };
   }
 
@@ -245,77 +344,88 @@ export class AdminInventoryService {
     const variant = product.variants.find((v) => v._id.toString() === input.variantId);
     if (!variant) throw AppError.notFound('Product variant not found');
 
-    return withOptionalTransaction(async (session) => {
-      const studioFilter = {
-        productId: product._id,
+    const studioAfterDoc = await ProductModel.findOneAndUpdate(
+      {
+        _id: product._id,
+        isArchived: false,
+        variants: {
+          $elemMatch: {
+            _id: variant._id,
+            studioQuantity: { $gte: input.quantity },
+          },
+        },
+      },
+      { $inc: { 'variants.$.studioQuantity': -input.quantity } },
+      { returnDocument: 'after' }
+    );
+
+    if (!studioAfterDoc) {
+      throw new AppError({
+        statusCode: 409,
+        code: 'INSUFFICIENT_STOCK',
+        message: 'Insufficient studio stock to allocate to this pop-up event',
+      });
+    }
+
+    const updatedVariant = studioAfterDoc.variants.find(
+      (v) => v._id.toString() === variant._id.toString()
+    )!;
+    let eventAlloc = updatedVariant.eventAllocations.find(
+      (a) => a.eventId === event._id.toString()
+    );
+    const prevEventQty = eventAlloc?.quantity ?? 0;
+
+    if (!eventAlloc) {
+      updatedVariant.eventAllocations.push({
+        eventId: event._id.toString(),
+        quantity: input.quantity,
+        lowStockThreshold: 2,
+        updatedAt: new Date(),
+      });
+      eventAlloc = updatedVariant.eventAllocations[updatedVariant.eventAllocations.length - 1]!;
+    } else {
+      eventAlloc.quantity += input.quantity;
+      eventAlloc.updatedAt = new Date();
+    }
+
+    const now = new Date();
+    studioAfterDoc.stockMovements.push(
+      {
+        _id: new Types.ObjectId(),
         variantId: variant._id,
-        locationType: 'studio' as const,
+        locationType: 'studio',
         locationId: 'main-studio',
-        quantity: { $gte: input.quantity },
-      };
-
-      const studioAfter = await InventoryModel.findOneAndUpdate(
-        studioFilter,
-        { $inc: { quantity: -input.quantity } },
-        { returnDocument: 'after', session: session ?? undefined }
-      );
-
-      if (!studioAfter) {
-        throw new AppError({
-          statusCode: 409,
-          code: 'INSUFFICIENT_STOCK',
-          message: 'Insufficient studio stock to allocate to this pop-up event',
-        });
+        previousQuantity: updatedVariant.studioQuantity + input.quantity,
+        quantityChanged: -input.quantity,
+        newQuantity: updatedVariant.studioQuantity,
+        movementType: 'allocation_out',
+        reason: `Allocated to ${event.title}: ${input.reason}`,
+        adminId: new Types.ObjectId(adminId),
+        createdAt: now,
+      },
+      {
+        _id: new Types.ObjectId(),
+        variantId: variant._id,
+        locationType: 'event',
+        locationId: event._id.toString(),
+        previousQuantity: prevEventQty,
+        quantityChanged: input.quantity,
+        newQuantity: eventAlloc.quantity,
+        movementType: 'allocation_in',
+        reason: `Allocated from studio: ${input.reason}`,
+        adminId: new Types.ObjectId(adminId),
+        createdAt: now,
       }
+    );
+    if (studioAfterDoc.stockMovements.length > 200) {
+      studioAfterDoc.stockMovements = studioAfterDoc.stockMovements.slice(-200);
+    }
 
-      const eventAfter = await InventoryModel.findOneAndUpdate(
-        {
-          productId: product._id,
-          variantId: variant._id,
-          locationType: 'event',
-          locationId: event._id.toString(),
-        },
-        {
-          $inc: { quantity: input.quantity },
-          $setOnInsert: { lowStockThreshold: 2 },
-        },
-        { upsert: true, returnDocument: 'after', session: session ?? undefined }
-      );
+    await studioAfterDoc.save();
 
-      await StockMovementModel.create(
-        [
-          {
-            productId: product._id,
-            variantId: variant._id,
-            locationType: 'studio',
-            locationId: 'main-studio',
-            previousQuantity: studioAfter.quantity + input.quantity,
-            quantityChanged: -input.quantity,
-            newQuantity: studioAfter.quantity,
-            movementType: 'allocation_out',
-            reason: `Allocated to ${event.title}: ${input.reason}`,
-            adminId,
-          },
-          {
-            productId: product._id,
-            variantId: variant._id,
-            locationType: 'event',
-            locationId: event._id.toString(),
-            previousQuantity: eventAfter.quantity - input.quantity,
-            quantityChanged: input.quantity,
-            newQuantity: eventAfter.quantity,
-            movementType: 'allocation_in',
-            reason: `Allocated from studio: ${input.reason}`,
-            adminId,
-          },
-        ],
-        { session: session ?? undefined, ordered: true }
-      );
-
-      return {
-        studioQuantity: studioAfter.quantity,
-        eventQuantity: eventAfter.quantity,
-      };
-    });
+    return {
+      studioQuantity: updatedVariant.studioQuantity,
+      eventQuantity: eventAlloc.quantity,
+    };
   }
 }

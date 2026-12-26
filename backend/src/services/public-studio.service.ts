@@ -1,9 +1,4 @@
-import {
-  GalleryModel,
-  NailPortfolioModel,
-  NailServiceModel,
-  PopUpEventModel,
-} from '@shyama/database';
+import { NailModel, PopUpEventModel, StoreModel } from '@shyama/database';
 import type {
   GalleryItemDto,
   NailPortfolioItemDto,
@@ -25,7 +20,7 @@ export class PublicStudioService {
     items: NailServiceDto[];
     meta: PaginationMeta;
   }> {
-    const filter: Record<string, unknown> = { isPublished: true };
+    const filter: Record<string, unknown> = { kind: 'service', isPublished: true };
     if (query.category) {
       filter.category = query.category;
     }
@@ -39,18 +34,18 @@ export class PublicStudioService {
 
     const skip = (query.page - 1) * query.limit;
     const [docs, total] = await Promise.all([
-      NailServiceModel.find(filter).sort({ sortOrder: 1, name: 1 }).skip(skip).limit(query.limit).lean(),
-      NailServiceModel.countDocuments(filter),
+      NailModel.find(filter).sort({ sortOrder: 1, name: 1 }).skip(skip).limit(query.limit).lean(),
+      NailModel.countDocuments(filter),
     ]);
 
     return {
       items: docs.map((doc) => ({
         id: doc._id.toString(),
-        name: doc.name,
+        name: doc.name ?? 'Nail Service',
         category: doc.category,
-        description: doc.description,
-        priceInr: doc.priceInr,
-        durationMinutes: doc.durationMinutes,
+        description: doc.description ?? '',
+        priceInr: doc.priceInr ?? 0,
+        durationMinutes: doc.durationMinutes ?? 60,
         images: [...doc.images],
         isAvailable: doc.isAvailable,
         isPublished: doc.isPublished,
@@ -63,7 +58,7 @@ export class PublicStudioService {
     items: NailPortfolioItemDto[];
     meta: PaginationMeta;
   }> {
-    const filter: Record<string, unknown> = { isPublished: true };
+    const filter: Record<string, unknown> = { kind: 'portfolio', isPublished: true };
     if (query.category) {
       filter.category = query.category;
     }
@@ -74,16 +69,20 @@ export class PublicStudioService {
 
     const skip = (query.page - 1) * query.limit;
     const [docs, total] = await Promise.all([
-      NailPortfolioModel.find(filter).sort({ sortOrder: 1, createdAt: -1 }).skip(skip).limit(query.limit).lean(),
-      NailPortfolioModel.countDocuments(filter),
+      NailModel.find(filter)
+        .sort({ sortOrder: 1, createdAt: -1 })
+        .skip(skip)
+        .limit(query.limit)
+        .lean(),
+      NailModel.countDocuments(filter),
     ]);
 
     return {
       items: docs.map((doc) => ({
         id: doc._id.toString(),
-        title: doc.title,
+        title: doc.title ?? 'Lookbook Piece',
         category: doc.category,
-        imageUrl: doc.imageUrl,
+        imageUrl: doc.imageUrl ?? '',
         ...(doc.caption ? { caption: doc.caption } : {}),
         sortOrder: doc.sortOrder,
         isPublished: doc.isPublished,
@@ -111,7 +110,11 @@ export class PublicStudioService {
     const sortDir = query.bucket === 'past' ? -1 : 1;
     const skip = (query.page - 1) * query.limit;
     const [docs, total] = await Promise.all([
-      PopUpEventModel.find(filter).sort({ startDate: sortDir, startTime: 1 }).skip(skip).limit(query.limit).lean(),
+      PopUpEventModel.find(filter)
+        .sort({ startDate: sortDir, startTime: 1 })
+        .skip(skip)
+        .limit(query.limit)
+        .lean(),
       PopUpEventModel.countDocuments(filter),
     ]);
 
@@ -140,23 +143,28 @@ export class PublicStudioService {
     items: GalleryItemDto[];
     meta: PaginationMeta;
   }> {
-    const filter: Record<string, unknown> = { isPublished: true };
-    if (query.category) {
-      filter.category = query.category;
-    }
-    if (query.search) {
-      const safe = new RegExp(escapeRegex(query.search), 'i');
-      filter.$or = [{ title: safe }, { caption: safe }];
-    }
+    const store = await StoreModel.findOne({ singletonKey: 'default' }).select('gallery').lean();
+    const allItems = store?.gallery ?? [];
 
+    const searchLower = query.search?.trim().toLowerCase();
+    const filtered = allItems
+      .filter((item) => item.isPublished)
+      .filter((item) => !query.category || item.category === query.category)
+      .filter((item) => {
+        if (!searchLower) return true;
+        return (
+          item.title.toLowerCase().includes(searchLower) ||
+          (item.caption ?? '').toLowerCase().includes(searchLower)
+        );
+      })
+      .sort((a, b) => a.sortOrder - b.sortOrder || b.createdAt.getTime() - a.createdAt.getTime());
+
+    const total = filtered.length;
     const skip = (query.page - 1) * query.limit;
-    const [docs, total] = await Promise.all([
-      GalleryModel.find(filter).sort({ sortOrder: 1, createdAt: -1 }).skip(skip).limit(query.limit).lean(),
-      GalleryModel.countDocuments(filter),
-    ]);
+    const sliced = filtered.slice(skip, skip + query.limit);
 
     return {
-      items: docs.map((doc) => ({
+      items: sliced.map((doc) => ({
         id: doc._id.toString(),
         title: doc.title,
         category: doc.category,

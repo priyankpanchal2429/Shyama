@@ -1,7 +1,6 @@
 import {
   AppointmentModel,
   EnquiryModel,
-  InventoryModel,
   PopUpEventModel,
   ProductModel,
   UserModel,
@@ -20,8 +19,7 @@ export class AdminDashboardService {
       pendingAppointments,
       confirmedAppointments,
       upcomingAppointments,
-      totalActiveProducts,
-      lowStockProducts,
+      activeProductsDocs,
       totalCustomers,
       recentEnquiriesDocs,
       upcomingEventsDocs,
@@ -33,10 +31,9 @@ export class AdminDashboardService {
         status: { $in: ['Pending', 'Confirmed', 'Reschedule Requested'] },
         startAt: { $gte: now },
       }),
-      ProductModel.countDocuments({ isPublished: true, isArchived: false }),
-      InventoryModel.countDocuments({
-        $expr: { $lte: ['$quantity', '$lowStockThreshold'] },
-      }),
+      ProductModel.find({ isArchived: false })
+        .select('isPublished variants.studioQuantity variants.lowStockThreshold variants.eventAllocations')
+        .lean(),
       UserModel.countDocuments({ isActive: true }),
       EnquiryModel.find({}).sort({ createdAt: -1 }).limit(5).lean(),
       PopUpEventModel.find({ status: { $in: ['Upcoming', 'Live'] } })
@@ -44,6 +41,21 @@ export class AdminDashboardService {
         .limit(5)
         .lean(),
     ]);
+
+    const totalActiveProducts = activeProductsDocs.filter((p) => p.isPublished).length;
+    let lowStockProducts = 0;
+    for (const product of activeProductsDocs) {
+      for (const variant of product.variants) {
+        if (variant.studioQuantity <= variant.lowStockThreshold) {
+          lowStockProducts += 1;
+        }
+        for (const alloc of variant.eventAllocations ?? []) {
+          if (alloc.quantity <= alloc.lowStockThreshold) {
+            lowStockProducts += 1;
+          }
+        }
+      }
+    }
 
     return {
       totalAppointmentRequests,

@@ -1,4 +1,4 @@
-import { AppointmentModel, EnquiryModel, NailServiceModel, UserModel } from '@shyama/database';
+import { AppointmentModel, EnquiryModel, NailModel, UserModel } from '@shyama/database';
 import type {
   AdminCustomerDetailDto,
   PaginationMeta,
@@ -21,7 +21,7 @@ export class AdminCustomerService {
     const filter: Record<string, unknown> = {};
     if (params.search) {
       const safe = new RegExp(escapeRegex(params.search), 'i');
-      filter.$or = [{ fullName: safe }, { phoneNumber: safe }];
+      filter.$or = [{ fullName: safe }, { phoneNumber: safe }, { userId: safe }];
     }
 
     const skip = (params.page - 1) * params.limit;
@@ -49,16 +49,18 @@ export class AdminCustomerService {
 
     const serviceIds = Array.from(new Set(apptDocs.map((a) => a.serviceId.toString())));
     const services =
-      serviceIds.length > 0 ? await NailServiceModel.find({ _id: { $in: serviceIds } }).lean() : [];
+      serviceIds.length > 0
+        ? await NailModel.find({ _id: { $in: serviceIds }, kind: 'service' }).lean()
+        : [];
     const serviceMap = new Map(
       services.map((svc) => [
         svc._id.toString(),
         {
           id: svc._id.toString(),
-          name: svc.name,
+          name: svc.name ?? 'Nail Service',
           category: svc.category,
-          priceInr: svc.priceInr,
-          durationMinutes: svc.durationMinutes,
+          priceInr: svc.priceInr ?? 0,
+          durationMinutes: svc.durationMinutes ?? 60,
         },
       ])
     );

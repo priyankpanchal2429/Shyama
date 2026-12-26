@@ -1,6 +1,13 @@
-import { connectDatabase, disconnectDatabase } from '@shyama/database';
+import {
+  connectDatabase,
+  disconnectDatabase,
+  ensureSingletonDefaults,
+  seedInitialDatabase,
+} from '@shyama/database';
+import { adminUserIdSchema, passwordSchema } from '@shyama/shared';
 import { loadEnv } from './config/env';
 import { buildApp } from './app';
+import { PasswordService } from './services/password.service';
 
 async function start(): Promise<void> {
   const env = loadEnv();
@@ -10,6 +17,22 @@ async function start(): Promise<void> {
       uri: env.MONGODB_URI,
       dbName: env.MONGODB_DB_NAME,
     });
+
+    await ensureSingletonDefaults();
+
+    if (env.SEED_OWNER_USER_ID && env.SEED_OWNER_PASSWORD) {
+      const validUserId = adminUserIdSchema.safeParse(env.SEED_OWNER_USER_ID);
+      const validPassword = passwordSchema.safeParse(env.SEED_OWNER_PASSWORD);
+      if (validUserId.success && validPassword.success) {
+        const passwordHash = await new PasswordService().hashPassword(validPassword.data);
+        await seedInitialDatabase({
+          fullName: env.SEED_OWNER_NAME || 'Shyama Owner',
+          userId: validUserId.data,
+          passwordHash,
+          syncExistingOwner: env.SEED_SYNC_EXISTING_OWNER === 'true',
+        });
+      }
+    }
   }
 
   const app = await buildApp(env);

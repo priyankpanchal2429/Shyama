@@ -1,7 +1,6 @@
 import {
-  CategoryModel,
-  InventoryModel,
   ProductModel,
+  StoreModel,
   type HydratedProductDocument,
   type ProductVariantSubdocument,
 } from '@shyama/database';
@@ -23,13 +22,14 @@ function resolveStockStatus(quantity: number, lowStockThreshold: number): StockA
 }
 
 /**
- * Public read service for jewellery categories, published products, and live variant availability.
+ * Public read service for jewellery categories, published products, and embedded variant stock.
  */
 export class PublicCatalogService {
   async listCategories(): Promise<CategoryDto[]> {
-    const docs = await CategoryModel.find({ isActive: true })
-      .sort({ sortOrder: 1, name: 1 })
-      .lean();
+    const store = await StoreModel.findOne({ singletonKey: 'default' }).select('categories').lean();
+    const docs = (store?.categories ?? [])
+      .filter((c) => c.isActive)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name));
 
     return docs.map((doc) => ({
       id: doc._id.toString(),
@@ -57,10 +57,10 @@ export class PublicCatalogService {
     if (query.categoryId) {
       filter.categoryId = query.categoryId;
     } else if (query.categorySlug) {
-      const cat = await CategoryModel.findOne({
-        slug: query.categorySlug.toLowerCase(),
-        isActive: true,
-      }).lean();
+      const store = await StoreModel.findOne({ singletonKey: 'default' }).select('categories').lean();
+      const cat = store?.categories.find(
+        (c) => c.slug === query.categorySlug!.toLowerCase() && c.isActive
+      );
       if (!cat) {
         return {
           items: [],
@@ -81,11 +81,7 @@ export class PublicCatalogService {
 
     if (query.search) {
       const safe = new RegExp(escapeRegex(query.search), 'i');
-      filter.$or = [
-        { name: safe },
-        { description: safe },
-        { 'variants.sku': safe },
-      ];
+      filter.$or = [{ name: safe }, { description: safe }, { 'variants.sku': safe }];
     }
 
     const skip = (query.page - 1) * query.limit;
@@ -132,46 +128,22 @@ export class PublicCatalogService {
   ): Promise<PublicProductDto[]> {
     if (products.length === 0) return [];
 
-    const categoryIds = Array.from(new Set(products.map((p) => p.categoryId.toString())));
-    const productIds = products.map((p) => p._id);
-
-    const [categories, studioInventories] = await Promise.all([
-      CategoryModel.find({ _id: { $in: categoryIds }, isActive: true }).lean(),
-      InventoryModel.find({
-        productId: { $in: productIds },
-        locationType: 'studio',
-      }).lean(),
-    ]);
-
+    const store = await StoreModel.findOne({ singletonKey: 'default' }).select('categories').lean();
     const categoryMap = new Map(
-      categories.map((cat) => [
-        cat._id.toString(),
-        { id: cat._id.toString(), name: cat.name, slug: cat.slug },
-      ])
+      (store?.categories ?? [])
+        .filter((cat) => cat.isActive)
+        .map((cat) => [
+          cat._id.toString(),
+          { id: cat._id.toString(), name: cat.name, slug: cat.slug },
+        ])
     );
-
-    const inventoryMap = new Map<string, { quantity: number; lowStockThreshold: number }>();
-    for (const inv of studioInventories) {
-      const key = `${inv.productId.toString()}:${inv.variantId.toString()}`;
-      const existing = inventoryMap.get(key);
-      if (existing) {
-        existing.quantity += inv.quantity;
-        existing.lowStockThreshold = Math.max(existing.lowStockThreshold, inv.lowStockThreshold);
-      } else {
-        inventoryMap.set(key, {
-          quantity: inv.quantity,
-          lowStockThreshold: inv.lowStockThreshold,
-        });
-      }
-    }
 
     return products.map((doc) => {
       const variants: PublicProductVariantDto[] = doc.variants
         .filter((v: ProductVariantSubdocument) => v.isActive)
         .map((variant: ProductVariantSubdocument) => {
-          const inv = inventoryMap.get(`${doc._id.toString()}:${variant._id.toString()}`);
-          const qty = inv?.quantity ?? 0;
-          const threshold = inv?.lowStockThreshold ?? 5;
+          const qty = variant.studioQuantity ?? 0;
+          const threshold = variant.lowStockThreshold ?? 5;
           const stockStatus = resolveStockStatus(qty, threshold);
 
           return {

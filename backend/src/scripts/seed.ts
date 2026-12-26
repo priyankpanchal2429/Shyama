@@ -2,18 +2,17 @@ import 'dotenv/config';
 import { z } from 'zod';
 import {
   AdminModel,
-  AvailabilityRuleModel,
   connectDatabase,
   disconnectDatabase,
   seedInitialDatabase,
-  SettingsModel,
+  StoreModel,
 } from '@shyama/database';
 import { adminUserIdSchema, passwordSchema } from '@shyama/shared';
 import { PasswordService } from '../services/password.service';
 
 const seedEnvSchema = z.object({
   MONGODB_URI: z.string().trim().min(1, 'MONGODB_URI is required to run the database seeder'),
-  MONGODB_DB_NAME: z.string().trim().min(1).default('shyama_dev'),
+  MONGODB_DB_NAME: z.string().trim().min(1).default('shyama'),
   SEED_OWNER_NAME: z.string().trim().min(2, 'SEED_OWNER_NAME must be at least 2 characters'),
   SEED_OWNER_USER_ID: adminUserIdSchema,
   SEED_OWNER_EMAIL: z
@@ -50,11 +49,7 @@ async function runSeed(): Promise<void> {
 
   await connectDatabase({ uri: MONGODB_URI, dbName: MONGODB_DB_NAME });
   try {
-    await Promise.all([
-      AdminModel.syncIndexes(),
-      SettingsModel.syncIndexes(),
-      AvailabilityRuleModel.syncIndexes(),
-    ]);
+    await Promise.all([AdminModel.syncIndexes(), StoreModel.syncIndexes()]);
 
     const passwordService = new PasswordService();
     const passwordHash = await passwordService.hashPassword(SEED_OWNER_PASSWORD);
@@ -69,8 +64,7 @@ async function runSeed(): Promise<void> {
 
     console.info('Database seed completed:', {
       database: MONGODB_DB_NAME,
-      settingsCreated: result.settingsCreated,
-      availabilityCreated: result.availabilityCreated,
+      storeCreated: result.storeCreated,
       ownerAction: result.ownerAction,
       ownerUserId: result.ownerUserId,
     });

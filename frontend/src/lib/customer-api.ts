@@ -51,7 +51,11 @@ async function requestCustomerApi<T>(
   }
 }
 
-export async function loginCustomer(payload: { phoneNumber: string; password: string }) {
+export async function loginCustomer(payload: {
+  phoneNumber?: string;
+  userId?: string;
+  password: string;
+}) {
   return requestCustomerApi<{ user: UserDto }>('/auth/login', {
     method: 'POST',
     body: JSON.stringify(payload),
@@ -59,6 +63,7 @@ export async function loginCustomer(payload: { phoneNumber: string; password: st
 }
 
 export async function requestCustomerRegisterOtp(payload: {
+  userId?: string;
   fullName: string;
   phoneNumber: string;
   dateOfBirth: string;
@@ -109,6 +114,7 @@ export async function logoutCustomer() {
 }
 
 export async function updateCustomerProfile(payload: {
+  userId?: string;
   fullName?: string;
   dateOfBirth?: string;
 }) {

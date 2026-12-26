@@ -5,6 +5,7 @@ import {
   normalizePhoneNumber,
   parseDobToIso,
   passwordSchema,
+  userIdSchema,
 } from './common';
 
 export function buildPhoneSchema(allowInternational = false) {
@@ -50,15 +51,22 @@ export const customerRegisterSchema = z.object({
     .trim()
     .min(2, 'Full name must be at least 2 characters')
     .max(100, 'Full name must not exceed 100 characters'),
+  userId: userIdSchema.optional(),
   phoneNumber: buildPhoneSchema(true),
   dateOfBirth: dobSchema,
   password: passwordSchema,
 });
 
-export const customerLoginSchema = z.object({
-  phoneNumber: buildPhoneSchema(true),
-  password: z.string().min(1, 'Password is required').max(128),
-});
+export const customerLoginSchema = z
+  .object({
+    phoneNumber: z.string().trim().min(1).max(64).optional(),
+    userId: z.string().trim().toLowerCase().min(1).max(64).optional(),
+    password: z.string().min(1, 'Password is required').max(128),
+  })
+  .refine((data) => Boolean(data.phoneNumber || data.userId), {
+    message: 'Enter your User ID or phone number',
+    path: ['phoneNumber'],
+  });
 
 export const otpRequestSchema = z.object({
   phoneNumber: buildPhoneSchema(true),
@@ -96,11 +104,16 @@ export const customerProfileUpdateSchema = z
       .min(2, 'Full name must be at least 2 characters')
       .max(100, 'Full name must not exceed 100 characters')
       .optional(),
+    userId: userIdSchema.optional(),
     dateOfBirth: dobSchema.optional(),
   })
-  .refine((data) => data.fullName !== undefined || data.dateOfBirth !== undefined, {
-    message: 'Provide at least one profile field to update',
-  });
+  .refine(
+    (data) =>
+      data.fullName !== undefined || data.userId !== undefined || data.dateOfBirth !== undefined,
+    {
+      message: 'Provide at least one profile field to update',
+    }
+  );
 
 export const customerChangePasswordSchema = z.object({
   currentPassword: z.string().min(1, 'Current password is required').max(128),

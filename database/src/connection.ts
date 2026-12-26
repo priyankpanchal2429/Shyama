@@ -110,7 +110,7 @@ export async function withOptionalTransaction<T>(
 }
 
 export function resolveDatabaseName(nodeEnv: string | undefined): string {
-  if (nodeEnv === 'production') return DATABASE_ENVIRONMENTS.production;
   if (nodeEnv === 'test') return 'shyama_test';
+  if (nodeEnv === 'production') return DATABASE_ENVIRONMENTS.production;
   return DATABASE_ENVIRONMENTS.development;
 }

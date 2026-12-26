@@ -2,6 +2,7 @@ import { model, models, Schema, type HydratedDocument, type Model } from 'mongoo
 import { OTP_PURPOSES, type OtpPurpose } from '@shyama/shared';
 
 export interface PendingRegistrationSnapshot {
+  userId?: string;
   fullName: string;
   dateOfBirth: string;
   passwordHash: string;
@@ -24,6 +25,7 @@ export type HydratedOtpVerificationDocument = HydratedDocument<OtpVerificationDo
 
 const pendingRegistrationSchema = new Schema<PendingRegistrationSnapshot>(
   {
+    userId: { type: String, required: false, trim: true, lowercase: true },
     fullName: { type: String, required: true, trim: true },
     dateOfBirth: { type: String, required: true, match: /^\d{4}-\d{2}-\d{2}$/ },
     passwordHash: { type: String, required: true },

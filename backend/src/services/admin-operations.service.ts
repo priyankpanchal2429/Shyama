@@ -1,4 +1,10 @@
-import { EnquiryModel, GalleryModel, PopUpEventModel, SettingsModel } from '@shyama/database';
+import { Types } from 'mongoose';
+import {
+  EnquiryModel,
+  PopUpEventModel,
+  StoreModel,
+  ensureSingletonDefaults,
+} from '@shyama/database';
 import type {
   AdminBusinessSettingsUpdateInput,
   AdminEnquiryUpdateInput,
@@ -25,9 +31,17 @@ function slugify(raw: string): string {
 }
 
 /**
- * Admin CRUD service for Pop-up Events, Enquiries, Editorial Gallery, and Business Settings.
+ * Admin CRUD service for Pop-up Events, Enquiries, and unified Store document
+ * (Gallery + Business Settings).
  */
 export class AdminOperationsService {
+  private async getOrCreateStore() {
+    await ensureSingletonDefaults();
+    const store = await StoreModel.findOne({ singletonKey: 'default' });
+    if (!store) throw AppError.notFound('Store configuration missing');
+    return store;
+  }
+
   async listEvents(): Promise<PopUpEventDto[]> {
     const docs = await PopUpEventModel.find({}).sort({ startDate: -1 }).lean();
     return docs.map((doc) => ({
@@ -189,7 +203,10 @@ export class AdminOperationsService {
   }
 
   async listGallery(): Promise<GalleryItemDto[]> {
-    const docs = await GalleryModel.find({}).sort({ sortOrder: 1, createdAt: -1 }).lean();
+    const store = await StoreModel.findOne({ singletonKey: 'default' }).select('gallery').lean();
+    const docs = [...(store?.gallery ?? [])].sort(
+      (a, b) => a.sortOrder - b.sortOrder || new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
     return docs.map((doc) => ({
       id: doc._id.toString(),
       title: doc.title,
@@ -202,20 +219,36 @@ export class AdminOperationsService {
   }
 
   async createGalleryItem(input: AdminGalleryCreateInput): Promise<GalleryItemDto> {
-    const created = await GalleryModel.create(input);
+    const store = await this.getOrCreateStore();
+    const id = new Types.ObjectId();
+    const now = new Date();
+    store.gallery.push({
+      _id: id,
+      title: input.title,
+      category: input.category,
+      imageUrl: input.imageUrl,
+      ...(input.caption ? { caption: input.caption } : {}),
+      sortOrder: input.sortOrder,
+      isPublished: input.isPublished,
+      createdAt: now,
+      updatedAt: now,
+    });
+    await store.save();
+
     return {
-      id: created._id.toString(),
-      title: created.title,
-      category: created.category,
-      imageUrl: created.imageUrl,
-      ...(created.caption ? { caption: created.caption } : {}),
-      sortOrder: created.sortOrder,
-      isPublished: created.isPublished,
+      id: id.toString(),
+      title: input.title,
+      category: input.category,
+      imageUrl: input.imageUrl,
+      ...(input.caption ? { caption: input.caption } : {}),
+      sortOrder: input.sortOrder,
+      isPublished: input.isPublished,
     };
   }
 
   async updateGalleryItem(id: string, input: AdminGalleryUpdateInput): Promise<GalleryItemDto> {
-    const doc = await GalleryModel.findById(id);
+    const store = await this.getOrCreateStore();
+    const doc = store.gallery.find((g) => g._id.toString() === id);
     if (!doc) throw AppError.notFound('Gallery item not found');
 
     if (input.title !== undefined) doc.title = input.title;
@@ -225,7 +258,7 @@ export class AdminOperationsService {
     if (input.sortOrder !== undefined) doc.sortOrder = input.sortOrder;
     if (input.isPublished !== undefined) doc.isPublished = input.isPublished;
 
-    await doc.save();
+    await store.save();
     return {
       id: doc._id.toString(),
       title: doc.title,
@@ -238,12 +271,17 @@ export class AdminOperationsService {
   }
 
   async deleteGalleryItem(id: string): Promise<void> {
-    const deleted = await GalleryModel.findByIdAndDelete(id);
-    if (!deleted) throw AppError.notFound('Gallery item not found');
+    const store = await this.getOrCreateStore();
+    const before = store.gallery.length;
+    store.gallery = store.gallery.filter((g) => g._id.toString() !== id);
+    if (store.gallery.length === before) {
+      throw AppError.notFound('Gallery item not found');
+    }
+    await store.save();
   }
 
   async getBusinessSettings(): Promise<BusinessSettingsDto> {
-    const doc = await SettingsModel.findOne({ singletonKey: 'default' }).lean();
+    const doc = await StoreModel.findOne({ singletonKey: 'default' }).lean();
     return {
       businessName: doc?.businessName ?? 'Shyama Nails & Jewels',
       logoUrl: doc?.logoUrl ?? '/brand/shyama-logo.png',
@@ -269,7 +307,8 @@ export class AdminOperationsService {
     input: AdminBusinessSettingsUpdateInput,
     adminId: string
   ): Promise<BusinessSettingsDto> {
-    const updated = await SettingsModel.findOneAndUpdate(
+    await ensureSingletonDefaults();
+    const updated = await StoreModel.findOneAndUpdate(
       { singletonKey: 'default' },
       {
         $set: {

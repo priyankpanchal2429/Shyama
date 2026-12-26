@@ -3,20 +3,19 @@ import test from 'node:test';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
   AdminModel,
-  AvailabilityRuleModel,
   connectDatabase,
   disconnectDatabase,
   resolveDatabaseName,
   seedInitialDatabase,
-  SettingsModel,
+  StoreModel,
   UserModel,
 } from './index';
 
-test('resolveDatabaseName maps environments deterministically', () => {
-  assert.equal(resolveDatabaseName('development'), 'shyama_dev');
-  assert.equal(resolveDatabaseName('production'), 'shyama_prod');
+test('resolveDatabaseName maps environments to unified database cleanly', () => {
+  assert.equal(resolveDatabaseName('development'), 'shyama');
+  assert.equal(resolveDatabaseName('production'), 'shyama');
   assert.equal(resolveDatabaseName('test'), 'shyama_test');
-  assert.equal(resolveDatabaseName(undefined), 'shyama_dev');
+  assert.equal(resolveDatabaseName(undefined), 'shyama');
 });
 
 test('MongoDB schemas, unique indexes, and idempotent seeding work cleanly in memory', async () => {
@@ -26,8 +25,7 @@ test('MongoDB schemas, unique indexes, and idempotent seeding work cleanly in me
     await Promise.all([
       UserModel.syncIndexes(),
       AdminModel.syncIndexes(),
-      SettingsModel.syncIndexes(),
-      AvailabilityRuleModel.syncIndexes(),
+      StoreModel.syncIndexes(),
     ]);
 
     const firstSeed = await seedInitialDatabase({
@@ -35,8 +33,7 @@ test('MongoDB schemas, unique indexes, and idempotent seeding work cleanly in me
       userId: 'krishna',
       passwordHash: '$2b$12$hashed_owner_placeholder_value',
     });
-    assert.equal(firstSeed.settingsCreated, true);
-    assert.equal(firstSeed.availabilityCreated, true);
+    assert.equal(firstSeed.storeCreated, true);
     assert.equal(firstSeed.ownerAction, 'created');
     assert.equal(firstSeed.ownerUserId, 'krishna');
 
@@ -46,13 +43,13 @@ test('MongoDB schemas, unique indexes, and idempotent seeding work cleanly in me
       userId: 'other_owner',
       passwordHash: '$2b$12$another_hash',
     });
-    assert.equal(secondSeed.settingsCreated, false);
-    assert.equal(secondSeed.availabilityCreated, false);
+    assert.equal(secondSeed.storeCreated, false);
     assert.equal(secondSeed.ownerAction, 'already_exists');
     assert.equal(secondSeed.ownerUserId, 'krishna');
 
-    // Verify phone uniqueness constraint on UserModel
+    // Verify phone and userId uniqueness constraint on UserModel
     await UserModel.create({
+      userId: 'asha_mehta',
       fullName: 'Asha Mehta',
       phoneNumber: '+919876543210',
       dateOfBirth: '1997-04-12',

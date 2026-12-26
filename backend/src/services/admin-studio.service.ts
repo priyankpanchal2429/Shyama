@@ -1,4 +1,4 @@
-import { NailPortfolioModel, NailServiceModel } from '@shyama/database';
+import { NailModel } from '@shyama/database';
 import type {
   AdminNailPortfolioCreateInput,
   AdminNailPortfolioUpdateInput,
@@ -10,18 +10,19 @@ import type {
 import { AppError } from '../errors/app-error';
 
 /**
- * Admin CRUD service for Private Nail Studio services and lookbook portfolio photographs.
+ * Admin CRUD service for Private Nail Studio services and lookbook items
+ * stored in the unified `nails` collection.
  */
 export class AdminStudioService {
   async listNailServices(): Promise<NailServiceDto[]> {
-    const docs = await NailServiceModel.find({}).sort({ sortOrder: 1, name: 1 }).lean();
+    const docs = await NailModel.find({ kind: 'service' }).sort({ sortOrder: 1, name: 1 }).lean();
     return docs.map((doc) => ({
       id: doc._id.toString(),
-      name: doc.name,
+      name: doc.name ?? 'Nail Service',
       category: doc.category,
-      description: doc.description,
-      priceInr: doc.priceInr,
-      durationMinutes: doc.durationMinutes,
+      description: doc.description ?? '',
+      priceInr: doc.priceInr ?? 0,
+      durationMinutes: doc.durationMinutes ?? 60,
       images: [...doc.images],
       isAvailable: doc.isAvailable,
       isPublished: doc.isPublished,
@@ -29,14 +30,17 @@ export class AdminStudioService {
   }
 
   async createNailService(input: AdminNailServiceCreateInput): Promise<NailServiceDto> {
-    const created = await NailServiceModel.create(input);
+    const created = await NailModel.create({
+      ...input,
+      kind: 'service',
+    });
     return {
       id: created._id.toString(),
-      name: created.name,
+      name: created.name ?? input.name,
       category: created.category,
-      description: created.description,
-      priceInr: created.priceInr,
-      durationMinutes: created.durationMinutes,
+      description: created.description ?? input.description,
+      priceInr: created.priceInr ?? input.priceInr,
+      durationMinutes: created.durationMinutes ?? input.durationMinutes,
       images: [...created.images],
       isAvailable: created.isAvailable,
       isPublished: created.isPublished,
@@ -44,7 +48,7 @@ export class AdminStudioService {
   }
 
   async updateNailService(id: string, input: AdminNailServiceUpdateInput): Promise<NailServiceDto> {
-    const doc = await NailServiceModel.findById(id);
+    const doc = await NailModel.findOne({ _id: id, kind: 'service' });
     if (!doc) {
       throw AppError.notFound('Nail service not found');
     }
@@ -61,11 +65,11 @@ export class AdminStudioService {
     await doc.save();
     return {
       id: doc._id.toString(),
-      name: doc.name,
+      name: doc.name ?? 'Nail Service',
       category: doc.category,
-      description: doc.description,
-      priceInr: doc.priceInr,
-      durationMinutes: doc.durationMinutes,
+      description: doc.description ?? '',
+      priceInr: doc.priceInr ?? 0,
+      durationMinutes: doc.durationMinutes ?? 60,
       images: [...doc.images],
       isAvailable: doc.isAvailable,
       isPublished: doc.isPublished,
@@ -73,19 +77,19 @@ export class AdminStudioService {
   }
 
   async deleteNailService(id: string): Promise<void> {
-    const deleted = await NailServiceModel.findByIdAndDelete(id);
+    const deleted = await NailModel.findOneAndDelete({ _id: id, kind: 'service' });
     if (!deleted) {
       throw AppError.notFound('Nail service not found');
     }
   }
 
   async listNailPortfolio(): Promise<NailPortfolioItemDto[]> {
-    const docs = await NailPortfolioModel.find({}).sort({ sortOrder: 1, createdAt: -1 }).lean();
+    const docs = await NailModel.find({ kind: 'portfolio' }).sort({ sortOrder: 1, createdAt: -1 }).lean();
     return docs.map((doc) => ({
       id: doc._id.toString(),
-      title: doc.title,
+      title: doc.title ?? 'Lookbook Piece',
       category: doc.category,
-      imageUrl: doc.imageUrl,
+      imageUrl: doc.imageUrl ?? '',
       ...(doc.caption ? { caption: doc.caption } : {}),
       sortOrder: doc.sortOrder,
       isPublished: doc.isPublished,
@@ -95,12 +99,15 @@ export class AdminStudioService {
   async createNailPortfolioItem(
     input: AdminNailPortfolioCreateInput
   ): Promise<NailPortfolioItemDto> {
-    const created = await NailPortfolioModel.create(input);
+    const created = await NailModel.create({
+      ...input,
+      kind: 'portfolio',
+    });
     return {
       id: created._id.toString(),
-      title: created.title,
+      title: created.title ?? input.title,
       category: created.category,
-      imageUrl: created.imageUrl,
+      imageUrl: created.imageUrl ?? input.imageUrl,
       ...(created.caption ? { caption: created.caption } : {}),
       sortOrder: created.sortOrder,
       isPublished: created.isPublished,
@@ -111,7 +118,7 @@ export class AdminStudioService {
     id: string,
     input: AdminNailPortfolioUpdateInput
   ): Promise<NailPortfolioItemDto> {
-    const doc = await NailPortfolioModel.findById(id);
+    const doc = await NailModel.findOne({ _id: id, kind: 'portfolio' });
     if (!doc) {
       throw AppError.notFound('Portfolio item not found');
     }
@@ -125,9 +132,9 @@ export class AdminStudioService {
     await doc.save();
     return {
       id: doc._id.toString(),
-      title: doc.title,
+      title: doc.title ?? 'Lookbook Piece',
       category: doc.category,
-      imageUrl: doc.imageUrl,
+      imageUrl: doc.imageUrl ?? '',
       ...(doc.caption ? { caption: doc.caption } : {}),
       sortOrder: doc.sortOrder,
       isPublished: doc.isPublished,
@@ -135,7 +142,7 @@ export class AdminStudioService {
   }
 
   async deleteNailPortfolioItem(id: string): Promise<void> {
-    const deleted = await NailPortfolioModel.findByIdAndDelete(id);
+    const deleted = await NailModel.findOneAndDelete({ _id: id, kind: 'portfolio' });
     if (!deleted) {
       throw AppError.notFound('Portfolio item not found');
     }

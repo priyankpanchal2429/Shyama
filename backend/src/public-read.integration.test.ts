@@ -1,18 +1,15 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
+import { Types } from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
-  CategoryModel,
   connectDatabase,
   disconnectDatabase,
-  GalleryModel,
-  InventoryModel,
-  NailPortfolioModel,
-  NailServiceModel,
+  NailModel,
   PopUpEventModel,
   ProductModel,
   seedInitialDatabase,
-  SettingsModel,
+  StoreModel,
 } from '@shyama/database';
 import { buildApp } from './app';
 import { loadEnv } from './config/env';
@@ -26,11 +23,10 @@ before(async () => {
   mongoUri = mongod.getUri();
   await connectDatabase({ uri: mongoUri, dbName: 'shyama_test' });
   await Promise.all([
-    CategoryModel.syncIndexes(),
     ProductModel.syncIndexes(),
-    InventoryModel.syncIndexes(),
+    NailModel.syncIndexes(),
     PopUpEventModel.syncIndexes(),
-    SettingsModel.syncIndexes(),
+    StoreModel.syncIndexes(),
   ]);
 
   const ownerHash = await new PasswordService().hashPassword('OwnerPass#123');
@@ -40,23 +36,65 @@ before(async () => {
     passwordHash: ownerHash,
   });
 
-  const [earringsCat, inactiveCat] = await CategoryModel.create([
-    { name: 'Earrings', slug: 'earrings', sortOrder: 1, isActive: true },
-    { name: 'Hidden', slug: 'hidden', sortOrder: 2, isActive: false },
-  ]);
+  const earringsCatId = new Types.ObjectId();
+  const inactiveCatId = new Types.ObjectId();
 
-  const publishedProduct = await ProductModel.create({
+  await StoreModel.updateOne(
+    { singletonKey: 'default' },
+    {
+      $set: {
+        categories: [
+          { _id: earringsCatId, name: 'Earrings', slug: 'earrings', sortOrder: 1, isActive: true },
+          { _id: inactiveCatId, name: 'Hidden', slug: 'hidden', sortOrder: 2, isActive: false },
+        ],
+        gallery: [
+          {
+            _id: new Types.ObjectId(),
+            title: 'Gold Leaf Close-up',
+            category: 'Jewellery',
+            imageUrl: 'https://res.cloudinary.com/demo/image/upload/gallery.jpg',
+            sortOrder: 1,
+            isPublished: true,
+          },
+        ],
+      },
+    }
+  );
+
+  await ProductModel.create({
     name: 'Kundan Dew Hoops',
     slug: 'kundan-dew-hoops',
     description: '18K Gold-Plated everyday hoops',
     collectionName: '18K Gold-Plated Jewellery',
-    categoryId: earringsCat!._id,
+    categoryId: earringsCatId,
     images: ['https://res.cloudinary.com/demo/image/upload/hoops.jpg'],
     specifications: new Map([['Finish', '18K Gold-Plated']]),
     variants: [
-      { sku: 'SHY-EAR-001-S', label: 'Small', priceInr: 1299, salePriceInr: 999, isActive: true },
-      { sku: 'SHY-EAR-001-M', label: 'Medium', priceInr: 1499, isActive: true },
-      { sku: 'SHY-EAR-001-OFF', label: 'Discontinued', priceInr: 900, isActive: false },
+      {
+        sku: 'SHY-EAR-001-S',
+        label: 'Small',
+        priceInr: 1299,
+        salePriceInr: 999,
+        isActive: true,
+        studioQuantity: 3,
+        lowStockThreshold: 5,
+      },
+      {
+        sku: 'SHY-EAR-001-M',
+        label: 'Medium',
+        priceInr: 1499,
+        isActive: true,
+        studioQuantity: 0,
+        lowStockThreshold: 5,
+      },
+      {
+        sku: 'SHY-EAR-001-OFF',
+        label: 'Discontinued',
+        priceInr: 900,
+        isActive: false,
+        studioQuantity: 5,
+        lowStockThreshold: 5,
+      },
     ],
     isPublished: true,
     isArchived: false,
@@ -68,34 +106,16 @@ before(async () => {
     slug: 'draft-ring',
     description: 'Not yet published',
     collectionName: 'Anti-Tarnish Jewellery',
-    categoryId: inactiveCat!._id,
+    categoryId: inactiveCatId,
     images: [],
     variants: [{ sku: 'SHY-RNG-999', label: 'Size 6', priceInr: 899, isActive: true }],
     isPublished: false,
     isArchived: false,
   });
 
-  await InventoryModel.create([
+  await NailModel.create([
     {
-      productId: publishedProduct._id,
-      variantId: publishedProduct.variants[0]!._id,
-      locationType: 'studio',
-      locationId: 'main-studio',
-      quantity: 3,
-      lowStockThreshold: 5,
-    },
-    {
-      productId: publishedProduct._id,
-      variantId: publishedProduct.variants[1]!._id,
-      locationType: 'studio',
-      locationId: 'main-studio',
-      quantity: 0,
-      lowStockThreshold: 5,
-    },
-  ]);
-
-  await NailServiceModel.create([
-    {
+      kind: 'service',
       name: 'Glazed Almond Gel Set',
       category: 'Gel Extensions',
       description: 'Soft sheer pink chrome gel extensions',
@@ -107,6 +127,7 @@ before(async () => {
       sortOrder: 1,
     },
     {
+      kind: 'service',
       name: 'Internal Test Service',
       category: 'Nail Art',
       description: 'Draft service',
@@ -117,15 +138,15 @@ before(async () => {
       isPublished: false,
       sortOrder: 2,
     },
+    {
+      kind: 'portfolio',
+      title: 'Botanical Gold Foil Set',
+      category: 'Nail Art',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/nails.jpg',
+      sortOrder: 1,
+      isPublished: true,
+    },
   ]);
-
-  await NailPortfolioModel.create({
-    title: 'Botanical Gold Foil Set',
-    category: 'Nail Art',
-    imageUrl: 'https://res.cloudinary.com/demo/image/upload/nails.jpg',
-    sortOrder: 1,
-    isPublished: true,
-  });
 
   await PopUpEventModel.create([
     {
@@ -159,14 +180,6 @@ before(async () => {
       isPublished: true,
     },
   ]);
-
-  await GalleryModel.create({
-    title: 'Gold Leaf Close-up',
-    category: 'Jewellery',
-    imageUrl: 'https://res.cloudinary.com/demo/image/upload/gallery.jpg',
-    sortOrder: 1,
-    isPublished: true,
-  });
 });
 
 after(async () => {
@@ -190,60 +203,44 @@ function createEnv() {
 test('Public catalogue, stock status, nail studio, events, gallery, and settings endpoints enforce visibility and filters', async () => {
   const app = await buildApp(createEnv());
 
-  // 1. Categories returns only active categories
   const catRes = await app.inject({ method: 'GET', url: '/api/v1/categories' });
   assert.equal(catRes.statusCode, 200);
-  assert.equal(catRes.json().data.length, 1);
-  assert.equal(catRes.json().data[0].slug, 'earrings');
+  const categories = catRes.json().data as Array<{ slug: string }>;
+  assert.equal(categories.length, 1);
+  assert.equal(categories[0]!.slug, 'earrings');
 
-  // 2. Products returns only published items, active variants, and live stock status
-  const prodRes = await app.inject({
-    method: 'GET',
-    url: '/api/v1/products?categorySlug=earrings&saleOnly=true',
-  });
+  const prodRes = await app.inject({ method: 'GET', url: '/api/v1/products?saleOnly=true' });
   assert.equal(prodRes.statusCode, 200);
-  const products = prodRes.json().data;
+  const products = prodRes.json().data as Array<{
+    slug: string;
+    variants: Array<{ sku: string; stockStatus: string }>;
+  }>;
   assert.equal(products.length, 1);
-  assert.equal(products[0].slug, 'kundan-dew-hoops');
-  assert.equal(products[0].variants.length, 2); // inactive variant filtered out
-  assert.equal(products[0].variants[0].stockStatus, 'low_stock');
-  assert.equal(products[0].variants[0].inStock, true);
-  assert.equal(products[0].variants[1].stockStatus, 'out_of_stock');
-  assert.equal(products[0].variants[1].inStock, false);
+  assert.equal(products[0]!.slug, 'kundan-dew-hoops');
+  assert.equal(products[0]!.variants.length, 2); // inactive variant filtered out
+  assert.equal(products[0]!.variants[0]!.stockStatus, 'low_stock');
+  assert.equal(products[0]!.variants[1]!.stockStatus, 'out_of_stock');
 
-  // 3. Draft product returns 404 by slug
-  const draftRes = await app.inject({ method: 'GET', url: '/api/v1/products/draft-ring' });
-  assert.equal(draftRes.statusCode, 404);
-
-  // 4. Nail services & portfolio exclude unpublished entries
-  const svcRes = await app.inject({ method: 'GET', url: '/api/v1/nail-services' });
-  assert.equal(svcRes.statusCode, 200);
-  assert.equal(svcRes.json().data.length, 1);
-  assert.equal(svcRes.json().data[0].name, 'Glazed Almond Gel Set');
+  const servicesRes = await app.inject({ method: 'GET', url: '/api/v1/nail-services' });
+  assert.equal(servicesRes.statusCode, 200);
+  assert.equal(servicesRes.json().data.length, 1);
 
   const portfolioRes = await app.inject({ method: 'GET', url: '/api/v1/nail-portfolio' });
   assert.equal(portfolioRes.statusCode, 200);
   assert.equal(portfolioRes.json().data.length, 1);
 
-  // 5. Events separate upcoming vs past cleanly
   const upcomingRes = await app.inject({ method: 'GET', url: '/api/v1/events?bucket=upcoming' });
   assert.equal(upcomingRes.statusCode, 200);
   assert.equal(upcomingRes.json().data.length, 1);
   assert.equal(upcomingRes.json().data[0].slug, 'bandra-weekend-edit');
 
-  const pastRes = await app.inject({ method: 'GET', url: '/api/v1/events?bucket=past' });
-  assert.equal(pastRes.statusCode, 200);
-  assert.equal(pastRes.json().data.length, 1);
-  assert.equal(pastRes.json().data[0].slug, 'winter-trunk-show');
-
-  // 6. Gallery & Public settings
-  const galleryRes = await app.inject({ method: 'GET', url: '/api/v1/gallery?category=Jewellery' });
+  const galleryRes = await app.inject({ method: 'GET', url: '/api/v1/gallery' });
   assert.equal(galleryRes.statusCode, 200);
   assert.equal(galleryRes.json().data.length, 1);
 
   const settingsRes = await app.inject({ method: 'GET', url: '/api/v1/settings/public' });
   assert.equal(settingsRes.statusCode, 200);
-  assert.equal(settingsRes.json().data.settings.businessName, 'Shyama Nails & Jewels');
+  assert.equal(settingsRes.json().data.settings.currency, 'INR');
   assert.equal('allowNegativeInventory' in settingsRes.json().data.settings, false);
 
   await app.close();

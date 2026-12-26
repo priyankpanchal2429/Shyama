@@ -5,8 +5,8 @@ import {
   RiEyeLine,
   RiEyeOffLine,
   RiLockPasswordLine,
-  RiPhoneLine,
   RiShieldCheckLine,
+  RiUser3Line,
   RiUserAddLine,
 } from '@remixicon/react';
 import {
@@ -31,13 +31,14 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
 
-  // Login fields (phone + password only)
-  const [loginPhone, setLoginPhone] = useState('');
+  // Login fields (User ID or phone + password)
+  const [loginIdentifier, setLoginIdentifier] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [showLoginPass, setShowLoginPass] = useState(false);
 
-  // Registration fields (full name, phone, DOB DD-MM-YYYY, password -> OTP step)
+  // Registration fields (full name, optional User ID, phone, DOB DD-MM-YYYY, password -> OTP step)
   const [regName, setRegName] = useState('');
+  const [regUserId, setRegUserId] = useState('');
   const [regPhone, setRegPhone] = useState('');
   const [regDob, setRegDob] = useState('');
   const [regPassword, setRegPassword] = useState('');
@@ -65,7 +66,12 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
     setErrorMsg(null);
     setInfoMsg(null);
     setSubmitting(true);
-    const res = await loginCustomer({ phoneNumber: loginPhone, password: loginPassword });
+    const trimmed = loginIdentifier.trim();
+    const res = await loginCustomer({
+      userId: trimmed.toLowerCase(),
+      phoneNumber: trimmed,
+      password: loginPassword,
+    });
     setSubmitting(false);
     if (!res.ok) {
       setErrorMsg(res.details?.[0]?.message ?? res.message);
@@ -79,7 +85,9 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
     setErrorMsg(null);
     setInfoMsg(null);
     setSubmitting(true);
+    const trimmedUserId = regUserId.trim().toLowerCase();
     const res = await requestCustomerRegisterOtp({
+      ...(trimmedUserId ? { userId: trimmedUserId } : {}),
       fullName: regName,
       phoneNumber: regPhone,
       dateOfBirth: regDob,
@@ -146,7 +154,7 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
     setForgotOtpCode('');
     setForgotNewPassword('');
     setMode('login');
-    setLoginPhone(forgotPhone);
+    setLoginIdentifier(forgotPhone);
     setDevOtpHint(null);
     setInfoMsg('Password updated cleanly. You can sign in now.');
   };
@@ -203,17 +211,19 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
         <form onSubmit={handleLogin} className="mt-6 space-y-4">
           <div className="space-y-1.5">
             <label htmlFor="login-phone" className="block text-caption-1-medium text-text-primary">
-              Registered Phone Number (+91 default)
+              User ID or Phone Number
             </label>
             <div className="flex h-11 items-center gap-2.5 rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 focus-within:border-brand-forest focus-within:ring-2 focus-within:ring-border-focus-ring/25">
-              <RiPhoneLine className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
+              <RiUser3Line className="size-4 shrink-0 text-text-tertiary" aria-hidden="true" />
               <input
                 id="login-phone"
-                type="tel"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
                 required
-                value={loginPhone}
-                onChange={(e) => setLoginPhone(e.target.value)}
-                placeholder="+91 98765 43210"
+                value={loginIdentifier}
+                onChange={(e) => setLoginIdentifier(e.target.value)}
+                placeholder="e.g. aarohi or +91 98765 43210"
                 className="w-full bg-transparent text-body-regular text-text-primary focus:outline-none"
               />
             </div>
@@ -289,6 +299,22 @@ export function CustomerAuthPanel({ onAuthenticated }: CustomerAuthPanelProps) {
               value={regName}
               onChange={(e) => setRegName(e.target.value)}
               placeholder="Aarohi Mehta"
+              className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <label htmlFor="reg-userid" className="block text-caption-1-medium text-text-primary">
+              User ID (for quick sign-in)
+            </label>
+            <input
+              id="reg-userid"
+              type="text"
+              autoCapitalize="none"
+              spellCheck={false}
+              value={regUserId}
+              onChange={(e) => setRegUserId(e.target.value)}
+              placeholder="e.g. aarohi_mehta"
               className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
             />
           </div>

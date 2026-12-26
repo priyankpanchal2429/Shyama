@@ -1,10 +1,12 @@
-import { model, models, Schema, type HydratedDocument, type Model } from 'mongoose';
+import { model, models, Schema, type HydratedDocument, type Model, type Types } from 'mongoose';
 
 export interface UserDocument {
+  userId?: string;
   fullName: string;
   phoneNumber: string;
   dateOfBirth: string;
   passwordHash: string;
+  wishlistProductIds: Types.ObjectId[];
   isPhoneVerified: boolean;
   isActive: boolean;
   createdAt: Date;
@@ -15,6 +17,16 @@ export type HydratedUserDocument = HydratedDocument<UserDocument>;
 
 const userSchema = new Schema<UserDocument>(
   {
+    userId: {
+      type: String,
+      required: false,
+      trim: true,
+      lowercase: true,
+      unique: true,
+      sparse: true,
+      minlength: 3,
+      maxlength: 40,
+    },
     fullName: {
       type: String,
       required: true,
@@ -37,6 +49,12 @@ const userSchema = new Schema<UserDocument>(
       type: String,
       required: true,
       select: false,
+    },
+    wishlistProductIds: {
+      type: [Schema.Types.ObjectId],
+      ref: 'Product',
+      required: true,
+      default: [],
     },
     isPhoneVerified: {
       type: Boolean,

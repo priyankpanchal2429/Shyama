@@ -7,7 +7,7 @@ import {
   disconnectDatabase,
   OtpVerificationModel,
   seedInitialDatabase,
-  SettingsModel,
+  StoreModel,
   UserModel,
 } from '@shyama/database';
 import { buildApp } from './app';
@@ -36,7 +36,7 @@ before(async () => {
     UserModel.syncIndexes(),
     AdminModel.syncIndexes(),
     OtpVerificationModel.syncIndexes(),
-    SettingsModel.syncIndexes(),
+    StoreModel.syncIndexes(),
   ]);
 
   const passwordHash = await new PasswordService().hashPassword('OwnerPass#123');
@@ -91,6 +91,7 @@ test('Customer OTP-gated registration, profile update, login, and password recov
     url: '/api/v1/auth/register/request-otp',
     payload: {
       fullName: 'Ananya Verma',
+      userId: 'ananya_verma',
       phoneNumber: '9876543210',
       dateOfBirth: '14-08-1998',
       password: 'Customer#Password1',
@@ -129,6 +130,7 @@ test('Customer OTP-gated registration, profile update, login, and password recov
   assert.equal(verifyRes.statusCode, 201);
   const verifyBody = verifyRes.json();
   assert.equal(verifyBody.data.user.phoneNumber, '+919876543210');
+  assert.equal(verifyBody.data.user.userId, 'ananya_verma');
   assert.equal(verifyBody.data.user.dateOfBirth, '1998-08-14');
   assert.equal('passwordHash' in verifyBody.data.user, false);
 
@@ -185,6 +187,14 @@ test('Customer OTP-gated registration, profile update, login, and password recov
     payload: { phoneNumber: '+919876543210', password: 'Updated#Password2' },
   });
   assert.equal(newPassLogin.statusCode, 200);
+
+  // Customer can also sign in using User ID + Password directly
+  const userIdLogin = await app.inject({
+    method: 'POST',
+    url: '/api/v1/auth/login',
+    payload: { userId: 'ananya_verma', password: 'Updated#Password2' },
+  });
+  assert.equal(userIdLogin.statusCode, 200);
 
   await app.close();
 });

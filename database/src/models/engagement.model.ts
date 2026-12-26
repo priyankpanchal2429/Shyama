@@ -1,14 +1,10 @@
 import { model, models, Schema, type Model, type Types } from 'mongoose';
 import {
-  DEFAULT_CURRENCY,
-  DEFAULT_TIMEZONE,
   ENQUIRY_STATUSES,
   EVENT_STATUSES,
-  GALLERY_CATEGORIES,
   JEWELLERY_COLLECTIONS,
   type EnquiryStatus,
   type EventStatus,
-  type GalleryCategory,
   type JewelleryCollection,
 } from '@shyama/shared';
 
@@ -102,111 +98,3 @@ enquirySchema.index({ customerId: 1, createdAt: -1 });
 export const EnquiryModel: Model<EnquiryDocument> =
   (models.Enquiry as Model<EnquiryDocument> | undefined) ??
   model<EnquiryDocument>('Enquiry', enquirySchema);
-
-export interface WishlistDocument {
-  customerId: Types.ObjectId;
-  productId: Types.ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const wishlistSchema = new Schema<WishlistDocument>(
-  {
-    customerId: { type: Schema.Types.ObjectId, ref: 'User', required: true },
-    productId: { type: Schema.Types.ObjectId, ref: 'Product', required: true },
-  },
-  {
-    timestamps: true,
-    collection: 'wishlists',
-  }
-);
-
-wishlistSchema.index({ customerId: 1, productId: 1 }, { unique: true });
-
-export const WishlistModel: Model<WishlistDocument> =
-  (models.Wishlist as Model<WishlistDocument> | undefined) ??
-  model<WishlistDocument>('Wishlist', wishlistSchema);
-
-export interface GalleryDocument {
-  title: string;
-  category: GalleryCategory;
-  imageUrl: string;
-  caption?: string;
-  sortOrder: number;
-  isPublished: boolean;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const gallerySchema = new Schema<GalleryDocument>(
-  {
-    title: { type: String, required: true, trim: true, maxlength: 120 },
-    category: { type: String, required: true, enum: GALLERY_CATEGORIES },
-    imageUrl: { type: String, required: true, trim: true },
-    caption: { type: String, trim: true, maxlength: 400 },
-    sortOrder: { type: Number, required: true, default: 0 },
-    isPublished: { type: Boolean, required: true, default: false },
-  },
-  {
-    timestamps: true,
-    collection: 'gallery_items',
-  }
-);
-
-gallerySchema.index({ isPublished: 1, category: 1, sortOrder: 1 });
-
-export const GalleryModel: Model<GalleryDocument> =
-  (models.Gallery as Model<GalleryDocument> | undefined) ??
-  model<GalleryDocument>('Gallery', gallerySchema);
-
-export interface SettingsDocument {
-  singletonKey: string;
-  businessName: string;
-  logoUrl: string;
-  whatsappNumber: string;
-  studioAddress: string;
-  contactPhone: string;
-  contactEmail?: string;
-  timezone: string;
-  currency: string;
-  allowInternationalPhones: boolean;
-  allowNegativeInventory: boolean;
-  socialLinks: {
-    instagram?: string;
-    facebook?: string;
-    youtube?: string;
-  };
-  updatedByAdminId?: Types.ObjectId;
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-const settingsSchema = new Schema<SettingsDocument>(
-  {
-    singletonKey: { type: String, required: true, default: 'default', unique: true },
-    businessName: { type: String, required: true, default: 'Shyama Nails & Jewels' },
-    logoUrl: { type: String, required: true, default: '/brand/shyama-logo.png' },
-    whatsappNumber: { type: String, required: true, default: '+919712121627' },
-    studioAddress: { type: String, required: true, default: 'Private Studio — Address configurable in Settings' },
-    contactPhone: { type: String, required: true, default: '+919712121627' },
-    contactEmail: { type: String, trim: true, lowercase: true },
-    timezone: { type: String, required: true, default: DEFAULT_TIMEZONE },
-    currency: { type: String, required: true, default: DEFAULT_CURRENCY },
-    allowInternationalPhones: { type: Boolean, required: true, default: false },
-    allowNegativeInventory: { type: Boolean, required: true, default: false },
-    socialLinks: {
-      instagram: { type: String, trim: true },
-      facebook: { type: String, trim: true },
-      youtube: { type: String, trim: true },
-    },
-    updatedByAdminId: { type: Schema.Types.ObjectId, ref: 'Admin' },
-  },
-  {
-    timestamps: true,
-    collection: 'settings',
-  }
-);
-
-export const SettingsModel: Model<SettingsDocument> =
-  (models.Settings as Model<SettingsDocument> | undefined) ??
-  model<SettingsDocument>('Settings', settingsSchema);

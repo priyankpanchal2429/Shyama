@@ -54,6 +54,7 @@ export function CustomerPortal({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   // Profile form states
+  const [userIdInput, setUserIdInput] = useState(user.userId ?? '');
   const [fullName, setFullName] = useState(user.fullName);
   const [dobDisplay, setDobDisplay] = useState(formatIsoDobToDisplay(user.dateOfBirth));
   const [currentPassword, setCurrentPassword] = useState('');
@@ -102,7 +103,9 @@ export function CustomerPortal({
     e.preventDefault();
     setErrorMsg(null);
     setFeedback(null);
+    const trimmedUserId = userIdInput.trim().toLowerCase();
     const res = await updateCustomerProfile({
+      ...(trimmedUserId ? { userId: trimmedUserId } : {}),
       fullName,
       dateOfBirth: dobDisplay,
     });
@@ -368,6 +371,21 @@ export function CustomerPortal({
             className="space-y-4 rounded-3xl border border-separator-border bg-background-primary-default p-6 shadow-xs"
           >
             <h3 className="text-title-3-semibold text-text-primary">Personal Details</h3>
+            <div className="space-y-1.5">
+              <label htmlFor="prof-userid" className="block text-caption-1-medium text-text-primary">
+                User ID
+              </label>
+              <input
+                id="prof-userid"
+                type="text"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder="e.g. aarohi_mehta"
+                value={userIdInput}
+                onChange={(e) => setUserIdInput(e.target.value)}
+                className="h-11 w-full rounded-2xl border border-separator-border bg-background-secondary-default px-3.5 text-body-regular text-text-primary focus:border-brand-forest focus:outline-none focus:ring-2 focus:ring-border-focus-ring/25"
+              />
+            </div>
             <div className="space-y-1.5">
               <label htmlFor="prof-name" className="block text-caption-1-medium text-text-primary">
                 Full Name

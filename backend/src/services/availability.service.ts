@@ -1,4 +1,4 @@
-import { AppointmentModel, AvailabilityRuleModel, NailServiceModel } from '@shyama/database';
+import { AppointmentModel, NailModel, StoreModel } from '@shyama/database';
 import type { AvailableTimeSlotDto } from '@shyama/shared';
 import { AppError } from '../errors/app-error';
 
@@ -39,17 +39,19 @@ export class AvailabilityService {
     date: string;
     serviceId: string;
   }): Promise<AvailableTimeSlotDto[]> {
-    const service = await NailServiceModel.findOne({
+    const service = await NailModel.findOne({
       _id: params.serviceId,
+      kind: 'service',
       isPublished: true,
       isAvailable: true,
     }).lean();
 
-    if (!service) {
+    if (!service || !service.durationMinutes) {
       throw AppError.notFound('Selected nail service is currently unavailable');
     }
 
-    const rule = await AvailabilityRuleModel.findOne({ singletonKey: 'default' }).lean();
+    const store = await StoreModel.findOne({ singletonKey: 'default' }).select('availability').lean();
+    const rule = store?.availability;
     if (!rule) {
       return [];
     }

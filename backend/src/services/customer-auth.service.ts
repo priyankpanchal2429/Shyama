@@ -1,11 +1,12 @@
 import { UserModel } from '@shyama/database';
-import type {
-  CustomerChangePasswordInput,
-  CustomerLoginInput,
-  CustomerProfileUpdateInput,
-  CustomerRegisterInput,
-  ForgotPasswordResetInput,
-  UserDto,
+import {
+  normalizePhoneNumber,
+  type CustomerChangePasswordInput,
+  type CustomerLoginInput,
+  type CustomerProfileUpdateInput,
+  type CustomerRegisterInput,
+  type ForgotPasswordResetInput,
+  type UserDto,
 } from '@shyama/shared';
 import { AppError } from '../errors/app-error';
 import { toUserDto } from './mappers';
@@ -20,7 +21,8 @@ export interface CustomerAuthSessionResult {
 }
 
 /**
- * Handles customer OTP-gated registration, login, password recovery, and self-service profile updates.
+ * Handles customer OTP-gated registration, login (User ID or phone),
+ * password recovery, and self-service profile updates.
  */
 export class CustomerAuthService {
   constructor(
@@ -30,21 +32,40 @@ export class CustomerAuthService {
     private readonly settingsService: SettingsService
   ) {}
 
+  private async ensureUniqueUserId(
+    requestedUserId: string | undefined,
+    excludeId?: string
+  ): Promise<string | undefined> {
+    if (!requestedUserId) return undefined;
+    const normalized = requestedUserId.trim().toLowerCase();
+    const existing = await UserModel.findOne({
+      userId: normalized,
+      ...(excludeId ? { _id: { $ne: excludeId } } : {}),
+    }).lean();
+    if (existing) {
+      throw AppError.conflict('This User ID is already taken. Choose another one.');
+    }
+    return normalized;
+  }
+
   async requestRegistrationOtp(
     input: CustomerRegisterInput
   ): Promise<{ expiresInSeconds: number; devCode?: string }> {
     await this.settingsService.assertPhoneAllowed(input.phoneNumber);
 
-    const existing = await UserModel.findOne({ phoneNumber: input.phoneNumber }).lean();
-    if (existing) {
+    const existingPhone = await UserModel.findOne({ phoneNumber: input.phoneNumber }).lean();
+    if (existingPhone) {
       throw AppError.conflict('An account with this phone number already exists');
     }
 
+    const normalizedUserId = await this.ensureUniqueUserId(input.userId);
     const passwordHash = await this.passwordService.hashPassword(input.password);
+
     return this.otpService.issueOtp({
       phoneNumber: input.phoneNumber,
       purpose: 'register',
       pendingRegistration: {
+        ...(normalizedUserId ? { userId: normalizedUserId } : {}),
         fullName: input.fullName,
         dateOfBirth: input.dateOfBirth,
         passwordHash,
@@ -71,11 +92,17 @@ export class CustomerAuthService {
       throw AppError.badRequest('Registration data was missing or expired. Please register again.');
     }
 
+    const validatedUserId = await this.ensureUniqueUserId(
+      otpRecord.pendingRegistration.userId
+    );
+
     const createdUser = await UserModel.create({
+      ...(validatedUserId ? { userId: validatedUserId } : {}),
       fullName: otpRecord.pendingRegistration.fullName,
       phoneNumber: params.phoneNumber,
       dateOfBirth: otpRecord.pendingRegistration.dateOfBirth,
       passwordHash: otpRecord.pendingRegistration.passwordHash,
+      wishlistProductIds: [],
       isPhoneVerified: true,
       isActive: true,
     });
@@ -85,9 +112,17 @@ export class CustomerAuthService {
   }
 
   async login(input: CustomerLoginInput): Promise<CustomerAuthSessionResult> {
-    const user = await UserModel.findOne({ phoneNumber: input.phoneNumber }).select('+passwordHash');
+    const rawIdentifier = (input.userId ?? input.phoneNumber ?? '').trim();
+    const normalizedPhone = normalizePhoneNumber(rawIdentifier, { allowInternational: true });
+    const normalizedUserId = rawIdentifier.toLowerCase();
+
+    const queryFilter = normalizedPhone
+      ? { $or: [{ phoneNumber: normalizedPhone }, { userId: normalizedUserId }] }
+      : { userId: normalizedUserId };
+
+    const user = await UserModel.findOne(queryFilter).select('+passwordHash');
     if (!user) {
-      throw AppError.unauthorized('Invalid phone number or password');
+      throw AppError.unauthorized('Invalid User ID / phone number or password');
     }
 
     if (!user.isActive) {
@@ -103,7 +138,7 @@ export class CustomerAuthService {
       user.passwordHash
     );
     if (!passwordMatches) {
-      throw AppError.unauthorized('Invalid phone number or password');
+      throw AppError.unauthorized('Invalid User ID / phone number or password');
     }
 
     if (!user.isPhoneVerified) {
@@ -180,6 +215,9 @@ export class CustomerAuthService {
       throw AppError.notFound('Customer account not found');
     }
 
+    if (input.userId !== undefined) {
+      user.userId = await this.ensureUniqueUserId(input.userId, customerId);
+    }
     if (input.fullName !== undefined) {
       user.fullName = input.fullName;
     }

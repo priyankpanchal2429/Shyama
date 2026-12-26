@@ -1,5 +1,5 @@
 import { DEFAULT_ROLE_PERMISSIONS, DEFAULT_TIMEZONE, DEFAULT_CURRENCY } from '@shyama/shared';
-import { AdminModel, AvailabilityRuleModel, SettingsModel } from './models';
+import { AdminModel, StoreModel } from './models';
 
 export interface InitialOwnerInput {
   fullName: string;
@@ -10,62 +10,55 @@ export interface InitialOwnerInput {
 }
 
 export interface SeedResult {
-  settingsCreated: boolean;
-  availabilityCreated: boolean;
+  storeCreated: boolean;
   ownerAction: 'created' | 'updated' | 'already_exists';
   ownerUserId: string;
 }
 
+function buildDefaultWeeklyHours() {
+  return Array.from({ length: 7 }, (_, dayOfWeek) => ({
+    dayOfWeek,
+    isOpen: dayOfWeek !== 0, // Mon-Sat open by default; Sun closed by default
+    openTime: '11:00',
+    closeTime: '19:30',
+    breaks: [{ startTime: '14:00', endTime: '14:45' }],
+  }));
+}
+
 /**
- * Ensures Settings and AvailabilityRule singleton records exist without overwriting
- * values later customized via the Admin dashboard.
+ * Ensures the singleton Store document (settings, availability, categories, gallery)
+ * exists without overwriting admin-edited values.
  */
-export async function ensureSingletonDefaults(): Promise<{
-  settingsCreated: boolean;
-  availabilityCreated: boolean;
-}> {
-  const existingSettings = await SettingsModel.findOne({ singletonKey: 'default' }).lean();
-  let settingsCreated = false;
-  if (!existingSettings) {
-    await SettingsModel.create({
-      singletonKey: 'default',
-      businessName: 'Shyama Nails & Jewels',
-      logoUrl: '/brand/shyama-logo.png',
-      whatsappNumber: '+919712121627',
-      studioAddress: 'Private Studio — Address configurable in Settings',
-      contactPhone: '+919712121627',
-      timezone: DEFAULT_TIMEZONE,
-      currency: DEFAULT_CURRENCY,
-      allowInternationalPhones: false,
-      allowNegativeInventory: false,
-      socialLinks: {
-        instagram: 'https://www.instagram.com/shyama_nails_and_jewels/',
-      },
-    });
-    settingsCreated = true;
+export async function ensureSingletonDefaults(): Promise<{ storeCreated: boolean }> {
+  const existingStore = await StoreModel.findOne({ singletonKey: 'default' }).lean();
+  if (existingStore) {
+    return { storeCreated: false };
   }
 
-  const existingAvailability = await AvailabilityRuleModel.findOne({ singletonKey: 'default' }).lean();
-  let availabilityCreated = false;
-  if (!existingAvailability) {
-    const defaultWeeklyHours = Array.from({ length: 7 }, (_, dayOfWeek) => ({
-      dayOfWeek,
-      isOpen: dayOfWeek !== 0, // Mon-Sat open by default; Sun closed by default
-      openTime: '11:00',
-      closeTime: '19:30',
-      breaks: [{ startTime: '14:00', endTime: '14:45' }],
-    }));
-
-    await AvailabilityRuleModel.create({
-      singletonKey: 'default',
+  await StoreModel.create({
+    singletonKey: 'default',
+    businessName: 'Shyama Nails & Jewels',
+    logoUrl: '/brand/shyama-logo.png',
+    whatsappNumber: '+919712121627',
+    studioAddress: 'Private Studio — Address configurable in Settings',
+    contactPhone: '+919712121627',
+    timezone: DEFAULT_TIMEZONE,
+    currency: DEFAULT_CURRENCY,
+    allowInternationalPhones: false,
+    allowNegativeInventory: false,
+    socialLinks: {
+      instagram: 'https://www.instagram.com/shyama_nails_and_jewels/',
+    },
+    availability: {
       timezone: DEFAULT_TIMEZONE,
-      weeklyHours: defaultWeeklyHours,
+      weeklyHours: buildDefaultWeeklyHours(),
       unavailableDates: [],
-    });
-    availabilityCreated = true;
-  }
+    },
+    categories: [],
+    gallery: [],
+  });
 
-  return { settingsCreated, availabilityCreated };
+  return { storeCreated: true };
 }
 
 /**
@@ -73,7 +66,7 @@ export async function ensureSingletonDefaults(): Promise<{
  * `userId` is missing (legacy migration) or `syncExistingOwner` is explicitly enabled.
  */
 export async function seedInitialDatabase(owner: InitialOwnerInput): Promise<SeedResult> {
-  const { settingsCreated, availabilityCreated } = await ensureSingletonDefaults();
+  const { storeCreated } = await ensureSingletonDefaults();
   const normalizedUserId = owner.userId.trim().toLowerCase();
   const normalizedEmail = owner.email?.trim().toLowerCase() || undefined;
 
@@ -101,8 +94,7 @@ export async function seedInitialDatabase(owner: InitialOwnerInput): Promise<See
     }
 
     return {
-      settingsCreated,
-      availabilityCreated,
+      storeCreated,
       ownerAction: updated ? 'updated' : 'already_exists',
       ownerUserId: existingOwner.userId,
     };
@@ -119,8 +111,7 @@ export async function seedInitialDatabase(owner: InitialOwnerInput): Promise<See
   });
 
   return {
-    settingsCreated,
-    availabilityCreated,
+    storeCreated,
     ownerAction: 'created',
     ownerUserId: normalizedUserId,
   };

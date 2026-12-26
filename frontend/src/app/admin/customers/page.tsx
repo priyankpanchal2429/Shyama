@@ -78,7 +78,7 @@ export default function CustomersModulePage() {
             type="search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name or phone number"
+            placeholder="Search name, User ID, or phone number"
             className="w-full bg-transparent text-caption-1-regular text-text-primary focus:outline-none"
           />
         </label>
@@ -116,6 +116,7 @@ export default function CustomersModulePage() {
                       {user.fullName}
                     </p>
                     <p className="text-caption-1-regular text-text-secondary">
+                      {user.userId ? `@${user.userId} · ` : ''}
                       {user.phoneNumber} · DOB {formatIsoDobToDisplay(user.dateOfBirth)}
                     </p>
                   </div>

@@ -1,20 +1,17 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
+import { Types } from 'mongoose';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
   AppointmentModel,
-  AvailabilityRuleModel,
-  CategoryModel,
   connectDatabase,
   disconnectDatabase,
   EnquiryModel,
-  InventoryModel,
-  NailServiceModel,
+  NailModel,
   ProductModel,
   seedInitialDatabase,
-  SettingsModel,
+  StoreModel,
   UserModel,
-  WishlistModel,
 } from '@shyama/database';
 import { buildApp } from './app';
 import { loadEnv } from './config/env';
@@ -45,9 +42,8 @@ before(async () => {
   await Promise.all([
     UserModel.syncIndexes(),
     AppointmentModel.syncIndexes(),
-    WishlistModel.syncIndexes(),
     EnquiryModel.syncIndexes(),
-    InventoryModel.syncIndexes(),
+    StoreModel.syncIndexes(),
   ]);
 
   const pw = new PasswordService();
@@ -57,12 +53,17 @@ before(async () => {
     passwordHash: await pw.hashPassword('OwnerPass#123'),
   });
 
-  await SettingsModel.updateOne(
+  const catId = new Types.ObjectId();
+  await StoreModel.updateOne(
     { singletonKey: 'default' },
-    { $set: { whatsappNumber: '+919820011223' } }
+    {
+      $set: { whatsappNumber: '+919820011223' },
+      $push: { categories: { _id: catId, name: 'Rings', slug: 'rings', sortOrder: 1, isActive: true } },
+    }
   );
 
-  const svc = await NailServiceModel.create({
+  const svc = await NailModel.create({
+    kind: 'service',
     name: 'Luxury Bridal Gel Set',
     category: 'Gel Extensions',
     description: '90-minute signature bridal extension session',
@@ -75,34 +76,28 @@ before(async () => {
   });
   serviceId = svc._id.toString();
 
-  const cat = await CategoryModel.create({
-    name: 'Rings',
-    slug: 'rings',
-    sortOrder: 1,
-    isActive: true,
-  });
   const product = await ProductModel.create({
     name: 'Aurelia Solitaire Ring',
     slug: 'aurelia-solitaire-ring',
     description: 'Anti-tarnish brushed gold ring',
     collectionName: 'Anti-Tarnish Jewellery',
-    categoryId: cat._id,
+    categoryId: catId,
     images: [],
-    variants: [{ sku: 'SHY-RNG-101', label: 'Size 6', priceInr: 1199, isActive: true }],
+    variants: [
+      {
+        sku: 'SHY-RNG-101',
+        label: 'Size 6',
+        priceInr: 1199,
+        isActive: true,
+        studioQuantity: 10,
+        lowStockThreshold: 2,
+      },
+    ],
     isPublished: true,
     isArchived: false,
   });
   productId = product._id.toString();
   variantId = product.variants[0]!._id.toString();
-
-  await InventoryModel.create({
-    productId: product._id,
-    variantId: product.variants[0]!._id,
-    locationType: 'studio',
-    locationId: 'main-studio',
-    quantity: 10,
-    lowStockThreshold: 2,
-  });
 
   futureSaturdayStr = getNextSaturdayYyyyMmDd();
 
@@ -133,9 +128,9 @@ before(async () => {
   });
 
   // Ensure unavailable date can be verified later without modifying global default
-  await AvailabilityRuleModel.updateOne(
+  await StoreModel.updateOne(
     { singletonKey: 'default' },
-    { $push: { unavailableDates: { date: '2028-01-01', reason: 'New Year Holiday' } } }
+    { $push: { 'availability.unavailableDates': { date: '2028-01-01', reason: 'New Year Holiday' } } }
   );
 
   const env = loadEnv({
@@ -317,8 +312,9 @@ test('Wishlist CRUD and WhatsApp enquiries persist cleanly without reducing inve
   assert.equal(myEnqRes.json().data.length, 1);
 
   // Confirm inventory was NEVER reduced by WhatsApp enquiries
-  const invAfter = await InventoryModel.findOne({ productId, variantId }).lean();
-  assert.equal(invAfter?.quantity, 10);
+  const prodAfter = await ProductModel.findById(productId).lean();
+  const variantAfter = prodAfter?.variants.find((v) => v._id.toString() === variantId);
+  assert.equal(variantAfter?.studioQuantity, 10);
 
   // 4. Remove wishlist item
   const removeWish = await app.inject({

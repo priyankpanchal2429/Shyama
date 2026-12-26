@@ -1,37 +1,19 @@
 import { model, models, Schema, type HydratedDocument, type Model, type Types } from 'mongoose';
-import { JEWELLERY_COLLECTIONS, type JewelleryCollection } from '@shyama/shared';
+import {
+  INVENTORY_LOCATION_TYPES,
+  JEWELLERY_COLLECTIONS,
+  STOCK_MOVEMENT_TYPES,
+  type InventoryLocationType,
+  type JewelleryCollection,
+  type StockMovementType,
+} from '@shyama/shared';
 
-export interface CategoryDocument {
-  name: string;
-  slug: string;
-  description?: string;
-  sortOrder: number;
-  isActive: boolean;
-  createdAt: Date;
+export interface VariantEventAllocationSubdocument {
+  eventId: string;
+  quantity: number;
+  lowStockThreshold: number;
   updatedAt: Date;
 }
-
-export type HydratedCategoryDocument = HydratedDocument<CategoryDocument>;
-
-const categorySchema = new Schema<CategoryDocument>(
-  {
-    name: { type: String, required: true, trim: true, maxlength: 80 },
-    slug: { type: String, required: true, trim: true, lowercase: true, unique: true },
-    description: { type: String, trim: true, maxlength: 500 },
-    sortOrder: { type: Number, required: true, default: 0 },
-    isActive: { type: Boolean, required: true, default: true },
-  },
-  {
-    timestamps: true,
-    collection: 'categories',
-  }
-);
-
-categorySchema.index({ isActive: 1, sortOrder: 1 });
-
-export const CategoryModel: Model<CategoryDocument> =
-  (models.Category as Model<CategoryDocument> | undefined) ??
-  model<CategoryDocument>('Category', categorySchema);
 
 export interface ProductVariantSubdocument {
   _id: Types.ObjectId;
@@ -41,6 +23,23 @@ export interface ProductVariantSubdocument {
   priceInr: number;
   salePriceInr?: number;
   isActive: boolean;
+  studioQuantity: number;
+  lowStockThreshold: number;
+  eventAllocations: VariantEventAllocationSubdocument[];
+}
+
+export interface ProductStockMovementSubdocument {
+  _id: Types.ObjectId;
+  variantId: Types.ObjectId;
+  locationType: InventoryLocationType;
+  locationId: string;
+  previousQuantity: number;
+  quantityChanged: number;
+  newQuantity: number;
+  movementType: StockMovementType;
+  reason: string;
+  adminId: Types.ObjectId;
+  createdAt: Date;
 }
 
 export interface ProductDocument {
@@ -52,6 +51,7 @@ export interface ProductDocument {
   images: string[];
   specifications: Map<string, string>;
   variants: ProductVariantSubdocument[];
+  stockMovements: ProductStockMovementSubdocument[];
   isPublished: boolean;
   isArchived: boolean;
   createdAt: Date;
@@ -60,6 +60,16 @@ export interface ProductDocument {
 
 export type HydratedProductDocument = HydratedDocument<ProductDocument>;
 
+const eventAllocationSchema = new Schema<VariantEventAllocationSubdocument>(
+  {
+    eventId: { type: String, required: true, trim: true },
+    quantity: { type: Number, required: true, default: 0 },
+    lowStockThreshold: { type: Number, required: true, default: 2, min: 0 },
+    updatedAt: { type: Date, required: true, default: () => new Date() },
+  },
+  { _id: false }
+);
+
 const variantSchema = new Schema<ProductVariantSubdocument>({
   sku: { type: String, required: true, trim: true, uppercase: true },
   label: { type: String, required: true, trim: true, maxlength: 80 },
@@ -67,6 +77,22 @@ const variantSchema = new Schema<ProductVariantSubdocument>({
   priceInr: { type: Number, required: true, min: 0 },
   salePriceInr: { type: Number, required: false, min: 0 },
   isActive: { type: Boolean, required: true, default: true },
+  studioQuantity: { type: Number, required: true, default: 0 },
+  lowStockThreshold: { type: Number, required: true, default: 5, min: 0 },
+  eventAllocations: { type: [eventAllocationSchema], required: true, default: [] },
+});
+
+const stockMovementSchema = new Schema<ProductStockMovementSubdocument>({
+  variantId: { type: Schema.Types.ObjectId, required: true },
+  locationType: { type: String, required: true, enum: INVENTORY_LOCATION_TYPES },
+  locationId: { type: String, required: true, trim: true },
+  previousQuantity: { type: Number, required: true },
+  quantityChanged: { type: Number, required: true },
+  newQuantity: { type: Number, required: true },
+  movementType: { type: String, required: true, enum: STOCK_MOVEMENT_TYPES },
+  reason: { type: String, required: true, trim: true, maxlength: 300 },
+  adminId: { type: Schema.Types.ObjectId, ref: 'Admin', required: true },
+  createdAt: { type: Date, required: true, default: () => new Date() },
 });
 
 const productSchema = new Schema<ProductDocument>(
@@ -81,12 +107,12 @@ const productSchema = new Schema<ProductDocument>(
     },
     categoryId: {
       type: Schema.Types.ObjectId,
-      ref: 'Category',
       required: true,
     },
     images: { type: [String], required: true, default: [] },
     specifications: { type: Map, of: String, default: {} },
     variants: { type: [variantSchema], required: true, default: [] },
+    stockMovements: { type: [stockMovementSchema], required: true, default: [] },
     isPublished: { type: Boolean, required: true, default: false },
     isArchived: { type: Boolean, required: true, default: false },
   },

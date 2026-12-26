@@ -1,7 +1,9 @@
+export const DEFAULT_DATABASE_NAME = 'shyama' as const;
+
 export const DATABASE_ENVIRONMENTS = {
-  development: 'shyama_dev',
-  staging: 'shyama_staging',
-  production: 'shyama_prod',
+  development: DEFAULT_DATABASE_NAME,
+  staging: DEFAULT_DATABASE_NAME,
+  production: DEFAULT_DATABASE_NAME,
 } as const;
 
 export type DatabaseEnvironment = keyof typeof DATABASE_ENVIRONMENTS;

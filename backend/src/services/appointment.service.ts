@@ -1,4 +1,4 @@
-import { AppointmentModel, NailServiceModel } from '@shyama/database';
+import { AppointmentModel, NailModel } from '@shyama/database';
 import type {
   AppointmentCreateInput,
   CustomerAppointmentDto,
@@ -25,7 +25,7 @@ export class AppointmentService {
       serviceId: input.serviceId,
     });
 
-    const service = await NailServiceModel.findById(input.serviceId).lean();
+    const service = await NailModel.findOne({ _id: input.serviceId, kind: 'service' }).lean();
     if (!service) {
       throw AppError.notFound('Selected nail service not found');
     }
@@ -51,10 +51,10 @@ export class AppointmentService {
       updatedAt: created.updatedAt.toISOString(),
       service: {
         id: service._id.toString(),
-        name: service.name,
+        name: service.name ?? 'Nail Service',
         category: service.category,
-        priceInr: service.priceInr,
-        durationMinutes: service.durationMinutes,
+        priceInr: service.priceInr ?? 0,
+        durationMinutes: service.durationMinutes ?? 60,
       },
     };
   }
@@ -73,16 +73,18 @@ export class AppointmentService {
 
     const serviceIds = Array.from(new Set(docs.map((d) => d.serviceId.toString())));
     const services =
-      serviceIds.length > 0 ? await NailServiceModel.find({ _id: { $in: serviceIds } }).lean() : [];
+      serviceIds.length > 0
+        ? await NailModel.find({ _id: { $in: serviceIds }, kind: 'service' }).lean()
+        : [];
     const serviceMap = new Map(
       services.map((svc) => [
         svc._id.toString(),
         {
           id: svc._id.toString(),
-          name: svc.name,
+          name: svc.name ?? 'Nail Service',
           category: svc.category,
-          priceInr: svc.priceInr,
-          durationMinutes: svc.durationMinutes,
+          priceInr: svc.priceInr ?? 0,
+          durationMinutes: svc.durationMinutes ?? 60,
         },
       ])
     );
@@ -123,7 +125,7 @@ export class AppointmentService {
     doc.status = 'Cancelled';
     await doc.save();
 
-    const service = await NailServiceModel.findById(doc.serviceId).lean();
+    const service = await NailModel.findOne({ _id: doc.serviceId, kind: 'service' }).lean();
     return {
       id: doc._id.toString(),
       customerId: doc.customerId.toString(),
@@ -139,10 +141,10 @@ export class AppointmentService {
         ? {
             service: {
               id: service._id.toString(),
-              name: service.name,
+              name: service.name ?? 'Nail Service',
               category: service.category,
-              priceInr: service.priceInr,
-              durationMinutes: service.durationMinutes,
+              priceInr: service.priceInr ?? 0,
+              durationMinutes: service.durationMinutes ?? 60,
             },
           }
         : {}),

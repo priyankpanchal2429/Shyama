@@ -2,14 +2,12 @@ import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import {
-  CategoryModel,
   connectDatabase,
   disconnectDatabase,
-  InventoryModel,
-  NailPortfolioModel,
-  NailServiceModel,
+  NailModel,
   ProductModel,
   seedInitialDatabase,
+  StoreModel,
   UserModel,
 } from '@shyama/database';
 import { buildApp } from './app';
@@ -27,9 +25,9 @@ before(async () => {
   mongoUri = mongod.getUri();
   await connectDatabase({ uri: mongoUri, dbName: 'shyama_test' });
   await Promise.all([
-    CategoryModel.syncIndexes(),
+    StoreModel.syncIndexes(),
     ProductModel.syncIndexes(),
-    InventoryModel.syncIndexes(),
+    NailModel.syncIndexes(),
     UserModel.syncIndexes(),
   ]);
 
@@ -169,7 +167,7 @@ test('Admin categories, products (auto inventory), studio services, customer con
     },
   });
   assert.equal(svcRes.statusCode, 201);
-  assert.equal(await NailServiceModel.countDocuments({}), 1);
+  assert.equal(await NailModel.countDocuments({ kind: 'service' }), 1);
 
   const portRes = await app.inject({
     method: 'POST',
@@ -183,7 +181,7 @@ test('Admin categories, products (auto inventory), studio services, customer con
     },
   });
   assert.equal(portRes.statusCode, 201);
-  assert.equal(await NailPortfolioModel.countDocuments({}), 1);
+  assert.equal(await NailModel.countDocuments({ kind: 'portfolio' }), 1);
 
   // 4. Customer detail never exposes passwordHash; Owner can disable & reactivate customer
   const detailRes = await app.inject({

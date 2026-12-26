@@ -66,6 +66,7 @@ export interface HealthStatusDto {
 
 export interface UserDto {
   id: string;
+  userId?: string;
   fullName: string;
   phoneNumber: string;
   dateOfBirth: string; // YYYY-MM-DD canonical storage

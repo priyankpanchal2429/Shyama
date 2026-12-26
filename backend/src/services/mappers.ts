@@ -4,6 +4,7 @@ import type { AdminDto, UserDto } from '@shyama/shared';
 export function toUserDto(doc: HydratedUserDocument): UserDto {
   return {
     id: doc._id.toString(),
+    ...(doc.userId ? { userId: doc.userId } : {}),
     fullName: doc.fullName,
     phoneNumber: doc.phoneNumber,
     dateOfBirth: doc.dateOfBirth,

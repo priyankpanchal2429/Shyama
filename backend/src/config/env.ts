@@ -11,7 +11,11 @@ const envSchema = z
     APP_TIMEZONE: z.string().trim().min(1).default(DEFAULT_TIMEZONE),
 
     MONGODB_URI: z.string().trim().default(''),
-    MONGODB_DB_NAME: z.string().trim().min(1).default('shyama_dev'),
+    MONGODB_DB_NAME: z.string().trim().min(1).default('shyama'),
+    SEED_OWNER_NAME: z.string().trim().default('Shyama Owner'),
+    SEED_OWNER_USER_ID: z.string().trim().toLowerCase().default(''),
+    SEED_OWNER_PASSWORD: z.string().default(''),
+    SEED_SYNC_EXISTING_OWNER: z.enum(['true', 'false']).optional().default('false'),
     CLOUDINARY_CLOUD_NAME: z.string().trim().default(''),
     CLOUDINARY_API_KEY: z.string().trim().default(''),
     CLOUDINARY_API_SECRET: z.string().trim().default(''),

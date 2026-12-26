@@ -1,9 +1,4 @@
-import {
-  AppointmentModel,
-  AvailabilityRuleModel,
-  NailServiceModel,
-  UserModel,
-} from '@shyama/database';
+import { AppointmentModel, NailModel, StoreModel, UserModel } from '@shyama/database';
 import {
   DEFAULT_TIMEZONE,
   type AdminAppointmentActionInput,
@@ -50,7 +45,9 @@ export class AdminAppointmentService {
 
     const [customers, services] = await Promise.all([
       customerIds.length > 0 ? UserModel.find({ _id: { $in: customerIds } }).lean() : [],
-      serviceIds.length > 0 ? NailServiceModel.find({ _id: { $in: serviceIds } }).lean() : [],
+      serviceIds.length > 0
+        ? NailModel.find({ _id: { $in: serviceIds }, kind: 'service' }).lean()
+        : [],
     ]);
 
     const customerMap = new Map(
@@ -64,10 +61,10 @@ export class AdminAppointmentService {
         s._id.toString(),
         {
           id: s._id.toString(),
-          name: s.name,
+          name: s.name ?? 'Nail Service',
           category: s.category,
-          priceInr: s.priceInr,
-          durationMinutes: s.durationMinutes,
+          priceInr: s.priceInr ?? 0,
+          durationMinutes: s.durationMinutes ?? 60,
         },
       ])
     );
@@ -102,7 +99,7 @@ export class AdminAppointmentService {
       throw AppError.notFound('Appointment not found');
     }
 
-    const service = await NailServiceModel.findById(doc.serviceId).lean();
+    const service = await NailModel.findOne({ _id: doc.serviceId, kind: 'service' }).lean();
     const durationMs = (service?.durationMinutes ?? 60) * 60 * 1000;
 
     let nextStart = doc.startAt;
@@ -181,10 +178,10 @@ export class AdminAppointmentService {
         ? {
             service: {
               id: service._id.toString(),
-              name: service.name,
+              name: service.name ?? 'Nail Service',
               category: service.category,
-              priceInr: service.priceInr,
-              durationMinutes: service.durationMinutes,
+              priceInr: service.priceInr ?? 0,
+              durationMinutes: service.durationMinutes ?? 60,
             },
           }
         : {}),
@@ -192,8 +189,9 @@ export class AdminAppointmentService {
   }
 
   async getAvailabilityRules(): Promise<AvailabilityRuleDto> {
-    const doc = await AvailabilityRuleModel.findOne({ singletonKey: 'default' }).lean();
-    if (!doc) {
+    const doc = await StoreModel.findOne({ singletonKey: 'default' }).lean();
+    const availability = doc?.availability;
+    if (!doc || !availability) {
       return {
         id: 'default',
         timezone: DEFAULT_TIMEZONE,
@@ -210,15 +208,15 @@ export class AdminAppointmentService {
 
     return {
       id: doc._id.toString(),
-      timezone: doc.timezone,
-      weeklyHours: doc.weeklyHours.map((w) => ({
+      timezone: availability.timezone,
+      weeklyHours: availability.weeklyHours.map((w) => ({
         dayOfWeek: w.dayOfWeek,
         isOpen: w.isOpen,
         openTime: w.openTime,
         closeTime: w.closeTime,
         breaks: w.breaks.map((b) => ({ startTime: b.startTime, endTime: b.endTime })),
       })),
-      unavailableDates: doc.unavailableDates.map((d) => ({
+      unavailableDates: availability.unavailableDates.map((d) => ({
         date: d.date,
         ...(d.reason ? { reason: d.reason } : {}),
       })),
@@ -228,13 +226,15 @@ export class AdminAppointmentService {
   async updateAvailabilityRules(
     input: AdminAvailabilityUpdateInput
   ): Promise<AvailabilityRuleDto> {
-    const updated = await AvailabilityRuleModel.findOneAndUpdate(
+    const updated = await StoreModel.findOneAndUpdate(
       { singletonKey: 'default' },
       {
         $set: {
-          timezone: input.timezone,
-          weeklyHours: input.weeklyHours,
-          unavailableDates: input.unavailableDates,
+          availability: {
+            timezone: input.timezone,
+            weeklyHours: input.weeklyHours,
+            unavailableDates: input.unavailableDates,
+          },
         },
       },
       { upsert: true, returnDocument: 'after' }
@@ -242,15 +242,15 @@ export class AdminAppointmentService {
 
     return {
       id: updated._id.toString(),
-      timezone: updated.timezone,
-      weeklyHours: updated.weeklyHours.map((w) => ({
+      timezone: updated.availability.timezone,
+      weeklyHours: updated.availability.weeklyHours.map((w) => ({
         dayOfWeek: w.dayOfWeek,
         isOpen: w.isOpen,
         openTime: w.openTime,
         closeTime: w.closeTime,
         breaks: w.breaks.map((b) => ({ startTime: b.startTime, endTime: b.endTime })),
       })),
-      unavailableDates: updated.unavailableDates.map((d) => ({
+      unavailableDates: updated.availability.unavailableDates.map((d) => ({
         date: d.date,
         ...(d.reason ? { reason: d.reason } : {}),
       })),

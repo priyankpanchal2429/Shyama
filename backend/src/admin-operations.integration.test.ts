@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import test, { after, before } from 'node:test';
 import { MongoMemoryServer } from 'mongodb-memory-server';
+import { Types } from 'mongoose';
 import {
   AppointmentModel,
-  CategoryModel,
   connectDatabase,
   disconnectDatabase,
   EnquiryModel,
-  InventoryModel,
-  NailServiceModel,
+  NailModel,
   PopUpEventModel,
   ProductModel,
   seedInitialDatabase,
-  StockMovementModel,
+  StoreModel,
   UserModel,
 } from '@shyama/database';
 import { buildApp } from './app';
@@ -33,10 +32,9 @@ before(async () => {
   mongoUri = mongod.getUri();
   await connectDatabase({ uri: mongoUri, dbName: 'shyama_test' });
   await Promise.all([
-    CategoryModel.syncIndexes(),
+    StoreModel.syncIndexes(),
     ProductModel.syncIndexes(),
-    InventoryModel.syncIndexes(),
-    StockMovementModel.syncIndexes(),
+    NailModel.syncIndexes(),
     AppointmentModel.syncIndexes(),
     PopUpEventModel.syncIndexes(),
   ]);
@@ -48,28 +46,33 @@ before(async () => {
     passwordHash: await pw.hashPassword('OwnerPass#123'),
   });
 
-  const cat = await CategoryModel.create({ name: 'Bracelets', slug: 'bracelets', sortOrder: 1 });
+  const catId = new Types.ObjectId();
+  await StoreModel.updateOne(
+    { singletonKey: 'default' },
+    { $push: { categories: { _id: catId, name: 'Bracelets', slug: 'bracelets', sortOrder: 1, isActive: true } } }
+  );
+
   const prod = await ProductModel.create({
     name: 'Zoya Cuff',
     slug: 'zoya-cuff',
     description: '18K Gold-Plated sculptural cuff',
     collectionName: '18K Gold-Plated Jewellery',
-    categoryId: cat._id,
-    variants: [{ sku: 'SHY-BRC-01', label: 'Adjustable', priceInr: 1499, isActive: true }],
+    categoryId: catId,
+    variants: [
+      {
+        sku: 'SHY-BRC-01',
+        label: 'Adjustable',
+        priceInr: 1499,
+        isActive: true,
+        studioQuantity: 5,
+        lowStockThreshold: 2,
+      },
+    ],
     isPublished: true,
     isArchived: false,
   });
   productId = prod._id.toString();
   variantId = prod.variants[0]!._id.toString();
-
-  await InventoryModel.create({
-    productId: prod._id,
-    variantId: prod.variants[0]!._id,
-    locationType: 'studio',
-    locationId: 'main-studio',
-    quantity: 5,
-    lowStockThreshold: 2,
-  });
 
   const customer = await UserModel.create({
     fullName: 'Diya Kulkarni',
@@ -81,7 +84,8 @@ before(async () => {
   });
   customerId = customer._id.toString();
 
-  const svc = await NailServiceModel.create({
+  const svc = await NailModel.create({
+    kind: 'service',
     name: 'French Velvet Manicure',
     category: 'Manicure & Care',
     description: 'Signature sheer manicure',
@@ -204,8 +208,9 @@ test('Inventory adjustments enforce atomic negative-stock guards, log immutable 
   assert.equal(outRes.statusCode, 200);
 
   // Net stock: 5 + 3 - 2 = 6
-  const invDoc = await InventoryModel.findOne({ productId, variantId, locationType: 'studio' }).lean();
-  assert.equal(invDoc?.quantity, 6);
+  const updatedProdDoc = await ProductModel.findById(productId).lean();
+  const updatedVariantDoc = updatedProdDoc?.variants.find((v) => v._id.toString() === variantId);
+  assert.equal(updatedVariantDoc?.studioQuantity, 6);
 
   // 3. Allocate 2 pieces to a Pop-up Event
   const evtRes = await app.inject({
