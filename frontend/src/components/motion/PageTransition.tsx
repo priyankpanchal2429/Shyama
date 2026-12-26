@@ -7,8 +7,8 @@ import { motion, useReducedMotion } from 'motion/react';
 const BOARDUI_EASE = [0.22, 1, 0.36, 1] as const;
 
 /**
- * BoardUI-aligned page switch transition: soft opacity + slight scale + <=3px blur
- * condensation on route changes, automatically disabled under prefers-reduced-motion.
+ * Calm ease-out page transition that animates opacity & subtle vertical settle
+ * without leaving persistent CSS transform/filter layers that trap fixed overlays.
  */
 export function PageTransition({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -21,10 +21,9 @@ export function PageTransition({ children }: { children: ReactNode }) {
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, filter: 'blur(2px)' }}
-      animate={{ opacity: 1, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.22, ease: BOARDUI_EASE }}
-      className="transform-gpu will-change-[opacity,filter]"
     >
       {children}
     </motion.div>
