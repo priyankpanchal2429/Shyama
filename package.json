@@ -21,6 +21,7 @@
     "build:backend": "npm run build --workspace=@shyama/backend",
     "build:frontend": "npm run build --workspace=@shyama/web",
     "build": "npm run build:shared && npm run build:database && npm run build:backend && npm run build:frontend",
+    "seed:database": "npm run seed --workspace=@shyama/backend",
     "typecheck": "npm run typecheck --workspace=@shyama/shared && npm run typecheck --workspace=@shyama/database && npm run typecheck --workspace=@shyama/backend && npm run typecheck --workspace=@shyama/web",
     "lint": "npm run lint --workspace=@shyama/web",
     "test:shared": "npm test --workspace=@shyama/shared",

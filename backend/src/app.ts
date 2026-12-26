@@ -8,8 +8,17 @@ import type { AppEnv } from './config/env';
 import { AppError } from './errors/app-error';
 import { globalErrorHandler } from './errors/error-handler';
 import { v1Routes } from './routes/v1';
+import type { OtpDeliveryPayload } from './services/otp.service';
 
-export async function buildApp(env: AppEnv): Promise<FastifyInstance> {
+export interface BuildAppOptions {
+  onDevOtpDispatched?: (payload: OtpDeliveryPayload) => void;
+  adminLoginRateLimitMax?: number;
+}
+
+export async function buildApp(
+  env: AppEnv,
+  options: BuildAppOptions = {}
+): Promise<FastifyInstance> {
   const app = Fastify({
     trustProxy: true,
     logger: {
@@ -30,7 +39,10 @@ export async function buildApp(env: AppEnv): Promise<FastifyInstance> {
         callback(null, true);
         return;
       }
-      callback(new AppError({ statusCode: 403, code: 'FORBIDDEN', message: 'CORS origin denied' }), false);
+      callback(
+        new AppError({ statusCode: 403, code: 'FORBIDDEN', message: 'CORS origin denied' }),
+        false
+      );
     },
   });
 
@@ -54,7 +66,12 @@ export async function buildApp(env: AppEnv): Promise<FastifyInstance> {
     });
   });
 
-  await app.register(v1Routes, { prefix: API_V1_PREFIX });
+  await app.register(v1Routes, {
+    prefix: API_V1_PREFIX,
+    env,
+    onDevOtpDispatched: options.onDevOtpDispatched,
+    adminLoginRateLimitMax: options.adminLoginRateLimitMax,
+  });
 
   return app;
 }

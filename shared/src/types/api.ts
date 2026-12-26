@@ -61,6 +61,7 @@ export interface HealthStatusDto {
   version: string;
   timestamp: string;
   uptimeSeconds: number;
+  database?: 'connected' | 'disconnected' | 'unconfigured';
 }
 
 export interface UserDto {

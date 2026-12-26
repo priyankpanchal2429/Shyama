@@ -3,6 +3,11 @@ import { ZodError } from 'zod';
 import type { ApiErrorResponse } from '@shyama/shared';
 import { AppError } from './app-error';
 
+interface MongoLikeError extends Error {
+  code?: number;
+  keyValue?: Record<string, unknown>;
+}
+
 export function globalErrorHandler(
   error: FastifyError | Error,
   request: FastifyRequest,
@@ -32,6 +37,37 @@ export function globalErrorHandler(
           field: issue.path.join('.') || undefined,
           message: issue.message,
         })),
+        requestId: request.id,
+      },
+    };
+    void reply.status(400).send(payload);
+    return;
+  }
+
+  const mongoErr = error as MongoLikeError;
+  if (mongoErr.code === 11000) {
+    const duplicateField = mongoErr.keyValue ? Object.keys(mongoErr.keyValue)[0] : undefined;
+    const payload: ApiErrorResponse = {
+      success: false,
+      error: {
+        code: 'CONFLICT',
+        message: duplicateField
+          ? `A record with this ${duplicateField} already exists`
+          : 'A conflicting duplicate record already exists',
+        details: duplicateField ? [{ field: duplicateField, message: 'Already in use' }] : undefined,
+        requestId: request.id,
+      },
+    };
+    void reply.status(409).send(payload);
+    return;
+  }
+
+  if (error.name === 'ValidationError' || error.name === 'CastError') {
+    const payload: ApiErrorResponse = {
+      success: false,
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid data or identifier format',
         requestId: request.id,
       },
     };
