@@ -452,7 +452,7 @@ export default function ProductsModulePage() {
 
       {/* Product Cards / Rows */}
       {loading ? (
-        <div className="h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+        <div className="h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
       ) : products.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {products.map((prod) => (

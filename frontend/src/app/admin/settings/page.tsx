@@ -95,7 +95,7 @@ export default function SettingsModulePage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl">
-        <div className="h-72 animate-pulse rounded-3xl bg-background-secondary-default" />
+        <div className="h-72 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
       </div>
     );
   }

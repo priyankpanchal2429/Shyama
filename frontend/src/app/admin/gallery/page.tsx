@@ -197,7 +197,7 @@ export default function GalleryModulePage() {
 
         <div className="grid grid-cols-2 gap-4 lg:col-span-7">
           {loading ? (
-            <div className="col-span-2 h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="col-span-2 h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : items.length > 0 ? (
             items.map((item) => (
               <article

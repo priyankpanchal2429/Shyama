@@ -200,7 +200,7 @@ export default function NailPortfolioModulePage() {
 
         <div className={canManage ? 'lg:col-span-7 grid grid-cols-2 gap-4' : 'lg:col-span-12 grid grid-cols-2 sm:grid-cols-3 gap-4'}>
           {loading ? (
-            <div className="col-span-2 h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="col-span-2 h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : items.length > 0 ? (
             items.map((item) => (
               <article

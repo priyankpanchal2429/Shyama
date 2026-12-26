@@ -30,15 +30,15 @@ export function BrandLogo({
       <span
         className={cx(
           'font-serif text-[26px] font-semibold leading-none tracking-[-0.015em] sm:text-[28px]',
-          onDarkSurface ? 'text-white' : 'text-text-primary'
+          onDarkSurface ? 'text-brand-forest-ink' : 'text-text-primary'
         )}
       >
         Shyama
       </span>
       <span
         className={cx(
-          'mt-0.5 text-[10.5px] font-medium tracking-[0.06em]',
-          onDarkSurface ? 'text-[#DFC78F]' : 'text-brand-gold-ink'
+          'mt-0.5 text-caption-2-medium',
+          onDarkSurface ? 'text-brand-gold-soft' : 'text-brand-gold-ink'
         )}
       >
         {subtitle}

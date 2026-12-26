@@ -57,7 +57,7 @@ export default function StockMovementsModulePage() {
       </div>
 
       {loading ? (
-        <div className="h-56 animate-pulse rounded-3xl bg-background-secondary-default" />
+        <div className="h-56 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
       ) : items.length > 0 ? (
         <div className="space-y-3">
           {items.map((mov) => (

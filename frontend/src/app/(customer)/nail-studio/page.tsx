@@ -239,7 +239,7 @@ function NailStudioContent() {
                 {Array.from({ length: 4 }).map((_, idx) => (
                   <div
                     key={idx}
-                    className="h-64 animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                    className="h-64 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
                   />
                 ))}
               </div>
@@ -426,7 +426,7 @@ function NailStudioContent() {
                   <div className="space-y-2">
                     <p className="text-caption-1-medium text-text-primary">Available Time Slots</p>
                     {loadingSlots ? (
-                      <div className="h-16 animate-pulse rounded-2xl bg-background-secondary-default" />
+                      <div className="h-16 motion-safe:animate-pulse rounded-2xl bg-background-secondary-default" />
                     ) : slots.length > 0 ? (
                       <div className="grid grid-cols-3 gap-2">
                         {slots.map((slot) => {
@@ -523,7 +523,7 @@ export default function NailStudioPage() {
     <Suspense
       fallback={
         <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-          <div className="h-80 animate-pulse rounded-3xl bg-background-secondary-default" />
+          <div className="h-80 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
         </div>
       }
     >

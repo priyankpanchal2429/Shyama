@@ -1075,8 +1075,7 @@
 
 /* ---------------------------------------------------------------------------
  * Shyama Nails & Jewels Brand Layer
- * Overrides BoardUI's page ground, hairlines, and dark surfaces while
- * preserving every semantic token name across light and dark modes.
+ * Deduplicated semantic tokens across light and dark modes.
  * --------------------------------------------------------------------------- */
 :root {
   --color-background-full:              #ffffff;
@@ -1092,14 +1091,17 @@
   --color-separator-border:             rgb(20 20 22 / 0.08);
   --color-separator-border-strong:      rgb(20 20 22 / 0.14);
 
-  /* Shyama Deep Forest Green + Dark Active Tile + Warm Gold */
+  /* Shyama Deep Forest Green + Dark Active Tile + Warm Gold + Warm Cream */
   --color-brand-forest:       #143125;
   --color-brand-forest-ink:   #ffffff;
   --color-brand-tile-dark:    #161719;
   --color-brand-tile-dark-ink:#ffffff;
   --color-brand-gold:         #c5a059;
   --color-brand-gold-ink:     #143125;
+  --color-brand-gold-soft:    #dfc78f;
   --color-brand-gold-subtle:  #eef5f1;
+  --color-brand-cream:        #f8f5ef;
+  --color-brand-cream-ink:    #143125;
 }
 
 .dark {
@@ -1126,7 +1128,10 @@
   --color-brand-tile-dark-ink:#f5f6f7;
   --color-brand-gold:         #c5a059;
   --color-brand-gold-ink:     #dfc78f;
+  --color-brand-gold-soft:    #dfc78f;
   --color-brand-gold-subtle:  rgb(20 49 37 / 0.5);
+  --color-brand-cream:        #f8f5ef;
+  --color-brand-cream-ink:    #143125;
 }
 
 @theme inline {
@@ -1136,7 +1141,10 @@
   --color-brand-tile-dark-ink: var(--color-brand-tile-dark-ink);
   --color-brand-gold:          var(--color-brand-gold);
   --color-brand-gold-ink:      var(--color-brand-gold-ink);
+  --color-brand-gold-soft:     var(--color-brand-gold-soft);
   --color-brand-gold-subtle:   var(--color-brand-gold-subtle);
+  --color-brand-cream:         var(--color-brand-cream);
+  --color-brand-cream-ink:     var(--color-brand-cream-ink);
 }
 
 @utility bg-button-danger {
@@ -1172,70 +1180,4 @@
   &[aria-disabled="true"]::before {
     display: none;
   }
-}
-
-/* ---------------------------------------------------------------------------
- * Shyama Nails & Jewels Brand Layer
- * Overrides BoardUI's page ground, hairlines, and dark surfaces while
- * preserving every semantic token name across light and dark modes.
- * --------------------------------------------------------------------------- */
-:root {
-  --color-background-full:              #ffffff;
-  --color-background-primary-default:   #ffffff;
-  --color-background-secondary-default: #f5f6f7;
-  --color-background-secondary-hover:   #eceef0;
-  --color-background-tertiary-default:  #ebedef;
-  --color-text-primary:                 #141416;
-  --color-text-secondary:               #686d73;
-  --color-text-tertiary:                #8e949b;
-  --color-border-button-default:        #e6e8eb;
-  --color-border-button-hover:          #cfd4da;
-  --color-separator-border:             rgb(20 20 22 / 0.08);
-  --color-separator-border-strong:      rgb(20 20 22 / 0.14);
-
-  /* Shyama Deep Forest Green + Dark Active Tile + Warm Gold */
-  --color-brand-forest:       #143125;
-  --color-brand-forest-ink:   #ffffff;
-  --color-brand-tile-dark:    #161719;
-  --color-brand-tile-dark-ink:#ffffff;
-  --color-brand-gold:         #c5a059;
-  --color-brand-gold-ink:     #143125;
-  --color-brand-gold-subtle:  #eef5f1;
-}
-
-.dark {
-  --color-background-full:              #0d100f;
-  --color-background-primary-default:   #151918;
-  --color-background-inner-default:     rgb(21 25 24 / 0.8);
-  --color-background-primary-hover:     #1d2321;
-  --color-background-primary-active:    #252d2a;
-  --color-background-secondary-default: #1c2220;
-  --color-background-secondary-hover:   #242c29;
-  --color-background-tertiary-default:  #262f2c;
-  --color-text-primary:                 #f5f6f7;
-  --color-text-secondary:               #a5adb3;
-  --color-text-tertiary:                #7d868d;
-  --color-border-button-default:        rgb(255 255 255 / 0.10);
-  --color-border-button-hover:          rgb(255 255 255 / 0.20);
-  --color-separator-border:             rgb(255 255 255 / 0.08);
-  --color-separator-border-strong:      rgb(255 255 255 / 0.15);
-  --color-stat-card-icon-background:    #1e2522;
-
-  --color-brand-forest:       #143125;
-  --color-brand-forest-ink:   #f8f5ef;
-  --color-brand-tile-dark:    #222826;
-  --color-brand-tile-dark-ink:#f5f6f7;
-  --color-brand-gold:         #c5a059;
-  --color-brand-gold-ink:     #dfc78f;
-  --color-brand-gold-subtle:  rgb(20 49 37 / 0.5);
-}
-
-@theme inline {
-  --color-brand-forest:        var(--color-brand-forest);
-  --color-brand-forest-ink:    var(--color-brand-forest-ink);
-  --color-brand-tile-dark:     var(--color-brand-tile-dark);
-  --color-brand-tile-dark-ink: var(--color-brand-tile-dark-ink);
-  --color-brand-gold:          var(--color-brand-gold);
-  --color-brand-gold-ink:      var(--color-brand-gold-ink);
-  --color-brand-gold-subtle:   var(--color-brand-gold-subtle);
 }

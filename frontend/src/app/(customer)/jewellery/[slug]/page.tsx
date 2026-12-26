@@ -71,7 +71,7 @@ export default function ProductDetailPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6 lg:px-8">
-        <div className="h-[460px] animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
+        <div className="h-[460px] motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
       </div>
     );
   }
@@ -309,7 +309,7 @@ export default function ProductDetailPage() {
               type="button"
               disabled={!activeVariant || enquiring}
               onClick={() => void handleWhatsAppEnquiry()}
-              className="hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-all duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-60 md:inline-flex md:w-auto"
+              className="hidden h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-forest px-6 text-body-medium text-brand-forest-ink shadow-xs transition-colors duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-60 md:inline-flex md:w-auto"
             >
               <RiWhatsappLine className="size-5" aria-hidden="true" />
               <span>{enquiring ? 'Preparing WhatsApp...' : 'Enquire on WhatsApp'}</span>
@@ -346,7 +346,7 @@ export default function ProductDetailPage() {
             type="button"
             disabled={!activeVariant || enquiring}
             onClick={() => void handleWhatsAppEnquiry()}
-            className="flex h-11 flex-1 cursor-pointer items-center justify-between rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 active:brightness-95 disabled:opacity-60"
+            className="flex h-11 flex-1 cursor-pointer items-center justify-between rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-colors duration-150 active:brightness-95 disabled:opacity-60"
           >
             <span className="inline-flex items-center gap-2">
               <RiWhatsappLine className="size-4.5" aria-hidden="true" />

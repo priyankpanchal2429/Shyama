@@ -197,7 +197,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background-full p-6 text-text-primary">
         <div className="w-full max-w-md space-y-3 rounded-3xl border border-separator-border bg-background-primary-default p-6 text-center shadow-xs">
-          <div className="mx-auto h-8 w-36 animate-pulse rounded-full bg-background-secondary-default" />
+          <div className="mx-auto h-8 w-36 motion-safe:animate-pulse rounded-full bg-background-secondary-default" />
           <p className="text-caption-1-regular text-text-secondary">
             Verifying administrator session...
           </p>

@@ -8,8 +8,11 @@ import {
   RiCalendarEventLine,
   RiDiamondLine,
   RiHome5Line,
+  RiInstagramLine,
+  RiPhoneLine,
   RiSparklingLine,
   RiUser3Line,
+  RiWhatsappLine,
 } from '@remixicon/react';
 import { ThemeToggle } from '@/components/application/theme/theme-toggle';
 import { BrandLogo } from '@/components/brand/BrandLogo';
@@ -121,12 +124,41 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
       <footer className="hidden border-t border-separator-border bg-background-secondary-default text-text-primary md:block">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-6 lg:px-8">
-          <div className="flex flex-wrap items-center gap-3">
-            <span className="font-serif text-lg font-semibold text-text-primary">Shyama</span>
-            <span className="text-caption-1-medium text-brand-gold-ink">by Krishna Panchal</span>
-            <span className="text-caption-1-regular text-text-tertiary">
-              · +91 97121 21627 · @shyama_nails_and_jewels
-            </span>
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="flex items-baseline gap-2">
+              <span className="font-serif text-lg font-semibold text-text-primary">Shyama</span>
+              <span className="text-caption-1-medium text-brand-gold-ink">by Krishna Panchal</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <a
+                href="tel:+919712121627"
+                aria-label="Call Shyama Studio"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-separator-border bg-background-primary-default px-3 text-caption-1-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              >
+                <RiPhoneLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
+                <span>Call</span>
+              </a>
+              <a
+                href="https://wa.me/919712121627"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="WhatsApp Shyama Studio"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-separator-border bg-background-primary-default px-3 text-caption-1-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              >
+                <RiWhatsappLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
+                <span>WhatsApp</span>
+              </a>
+              <a
+                href="https://www.instagram.com/shyama_nails_and_jewels/"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Shyama on Instagram"
+                className="inline-flex h-8 items-center gap-1.5 rounded-full border border-separator-border bg-background-primary-default px-3 text-caption-1-medium text-text-secondary transition-colors duration-150 hover:text-text-primary"
+              >
+                <RiInstagramLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
+                <span>Instagram</span>
+              </a>
+            </div>
           </div>
           <p className="text-caption-1-regular text-text-tertiary">
             Design &amp; Developed by Priyank Panchal

@@ -26,17 +26,7 @@ export function CustomerHeroHeader({
 }: CustomerHeroHeaderProps) {
   return (
     <section className="relative overflow-hidden rounded-b-[30px] bg-brand-forest px-4 pb-6 pt-[max(1rem,env(safe-area-inset-top))] text-brand-forest-ink shadow-md sm:px-6 md:rounded-3xl md:px-8 md:py-8">
-      {/* Subtle Warm-Gold Botanical Hairline Arcs */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-12 -top-12 size-44 rounded-full border border-brand-gold/20"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-4 -top-4 size-28 rounded-full border border-brand-gold/15"
-      />
-
-      {/* Consistent Mobile Top Row: Transparent Official Logo + Theme Toggle */}
+      {/* Consistent Mobile Top Row: Wordmark + Theme Toggle */}
       <div className="relative mb-4 flex items-center justify-between gap-3 md:hidden">
         <BrandLogo surface="dark" priority className="h-9" />
         <ThemeToggle appearance="segmented" size="small" />

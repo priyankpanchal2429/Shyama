@@ -208,7 +208,7 @@ export default function InventoryModulePage() {
         {/* Inventory List */}
         <div className="space-y-3 lg:col-span-7">
           {loading ? (
-            <div className="h-56 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-56 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : rows.length > 0 ? (
             rows.map((row) => {
               const selected = selectedRow?.id === row.id;

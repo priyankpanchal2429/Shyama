@@ -237,7 +237,7 @@ export default function NailServicesModulePage() {
 
         <div className={canManage ? 'lg:col-span-7 space-y-3' : 'lg:col-span-12 space-y-3'}>
           {loading ? (
-            <div className="h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : services.length > 0 ? (
             services.map((svc) => (
               <article

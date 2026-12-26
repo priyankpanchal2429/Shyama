@@ -69,7 +69,7 @@ export default function GalleryPage() {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-60 animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                className="h-60 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
               />
             ))}
           </div>

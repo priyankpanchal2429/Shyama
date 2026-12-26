@@ -189,7 +189,7 @@ export default function JewelleryPage() {
             {Array.from({ length: 4 }).map((_, idx) => (
               <div
                 key={idx}
-                className="h-72 animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
+                className="h-72 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default"
               />
             ))}
           </div>

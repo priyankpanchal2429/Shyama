@@ -102,40 +102,40 @@ const TONE_STYLES: Record<
   }
 > = {
   cream: {
-    card: 'border border-brand-gold/55 bg-[#F8F5EF] shadow-xs hover:border-brand-gold',
+    card: 'border border-brand-gold/55 bg-brand-cream shadow-xs hover:border-brand-gold',
     scrim:
-      'bg-gradient-to-r from-[#F8F5EF]/95 via-[#F8F5EF]/80 to-[#F8F5EF]/15',
-    badge: 'bg-white/95 text-[#143125] shadow-2xs ring-1 ring-black/5',
-    emblem: 'bg-white/90 text-[#A8823B] shadow-xs ring-1 ring-[#C5A059]/35 backdrop-blur-xs',
-    title: 'text-[#141416]',
-    description: 'text-[#3B4046]',
-    perk: 'text-[#143125]',
-    footer: 'border-black/10 text-[#141416]',
-    ctaCircle: 'bg-[#143125] text-white',
+      'bg-gradient-to-r from-brand-cream/95 via-brand-cream/80 to-brand-cream/15',
+    badge: 'bg-white/95 text-brand-cream-ink shadow-2xs ring-1 ring-black/5',
+    emblem: 'bg-white/90 text-brand-gold shadow-xs ring-1 ring-brand-gold/35 backdrop-blur-xs',
+    title: 'text-brand-cream-ink',
+    description: 'text-brand-cream-ink/80',
+    perk: 'text-brand-cream-ink',
+    footer: 'border-black/10 text-brand-cream-ink',
+    ctaCircle: 'bg-brand-forest text-white',
   },
   obsidian: {
-    card: 'border border-white/10 bg-[#161719] shadow-md hover:border-brand-gold/45',
+    card: 'border border-white/10 bg-brand-tile-dark shadow-md hover:border-brand-gold/45',
     scrim:
-      'bg-gradient-to-r from-[#161719]/95 via-[#161719]/82 to-[#161719]/20',
-    badge: 'bg-white/15 text-[#DFC78F] backdrop-blur-xs ring-1 ring-white/15',
-    emblem: 'bg-black/45 text-[#DFC78F] ring-1 ring-white/20 backdrop-blur-xs',
+      'bg-gradient-to-r from-brand-tile-dark/95 via-brand-tile-dark/82 to-brand-tile-dark/20',
+    badge: 'bg-white/15 text-brand-gold-soft backdrop-blur-xs ring-1 ring-white/15',
+    emblem: 'bg-black/45 text-brand-gold-soft ring-1 ring-white/20 backdrop-blur-xs',
     title: 'text-white',
     description: 'text-white/80',
-    perk: 'text-[#DFC78F]',
+    perk: 'text-brand-gold-soft',
     footer: 'border-white/15 text-white',
-    ctaCircle: 'bg-[#143125] text-white ring-1 ring-white/20',
+    ctaCircle: 'bg-brand-forest text-white ring-1 ring-white/20',
   },
   forest: {
-    card: 'border border-brand-gold/30 bg-[#143125] shadow-md hover:border-brand-gold/60',
+    card: 'border border-brand-gold/30 bg-brand-forest shadow-md hover:border-brand-gold/60',
     scrim:
-      'bg-gradient-to-r from-[#143125]/95 via-[#143125]/82 to-[#143125]/20',
-    badge: 'bg-white/15 text-[#DFC78F] backdrop-blur-xs ring-1 ring-white/15',
-    emblem: 'bg-[#143125]/65 text-[#DFC78F] ring-1 ring-[#C5A059]/40 backdrop-blur-xs',
+      'bg-gradient-to-r from-brand-forest/95 via-brand-forest/82 to-brand-forest/20',
+    badge: 'bg-white/15 text-brand-gold-soft backdrop-blur-xs ring-1 ring-white/15',
+    emblem: 'bg-brand-forest/65 text-brand-gold-soft ring-1 ring-brand-gold/40 backdrop-blur-xs',
     title: 'text-white',
     description: 'text-white/85',
-    perk: 'text-[#DFC78F]',
+    perk: 'text-brand-gold-soft',
     footer: 'border-white/15 text-white',
-    ctaCircle: 'bg-white text-[#143125]',
+    ctaCircle: 'bg-white text-brand-cream-ink',
   },
 };
 
@@ -234,7 +234,7 @@ export function SpecialOffersCarousel() {
               key={slide.id}
               href={slide.href}
               className={cx(
-                'group relative flex min-h-[250px] w-[86%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-3xl p-6 transition-all duration-150 sm:min-h-[275px] sm:w-[68%] sm:p-8 md:w-[54%] lg:w-[46%]',
+                'group relative flex min-h-[250px] w-[86%] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-3xl p-6 transition-colors duration-150 sm:min-h-[275px] sm:w-[68%] sm:p-8 md:w-[54%] lg:w-[46%]',
                 styles.card,
               )}
             >
@@ -332,7 +332,7 @@ export function SpecialOffersCarousel() {
               aria-label={`Show offer ${index + 1}: ${slide.title}`}
               onClick={() => goToSlide(index)}
               className={cx(
-                'h-2 cursor-pointer rounded-full transition-all duration-150',
+                'h-2 cursor-pointer rounded-full transition-[width,background-color] duration-150',
                 active ? 'w-6 bg-brand-forest' : 'w-2 bg-separator-border hover:bg-text-tertiary',
               )}
             />

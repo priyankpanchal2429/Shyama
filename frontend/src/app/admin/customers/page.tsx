@@ -96,7 +96,7 @@ export default function CustomersModulePage() {
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-6">
           {loading ? (
-            <div className="h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : customers.length > 0 ? (
             customers.map((user) => (
               <button

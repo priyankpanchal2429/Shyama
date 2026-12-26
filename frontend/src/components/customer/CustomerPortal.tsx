@@ -212,7 +212,7 @@ export function CustomerPortal({
       {tab === 'appointments' ? (
         <div className="space-y-4">
           {loadingLists ? (
-            <div className="h-36 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-36 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : appointments.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2">
               {appointments.map((appt) => {

@@ -185,7 +185,7 @@ export default function CategoriesModulePage() {
 
         <div className={cx('space-y-3', canManage ? 'lg:col-span-7' : 'lg:col-span-12')}>
           {loading ? (
-            <div className="h-44 animate-pulse rounded-3xl bg-background-secondary-default" />
+            <div className="h-44 motion-safe:animate-pulse rounded-3xl bg-background-secondary-default" />
           ) : categories.length > 0 ? (
             categories.map((cat) => (
               <div

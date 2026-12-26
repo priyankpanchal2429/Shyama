@@ -7,7 +7,6 @@ import {
   RiCheckLine,
   RiDownload2Line,
   RiFileCopyLine,
-  RiInstagramLine,
   RiPrinterLine,
   RiQrCodeLine,
   RiShareLine,
@@ -34,8 +33,6 @@ const QR_TARGETS = [
 
 interface CustomerAppQrCardProps {
   baseUrl?: string;
-  phoneDisplay?: string;
-  instagramHandle?: string;
 }
 
 /**
@@ -44,8 +41,6 @@ interface CustomerAppQrCardProps {
  */
 export function CustomerAppQrCard({
   baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://shyama-theta.vercel.app',
-  phoneDisplay = '+91 97121 21627',
-  instagramHandle = '@shyama_nails_and_jewels',
 }: CustomerAppQrCardProps) {
   const [selectedId, setSelectedId] = useState<(typeof QR_TARGETS)[number]['id']>('home');
   const [copied, setCopied] = useState(false);
@@ -206,7 +201,7 @@ export function CustomerAppQrCard({
 
     ctx.fillStyle = '#DFC78F';
     ctx.font = '500 30px sans-serif';
-    ctx.fillText(`${phoneDisplay}  ·  ${instagramHandle}`, canvas.width / 2, 1185);
+    ctx.fillText('Private Nail Studio  ·  Anti-Tarnish Jewellery', canvas.width / 2, 1185);
 
     ctx.fillStyle = 'rgba(255, 255, 255, 0.58)';
     ctx.font = '400 24px sans-serif';
@@ -272,7 +267,7 @@ export function CustomerAppQrCard({
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand-forest px-3 text-xs font-semibold text-brand-forest-ink transition-all duration-150 active:brightness-95"
+              className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-brand-forest px-3 text-xs font-semibold text-brand-forest-ink transition-colors duration-150 active:brightness-95"
             >
               {copied ? (
                 <RiCheckLine className="size-3.5" aria-hidden="true" />
@@ -287,7 +282,7 @@ export function CustomerAppQrCard({
             <button
               type="button"
               onClick={() => void handleDownloadStandee()}
-              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+              className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-brand-forest px-4 text-caption-1-semibold text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
             >
               <RiDownload2Line className="size-4" aria-hidden="true" />
               <span>Download QR Card PNG</span>
@@ -316,18 +311,18 @@ export function CustomerAppQrCard({
           <div className="w-full max-w-[300px] space-y-3.5 rounded-[28px] border border-brand-gold/45 bg-brand-forest p-5 text-center text-brand-forest-ink shadow-md">
             <div className="leading-none">
               <p className="font-serif text-2xl font-semibold text-white">Shyama</p>
-              <p className="mt-1 text-[10.5px] font-medium tracking-[0.06em] text-[#DFC78F]">
+              <p className="mt-1 text-caption-2-medium text-brand-gold-soft">
                 by Krishna Panchal
               </p>
             </div>
 
-            <div className="relative mx-auto flex size-48 items-center justify-center rounded-3xl bg-[#F8F5EF] p-3 shadow-inner">
+            <div className="relative mx-auto flex size-48 items-center justify-center rounded-3xl bg-brand-cream p-3 shadow-inner">
               <canvas
                 ref={canvasRef}
                 className="h-full w-full rounded-xl"
                 aria-label={`QR code for ${targetUrl}`}
               />
-              <div className="pointer-events-none absolute size-10 overflow-hidden rounded-xl shadow-md ring-2 ring-[#F8F5EF]">
+              <div className="pointer-events-none absolute size-10 overflow-hidden rounded-xl shadow-md ring-2 ring-brand-cream">
                 <Image
                   src="/brand/customer/icon-192.png"
                   alt="Shyama crest"
@@ -346,11 +341,8 @@ export function CustomerAppQrCard({
             </div>
 
             <div className="space-y-1 border-t border-white/15 pt-2.5 text-[11px] text-white/85">
-              <p className="inline-flex items-center justify-center gap-1.5">
-                <RiInstagramLine className="size-3.5 text-[#DFC78F]" aria-hidden="true" />
-                <span>
-                  {phoneDisplay} · {instagramHandle}
-                </span>
+              <p className="font-medium text-brand-gold-soft">
+                Private Nail Studio · Anti-Tarnish Jewellery
               </p>
               <p className="text-[10px] text-white/60">Design &amp; Developed by Priyank Panchal</p>
             </div>

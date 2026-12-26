@@ -170,7 +170,7 @@ export function ProductCard({
           <Link
             href={`/jewellery/${product.slug}`}
             aria-label={`View ${product.name}`}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+            className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
           >
             <RiArrowRightLine className="size-4" aria-hidden="true" />
           </Link>

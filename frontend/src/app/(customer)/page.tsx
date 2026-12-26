@@ -386,7 +386,7 @@ export default function CustomerHomePage() {
                         <span
                           key={dot}
                           className={cx(
-                            'h-1.5 rounded-full transition-all duration-200',
+                            'h-1.5 rounded-full transition-[width,background-color] duration-200',
                             activeRailDot === dot ? 'w-4 bg-brand-forest' : 'w-1.5 bg-separator-border'
                           )}
                         />
@@ -474,7 +474,7 @@ export default function CustomerHomePage() {
                         <Link
                           href={card.href}
                           aria-label={`Open ${card.title}`}
-                          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+                          className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-forest text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
                         >
                           <CtaIcon className="size-4" aria-hidden="true" />
                         </Link>
@@ -567,7 +567,7 @@ export default function CustomerHomePage() {
                           <button
                             type="button"
                             onClick={() => setQuickBookService(svc)}
-                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3.5 text-xs font-semibold text-brand-forest-ink transition-all duration-150 active:brightness-95"
+                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3.5 text-xs font-semibold text-brand-forest-ink transition-colors duration-150 active:brightness-95"
                           >
                             Book
                           </button>
@@ -646,7 +646,7 @@ export default function CustomerHomePage() {
                           <button
                             type="button"
                             onClick={() => setQuickBookService(svc)}
-                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3 text-xs font-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+                            className="h-8 cursor-pointer rounded-full bg-brand-forest px-3 text-xs font-semibold text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
                           >
                             Book
                           </button>
@@ -799,18 +799,14 @@ export default function CustomerHomePage() {
         </section>
 
         {/* Modern Compact Visit or Enquire Studio Card */}
-        <section className="relative overflow-hidden rounded-3xl border border-brand-gold/35 bg-brand-forest p-5 text-brand-forest-ink shadow-md sm:p-7">
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-10 -right-10 size-36 rounded-full border border-brand-gold/20"
-          />
-          <div className="relative grid gap-5 md:grid-cols-12 md:items-center">
+        <section className="rounded-3xl border border-brand-gold/35 bg-brand-forest p-5 text-brand-forest-ink shadow-md sm:p-7">
+          <div className="grid gap-5 md:grid-cols-12 md:items-center">
             <div className="space-y-1.5 md:col-span-6">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-medium tracking-[0.06em] text-[#DFC78F]">
-                  VISIT OR ENQUIRE
+                <span className="text-caption-2-medium text-brand-gold-soft">
+                  Visit or enquire
                 </span>
-                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-[#DFC78F]">
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-caption-2-medium text-brand-gold-soft">
                   By appointment
                 </span>
               </div>
@@ -827,47 +823,41 @@ export default function CustomerHomePage() {
               <div className="grid grid-cols-3 gap-2">
                 <a
                   href={`tel:${krishnaPhone}`}
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
+                  aria-label="Call Shyama Studio"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors duration-150 hover:bg-white/20 active:brightness-95"
                 >
-                  <RiPhoneLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
+                  <RiPhoneLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
                   <span className="truncate">Call</span>
                 </a>
                 <a
                   href={`https://wa.me/${krishnaWhatsappDigits}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
+                  aria-label="Chat on WhatsApp"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors duration-150 hover:bg-white/20 active:brightness-95"
                 >
-                  <RiWhatsappLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
+                  <RiWhatsappLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
                   <span className="truncate">WhatsApp</span>
                 </a>
                 <a
                   href={krishnaInstagramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
+                  aria-label="Open Shyama on Instagram"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors duration-150 hover:bg-white/20 active:brightness-95"
                 >
-                  <RiInstagramLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
-                  <span className="truncate">Insta</span>
+                  <RiInstagramLine className="size-4 shrink-0 text-brand-gold-soft" aria-hidden="true" />
+                  <span className="truncate">Instagram</span>
                 </a>
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
-                <a
-                  href={`tel:${krishnaPhone}`}
-                  className="text-caption-1-medium text-white/85 tabular-nums hover:text-white"
-                >
-                  {krishnaPhone === '+919712121627' ? '+91 97121 21627' : krishnaPhone} ·{' '}
-                  <span className="text-[#DFC78F]">@shyama_nails_and_jewels</span>
-                </a>
-                <Link
-                  href="/nail-studio"
-                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F5EF] px-4 text-caption-1-semibold text-[#143125] transition-all active:brightness-95"
-                >
-                  <span>Book Studio</span>
-                  <RiArrowRightLine className="size-3.5" aria-hidden="true" />
-                </Link>
-              </div>
+              <Link
+                href="/nail-studio"
+                className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-brand-cream px-4 text-caption-1-semibold text-brand-cream-ink transition-colors duration-150 hover:brightness-95 active:brightness-90"
+              >
+                <span>Book Studio Appointment</span>
+                <RiArrowRightLine className="size-4" aria-hidden="true" />
+              </Link>
             </div>
           </div>
         </section>
@@ -943,7 +933,7 @@ export default function CustomerHomePage() {
               <button
                 type="button"
                 onClick={close}
-                className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
+                className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95"
               >
                 Show {filteredProducts.length} {filteredProducts.length === 1 ? 'piece' : 'pieces'}
               </button>
@@ -1049,7 +1039,7 @@ export default function CustomerHomePage() {
                   type="button"
                   disabled={!qbSelectedSlot || qbSubmitting || !isOnline}
                   onClick={() => void handleQuickBookSubmit()}
-                  className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-50"
+                  className="h-10 cursor-pointer rounded-full bg-brand-forest px-5 text-caption-1-semibold text-brand-forest-ink transition-colors duration-150 hover:brightness-110 active:brightness-95 disabled:opacity-50"
                 >
                   {qbSubmitting ? 'Submitting...' : 'Request Pending Slot'}
                 </button>

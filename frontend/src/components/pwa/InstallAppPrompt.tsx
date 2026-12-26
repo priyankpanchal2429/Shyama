@@ -94,14 +94,14 @@ function InstallPromptInner() {
         role="dialog"
         aria-modal="true"
         aria-label="Add Shyama to iPhone Home Screen"
-        className="fixed inset-0 z-100 flex flex-col justify-between overflow-y-auto bg-[#F8F5EF] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-[#14221B]"
+        className="fixed inset-0 z-100 flex flex-col justify-between overflow-y-auto bg-brand-cream px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.5rem,env(safe-area-inset-top))] text-brand-cream-ink"
       >
         <div className="mx-auto flex w-full max-w-md items-center justify-between pt-2">
           <div className="leading-none">
-            <p className="font-serif text-[28px] font-semibold tracking-tight text-[#143125]">
+            <p className="font-serif text-[28px] font-semibold tracking-tight text-brand-cream-ink">
               Shyama
             </p>
-            <p className="mt-1 text-[11px] font-medium tracking-[0.06em] text-[#9E782F]">
+            <p className="mt-1 text-caption-2-medium text-brand-gold">
               by Krishna Panchal
             </p>
           </div>
@@ -118,53 +118,53 @@ function InstallPromptInner() {
 
         <div className="mx-auto my-6 w-full max-w-md space-y-4">
           <div>
-            <p className="text-caption-1-semibold text-[#9E782F]">3 Quick Steps on iPhone</p>
-            <h2 className="mt-0.5 text-title-1-semibold text-[#14221B]">
+            <p className="text-caption-1-semibold text-brand-gold">3 Quick Steps on iPhone</p>
+            <h2 className="mt-0.5 text-title-1-semibold text-brand-cream-ink">
               Add Shyama to Home Screen
             </h2>
-            <p className="mt-1 text-body-regular text-[#5A6B62]">
+            <p className="mt-1 text-body-regular text-brand-cream-ink/75">
               Save the boutique app first to explore Nail Studio slots and jewellery collections.
             </p>
           </div>
 
           {inAppBrowser ? (
-            <div className="rounded-2xl border border-[#C5A059]/50 bg-[#FDF5E2] p-3.5 text-caption-1-medium text-[#8A5B14]">
+            <div className="rounded-2xl border border-brand-gold/45 bg-brand-gold/15 p-3.5 text-caption-1-medium text-brand-cream-ink">
               You are inside an in-app browser. Tap the menu (⋯ or Share) and choose{' '}
               <strong>Open in Safari</strong> first so iOS shows &ldquo;Add to Home Screen&rdquo;.
             </div>
           ) : null}
 
           <div className="space-y-2.5">
-            <div className="flex items-center gap-3.5 rounded-2xl border border-[#143125]/10 bg-white p-3.5 shadow-2xs">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#143125] text-caption-1-semibold text-white">
+            <div className="flex items-center gap-3.5 rounded-2xl border border-brand-forest/10 bg-white p-3.5 shadow-2xs">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-forest text-caption-1-semibold text-white">
                 1
               </span>
-              <p className="text-caption-1-regular text-[#14221B]">
+              <p className="text-caption-1-regular text-brand-cream-ink">
                 Tap{' '}
-                <span className="inline-flex items-center gap-1 font-semibold text-[#143125]">
+                <span className="inline-flex items-center gap-1 font-semibold text-brand-cream-ink">
                   <RiShareForwardLine className="size-4" aria-hidden="true" /> Share
                 </span>{' '}
                 at the bottom of Safari
               </p>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-2xl border border-[#143125]/10 bg-white p-3.5 shadow-2xs">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#143125] text-caption-1-semibold text-white">
+            <div className="flex items-center gap-3.5 rounded-2xl border border-brand-forest/10 bg-white p-3.5 shadow-2xs">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-forest text-caption-1-semibold text-white">
                 2
               </span>
-              <p className="text-caption-1-regular text-[#14221B]">
+              <p className="text-caption-1-regular text-brand-cream-ink">
                 Scroll down and tap{' '}
-                <span className="inline-flex items-center gap-1 font-semibold text-[#143125]">
+                <span className="inline-flex items-center gap-1 font-semibold text-brand-cream-ink">
                   <RiAddBoxLine className="size-4" aria-hidden="true" /> Add to Home Screen
                 </span>
               </p>
             </div>
 
-            <div className="flex items-center gap-3.5 rounded-2xl border border-[#143125]/10 bg-white p-3.5 shadow-2xs">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-[#143125] text-caption-1-semibold text-white">
+            <div className="flex items-center gap-3.5 rounded-2xl border border-brand-forest/10 bg-white p-3.5 shadow-2xs">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-forest text-caption-1-semibold text-white">
                 3
               </span>
-              <p className="text-caption-1-regular text-[#14221B]">
+              <p className="text-caption-1-regular text-brand-cream-ink">
                 Tap <strong>Add</strong> — then open <strong>Shyama</strong> from your Home Screen
               </p>
             </div>
@@ -172,10 +172,12 @@ function InstallPromptInner() {
         </div>
 
         <div className="mx-auto w-full max-w-md space-y-2.5 text-center">
-          <div className="rounded-2xl bg-[#143125] px-4 py-3 text-caption-1-medium text-white shadow-sm">
+          <div className="rounded-2xl bg-brand-forest px-4 py-3 text-caption-1-medium text-brand-forest-ink shadow-sm">
             After tapping <strong>Add</strong>, launch <strong>Shyama</strong> from your Home Screen
           </div>
-          <p className="text-[11px] text-[#5A6B62]">Design &amp; Developed by Priyank Panchal</p>
+          <p className="text-caption-2-regular text-brand-cream-ink/70">
+            Design &amp; Developed by Priyank Panchal
+          </p>
         </div>
       </div>
     );
@@ -187,17 +189,17 @@ function InstallPromptInner() {
       role="dialog"
       aria-modal="true"
       aria-label="Install Shyama App"
-      className="fixed inset-0 z-100 flex flex-col justify-between overflow-y-auto bg-[#143125] px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] text-center text-white"
+      className="fixed inset-0 z-100 flex flex-col justify-between overflow-y-auto bg-brand-forest px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))] text-center text-white"
     >
       <div className="mx-auto w-full max-w-md pt-2 leading-none">
         <p className="font-serif text-[32px] font-semibold tracking-tight text-white">Shyama</p>
-        <p className="mt-1 text-xs font-medium tracking-[0.06em] text-[#DFC78F]">
+        <p className="mt-1 text-caption-1-medium text-brand-gold-soft">
           by Krishna Panchal
         </p>
       </div>
 
       <div className="mx-auto my-6 w-full max-w-md space-y-5">
-        <div className="mx-auto size-24 overflow-hidden rounded-[26px] shadow-2xl ring-2 ring-[#DFC78F]/45">
+        <div className="mx-auto size-24 overflow-hidden rounded-[26px] shadow-2xl ring-2 ring-brand-gold-soft/45">
           <Image
             src="/brand/customer/icon-192.png"
             alt="Shyama App Icon"
@@ -217,7 +219,7 @@ function InstallPromptInner() {
 
         {androidManualHint || inAppBrowser ? (
           <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-left text-caption-1-regular text-white/90">
-            <p className="inline-flex items-center gap-1.5 font-semibold text-[#DFC78F]">
+            <p className="inline-flex items-center gap-1.5 font-semibold text-brand-gold-soft">
               <RiSmartphoneLine className="size-4" aria-hidden="true" />
               <span>Install via Browser Menu</span>
             </p>
@@ -234,7 +236,7 @@ function InstallPromptInner() {
         <button
           type="button"
           onClick={() => void handleAndroidInstall()}
-          className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#F8F5EF] px-5 text-body-medium font-semibold text-[#143125] shadow-lg transition-all active:brightness-95"
+          className="inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-brand-cream px-5 text-body-medium font-semibold text-brand-cream-ink shadow-lg transition-colors duration-150 hover:brightness-95 active:brightness-90"
         >
           <RiDownloadCloud2Line className="size-5" aria-hidden="true" />
           <span>Install Shyama App</span>
@@ -244,7 +246,9 @@ function InstallPromptInner() {
           Once installed, open <strong>Shyama</strong> from your Home Screen.
         </p>
 
-        <p className="pt-1 text-[11px] text-white/55">Design &amp; Developed by Priyank Panchal</p>
+        <p className="pt-1 text-caption-2-regular text-white/55">
+          Design &amp; Developed by Priyank Panchal
+        </p>
       </div>
     </div>
   );

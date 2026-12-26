@@ -94,7 +94,7 @@ export default function PopUpsPage() {
 
         {loading ? (
           <div className="space-y-4">
-            <div className="h-44 animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
+            <div className="h-44 motion-safe:animate-pulse rounded-3xl border border-separator-border bg-background-secondary-default" />
           </div>
         ) : events.length > 0 ? (
           <div className="grid gap-5 md:grid-cols-2">
