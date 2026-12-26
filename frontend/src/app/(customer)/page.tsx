@@ -19,7 +19,6 @@ import {
   RiSearchLine,
   RiShoppingBag3Line,
   RiSparklingLine,
-  RiTimeLine,
   RiWhatsappLine,
 } from '@remixicon/react';
 import { StatusDot } from '@/components/base/badges/status-dot';
@@ -284,6 +283,18 @@ export default function CustomerHomePage() {
   const nextEventTargetIso = nextEvent
     ? toIstIsoTimestamp(nextEvent.startDate, nextEvent.startTime)
     : undefined;
+
+  const krishnaPhone =
+    settings?.contactPhone && !settings.contactPhone.endsWith('0000000000')
+      ? settings.contactPhone
+      : '+919712121627';
+  const krishnaWhatsappDigits = (
+    settings?.whatsappNumber && !settings.whatsappNumber.endsWith('0000000000')
+      ? settings.whatsappNumber
+      : '+919712121627'
+  ).replace(/\D/g, '');
+  const krishnaInstagramUrl =
+    settings?.socialLinks?.instagram || 'https://www.instagram.com/shyama_nails_and_jewels/';
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-[1440px] space-y-6 pb-8 md:space-y-8 md:px-6 md:py-6 lg:px-8">
@@ -668,13 +679,15 @@ export default function CustomerHomePage() {
         {/* Horizontal Slide-by-Slide Special Offers */}
         <SpecialOffersCarousel />
 
-        {/* Next Pop-up Store Section (Live Event + Compact Flip Countdown + Directions) */}
-        <section ref={popUpRef} aria-label="Next pop-up store" className="space-y-4">
-          <div className="flex items-center justify-between">
+        {/* Compact Next Pop-up Store Section */}
+        <section ref={popUpRef} aria-label="Next pop-up store" className="space-y-3">
+          <div className="flex items-center justify-between gap-2">
             <div>
-              <h2 className="text-title-2-semibold text-text-primary">Next Pop-up Store</h2>
+              <h2 className="text-title-3-semibold text-text-primary sm:text-title-2-semibold">
+                Next Pop-up Store
+              </h2>
               <p className="text-caption-1-regular text-text-secondary">
-                Where and when our next weekend stall opens
+                Weekend stall location &amp; IST hours
               </p>
             </div>
             <Link
@@ -685,72 +698,50 @@ export default function CustomerHomePage() {
             </Link>
           </div>
 
-          <div className="grid items-center gap-6 rounded-3xl border border-separator-border bg-background-primary-default p-5 shadow-sm sm:p-8 lg:grid-cols-12 lg:gap-8">
-            <div className="space-y-4 lg:col-span-6">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-3 py-1 text-caption-1-medium text-text-primary">
-                  <StatusDot color="green" />
-                  <span>{nextEvent ? nextEvent.status : 'Upcoming Pop-up'}</span>
-                </span>
-                <span className="rounded-full border border-separator-border px-3 py-1 text-caption-1-regular text-text-secondary">
-                  In-person showcase
-                </span>
-              </div>
-
-              <div>
-                <h3 className="text-title-1-semibold tracking-tight text-text-primary sm:text-display-4">
-                  {nextEvent ? nextEvent.title : 'Weekend Jewellery Pop-up'}
-                </h3>
-                <p className="mt-1 text-body-regular text-text-secondary">
-                  Try Anti-Tarnish &amp; 18K Gold-Plated pieces in person.
-                </p>
-              </div>
-
-              <div className="grid gap-3 rounded-2xl bg-background-secondary-default p-4 sm:grid-cols-2">
-                <div className="flex items-start gap-2.5">
-                  <RiMapPinLine className="mt-0.5 size-5 shrink-0 text-brand-gold-ink" aria-hidden="true" />
-                  <div>
-                    <p className="text-caption-1-semibold text-text-primary">Where (Venue)</p>
-                    <p className="mt-0.5 text-caption-1-regular text-text-secondary">
-                      {nextEvent
-                        ? `${nextEvent.venue}, ${nextEvent.address}`
-                        : 'Venue & address sync when event is published.'}
-                    </p>
-                  </div>
+          <div className="grid items-center gap-4 rounded-3xl border border-separator-border bg-background-primary-default p-4 shadow-sm sm:p-6 lg:grid-cols-12 lg:gap-6">
+            <div className="space-y-3.5 lg:col-span-6">
+              <div className="flex items-center gap-3.5">
+                <div className="relative size-16 shrink-0 overflow-hidden rounded-2xl bg-background-secondary-default">
+                  <Image
+                    src={nextEvent?.images[0] || '/images/offers/popup-offer.jpg'}
+                    alt={nextEvent?.title ?? 'Shyama Pop-up Store'}
+                    fill
+                    sizes="64px"
+                    className="object-cover"
+                  />
                 </div>
-
-                <div className="flex items-start gap-2.5">
-                  <RiTimeLine className="mt-0.5 size-5 shrink-0 text-brand-gold-ink" aria-hidden="true" />
-                  <div>
-                    <p className="text-caption-1-semibold text-text-primary">Opening Time</p>
-                    <p className="mt-0.5 text-caption-1-regular text-text-secondary">
-                      {nextEvent
-                        ? `${nextEvent.startDate} to ${nextEvent.endDate} · ${nextEvent.startTime}–${nextEvent.endTime} IST`
-                        : 'Weekend dates & start–end hours (IST).'}
-                    </p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-background-secondary-default px-2.5 py-0.5 text-caption-2-medium text-text-primary">
+                      <StatusDot color="green" />
+                      <span>{nextEvent ? nextEvent.status : 'Upcoming'}</span>
+                    </span>
+                    <span className="text-caption-2-regular text-text-tertiary">
+                      {nextEvent ? `${nextEvent.startDate} · ${nextEvent.startTime}–${nextEvent.endTime} IST` : 'Weekend IST'}
+                    </span>
                   </div>
+                  <h3 className="mt-1 truncate text-headline-semibold text-text-primary sm:text-title-2-semibold">
+                    {nextEvent ? nextEvent.title : 'Weekend Jewellery Pop-up'}
+                  </h3>
+                  <p className="mt-0.5 flex items-center gap-1 truncate text-caption-1-regular text-text-secondary">
+                    <RiMapPinLine className="size-3.5 shrink-0 text-brand-gold-ink" aria-hidden="true" />
+                    <span className="truncate">
+                      {nextEvent ? `${nextEvent.venue}, ${nextEvent.address}` : 'Venue updates live'}
+                    </span>
+                  </p>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-1">
-                <NavButton
-                  href="/pop-ups"
-                  variant="primary"
-                  size="medium"
-                  leadingIcon={RiCalendarEventLine}
-                  className="rounded-full px-5"
-                >
-                  View event details
-                </NavButton>
+              <div className="grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap sm:items-center">
                 {nextEvent?.googleMapsUrl ? (
                   <a
                     href={nextEvent.googleMapsUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border-button-default bg-background-primary-default px-3.5 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-secondary-default"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-border-button-default bg-background-secondary-default px-4 text-caption-1-medium text-text-primary transition-colors duration-150 hover:bg-background-primary-default active:brightness-95"
                   >
-                    <RiMapPinLine className="size-3.5" aria-hidden="true" />
-                    <span>Get directions</span>
+                    <RiMapPinLine className="size-3.5 text-brand-gold-ink" aria-hidden="true" />
+                    <span>Directions</span>
                   </a>
                 ) : (
                   <NavButton
@@ -758,22 +749,31 @@ export default function CustomerHomePage() {
                     variant="secondary"
                     size="small"
                     leadingIcon={RiMapPinLine}
-                    className="rounded-full px-3.5"
+                    className="h-9 rounded-full px-4"
                   >
-                    Get directions
+                    Directions
                   </NavButton>
                 )}
+                <NavButton
+                  href="/pop-ups"
+                  variant="primary"
+                  size="small"
+                  leadingIcon={RiCalendarEventLine}
+                  className="h-9 rounded-full px-4"
+                >
+                  Event details
+                </NavButton>
               </div>
             </div>
 
-            <div className="rounded-3xl border border-separator-border bg-background-secondary-default p-4 sm:p-6 lg:col-span-6">
-              <div className="mb-3 flex items-center justify-between">
-                <span className="text-caption-1-semibold text-brand-gold-ink">
+            <div className="rounded-2xl border border-separator-border bg-background-secondary-default p-3 sm:p-4 lg:col-span-6">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-caption-2-semibold text-brand-gold-ink">
                   Opening Countdown
                 </span>
-                <span className="text-caption-1-regular text-text-tertiary">IST (Asia/Kolkata)</span>
+                <span className="text-caption-2-regular text-text-tertiary">IST</span>
               </div>
-              <FlipCountdown targetIso={nextEventTargetIso} />
+              <FlipCountdown targetIso={nextEventTargetIso} compact />
             </div>
           </div>
         </section>
@@ -798,48 +798,76 @@ export default function CustomerHomePage() {
           <GalleryGrid items={galleryItems} />
         </section>
 
-        {/* Studio Info & Contact Strip */}
-        <section className="rounded-3xl border border-separator-border bg-background-secondary-default p-6 sm:p-8">
-          <div className="grid gap-6 md:grid-cols-2 md:items-center">
-            <div className="space-y-2">
-              <p className="text-caption-1-semibold text-brand-gold-ink">Visit or Enquire</p>
-              <h2 className="text-title-2-semibold text-text-primary">
-                {settings?.businessName ?? 'Shyama Nails & Jewels'}
+        {/* Modern Compact Visit or Enquire Studio Card */}
+        <section className="relative overflow-hidden rounded-3xl border border-brand-gold/35 bg-brand-forest p-5 text-brand-forest-ink shadow-md sm:p-7">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-10 -right-10 size-36 rounded-full border border-brand-gold/20"
+          />
+          <div className="relative grid gap-5 md:grid-cols-12 md:items-center">
+            <div className="space-y-1.5 md:col-span-6">
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium tracking-[0.06em] text-[#DFC78F]">
+                  VISIT OR ENQUIRE
+                </span>
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[11px] font-medium text-[#DFC78F]">
+                  By appointment
+                </span>
+              </div>
+              <h2 className="font-serif text-2xl font-semibold leading-tight text-white sm:text-3xl">
+                Shyama Studio
               </h2>
-              <p className="text-body-regular text-text-secondary">
-                {settings?.studioAddress ??
-                  'Private nail art studio exclusively by appointment, paired with Anti-Tarnish & 18K Gold-Plated jewellery.'}
+              <p className="text-caption-1-regular text-white/80">
+                by Krishna Panchal ·{' '}
+                {settings?.studioAddress ?? '14th Road Courtyard Studio, Bandra West, Mumbai'}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2.5 md:justify-end">
-              {settings?.contactPhone ? (
+
+            <div className="space-y-2.5 md:col-span-6">
+              <div className="grid grid-cols-3 gap-2">
                 <a
-                  href={`tel:${settings.contactPhone}`}
-                  className="inline-flex h-10 items-center gap-2 rounded-full border border-separator-border bg-background-primary-default px-4 text-caption-1-medium text-text-primary hover:bg-background-primary-default/80"
+                  href={`tel:${krishnaPhone}`}
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
                 >
-                  <RiPhoneLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                  <span>{settings.contactPhone}</span>
+                  <RiPhoneLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
+                  <span className="truncate">Call</span>
                 </a>
-              ) : null}
-              <a
-                href={
-                  settings?.socialLinks?.instagram ||
-                  'https://www.instagram.com/shyama_nails_and_jewels/'
-                }
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex h-10 items-center gap-2 rounded-full border border-separator-border bg-background-primary-default px-4 text-caption-1-medium text-text-primary hover:bg-background-primary-default/80"
-              >
-                <RiInstagramLine className="size-4 text-brand-gold-ink" aria-hidden="true" />
-                <span>@shyama_nails_and_jewels</span>
-              </a>
-              <Link
-                href="/nail-studio"
-                className="inline-flex h-10 items-center gap-2 rounded-full bg-brand-forest px-5 text-caption-1-medium text-brand-forest-ink transition-all duration-150 hover:brightness-110 active:brightness-95"
-              >
-                <RiCalendarCheckLine className="size-4" aria-hidden="true" />
-                <span>Book Studio Slot</span>
-              </Link>
+                <a
+                  href={`https://wa.me/${krishnaWhatsappDigits}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
+                >
+                  <RiWhatsappLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
+                  <span className="truncate">WhatsApp</span>
+                </a>
+                <a
+                  href={krishnaInstagramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex h-10 items-center justify-center gap-1.5 rounded-2xl bg-white/12 px-2.5 text-caption-1-medium text-white transition-colors hover:bg-white/20 active:brightness-95"
+                >
+                  <RiInstagramLine className="size-4 shrink-0 text-[#DFC78F]" aria-hidden="true" />
+                  <span className="truncate">Insta</span>
+                </a>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
+                <a
+                  href={`tel:${krishnaPhone}`}
+                  className="text-caption-1-medium text-white/85 tabular-nums hover:text-white"
+                >
+                  {krishnaPhone === '+919712121627' ? '+91 97121 21627' : krishnaPhone} ·{' '}
+                  <span className="text-[#DFC78F]">@shyama_nails_and_jewels</span>
+                </a>
+                <Link
+                  href="/nail-studio"
+                  className="inline-flex h-9 items-center gap-1.5 rounded-full bg-[#F8F5EF] px-4 text-caption-1-semibold text-[#143125] transition-all active:brightness-95"
+                >
+                  <span>Book Studio</span>
+                  <RiArrowRightLine className="size-3.5" aria-hidden="true" />
+                </Link>
+              </div>
             </div>
           </div>
         </section>

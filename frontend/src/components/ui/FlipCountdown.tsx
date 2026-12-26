@@ -6,6 +6,7 @@ import { cx } from '@/utils/cx';
 interface FlipCountdownProps {
   /** ISO 8601 start timestamp of the next upcoming pop-up event. */
   targetIso?: string;
+  compact?: boolean;
   className?: string;
 }
 
@@ -37,12 +38,23 @@ function computeParts(targetIso?: string): TimeParts {
   };
 }
 
-function FlipUnit({ value, label }: { value: string; label: string }) {
+function FlipUnit({
+  value,
+  label,
+  compact = false,
+}: {
+  value: string;
+  label: string;
+  compact?: boolean;
+}) {
   return (
-    <div className="flex min-w-0 flex-col items-center gap-1.5 sm:gap-2">
+    <div className={cx('flex min-w-0 flex-col items-center', compact ? 'gap-1' : 'gap-1.5 sm:gap-2')}>
       <div
         key={value}
-        className="relative flex h-16 w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-tile-dark text-brand-tile-dark-ink shadow-md sm:h-24"
+        className={cx(
+          'relative flex w-full min-w-0 items-center justify-center overflow-hidden rounded-2xl bg-brand-tile-dark text-brand-tile-dark-ink shadow-md',
+          compact ? 'h-13 sm:h-16' : 'h-16 sm:h-24'
+        )}
       >
         {/* Top half sheen */}
         <div
@@ -52,17 +64,27 @@ function FlipUnit({ value, label }: { value: string; label: string }) {
         {/* Side hinge notches */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute left-0 top-1/2 h-2.5 w-1 -translate-y-1/2 rounded-r bg-black/50"
+          className="pointer-events-none absolute left-0 top-1/2 h-2 w-1 -translate-y-1/2 rounded-r bg-black/50"
         />
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute right-0 top-1/2 h-2.5 w-1 -translate-y-1/2 rounded-l bg-black/50"
+          className="pointer-events-none absolute right-0 top-1/2 h-2 w-1 -translate-y-1/2 rounded-l bg-black/50"
         />
-        <span className="relative z-10 text-title-1-semibold tracking-tight tabular-nums sm:text-display-3">
+        <span
+          className={cx(
+            'relative z-10 font-semibold tracking-tight tabular-nums',
+            compact ? 'text-title-2-semibold sm:text-title-1-semibold' : 'text-title-1-semibold sm:text-display-3'
+          )}
+        >
           {value}
         </span>
       </div>
-      <span className="text-caption-2-medium text-text-secondary sm:text-caption-1-medium">
+      <span
+        className={cx(
+          'text-text-secondary',
+          compact ? 'text-[11px] font-medium' : 'text-caption-2-medium sm:text-caption-1-medium'
+        )}
+      >
         {label}
       </span>
     </div>
@@ -73,7 +95,7 @@ function FlipUnit({ value, label }: { value: string; label: string }) {
  * Split-flap style countdown display for the Next Pop-up Store.
  * Ticks live in 1s intervals whenever a valid `targetIso` event date is supplied.
  */
-export function FlipCountdown({ targetIso, className }: FlipCountdownProps) {
+export function FlipCountdown({ targetIso, compact = false, className }: FlipCountdownProps) {
   const [parts, setParts] = useState<TimeParts>(() => computeParts(targetIso));
 
   useEffect(() => {
@@ -87,12 +109,12 @@ export function FlipCountdown({ targetIso, className }: FlipCountdownProps) {
   }, [targetIso]);
 
   return (
-    <div className={cx('space-y-3', className)}>
-      <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
-        <FlipUnit value={parts.days} label="Days" />
-        <FlipUnit value={parts.hours} label="Hours" />
-        <FlipUnit value={parts.minutes} label="Mins" />
-        <FlipUnit value={parts.seconds} label="Secs" />
+    <div className={cx(compact ? 'space-y-2' : 'space-y-3', className)}>
+      <div className={cx('grid grid-cols-4', compact ? 'gap-2' : 'gap-2.5 sm:gap-3')}>
+        <FlipUnit value={parts.days} label="Days" compact={compact} />
+        <FlipUnit value={parts.hours} label="Hours" compact={compact} />
+        <FlipUnit value={parts.minutes} label="Mins" compact={compact} />
+        <FlipUnit value={parts.seconds} label="Secs" compact={compact} />
       </div>
       {!targetIso ? (
         <p className="text-center text-caption-1-regular text-text-tertiary">
