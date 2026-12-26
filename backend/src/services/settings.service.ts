@@ -1,5 +1,10 @@
 import { SettingsModel } from '@shyama/database';
-import { DEFAULT_COUNTRY_CODE, DEFAULT_CURRENCY, DEFAULT_TIMEZONE } from '@shyama/shared';
+import {
+  DEFAULT_COUNTRY_CODE,
+  DEFAULT_CURRENCY,
+  DEFAULT_TIMEZONE,
+  type PublicBusinessSettingsDto,
+} from '@shyama/shared';
 import { AppError } from '../errors/app-error';
 
 export interface EffectiveSettings {
@@ -20,6 +25,30 @@ export class SettingsService {
       allowNegativeInventory: doc?.allowNegativeInventory ?? false,
       timezone: doc?.timezone ?? DEFAULT_TIMEZONE,
       currency: doc?.currency ?? DEFAULT_CURRENCY,
+    };
+  }
+
+  /**
+   * Returns sanitized public storefront settings (never internal admin or secret fields).
+   */
+  async getPublicSettings(): Promise<PublicBusinessSettingsDto> {
+    const doc = await SettingsModel.findOne({ singletonKey: 'default' }).lean();
+    return {
+      businessName: doc?.businessName ?? 'Shyama Nails & Jewels',
+      logoUrl: doc?.logoUrl ?? '/brand/logo-placeholder.svg',
+      whatsappNumber: doc?.whatsappNumber ?? '+910000000000',
+      studioAddress:
+        doc?.studioAddress ?? 'Private Studio — Address configurable in Settings',
+      contactPhone: doc?.contactPhone ?? '+910000000000',
+      ...(doc?.contactEmail ? { contactEmail: doc.contactEmail } : {}),
+      timezone: doc?.timezone ?? DEFAULT_TIMEZONE,
+      currency: doc?.currency ?? DEFAULT_CURRENCY,
+      allowInternationalPhones: doc?.allowInternationalPhones ?? false,
+      socialLinks: {
+        ...(doc?.socialLinks?.instagram ? { instagram: doc.socialLinks.instagram } : {}),
+        ...(doc?.socialLinks?.facebook ? { facebook: doc.socialLinks.facebook } : {}),
+        ...(doc?.socialLinks?.youtube ? { youtube: doc.socialLinks.youtube } : {}),
+      },
     };
   }
 

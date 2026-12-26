@@ -95,6 +95,8 @@ export interface CategoryDto {
   isActive: boolean;
 }
 
+export type StockAvailabilityStatus = 'in_stock' | 'low_stock' | 'out_of_stock';
+
 export interface ProductVariantDto {
   id: string;
   sku: string;
@@ -103,6 +105,11 @@ export interface ProductVariantDto {
   priceInr: number;
   salePriceInr?: number;
   isActive: boolean;
+}
+
+export interface PublicProductVariantDto extends ProductVariantDto {
+  inStock: boolean;
+  stockStatus: StockAvailabilityStatus;
 }
 
 export interface ProductDto {
@@ -119,6 +126,15 @@ export interface ProductDto {
   isArchived: boolean;
   createdAt: string;
   updatedAt: string;
+}
+
+export interface PublicProductDto extends Omit<ProductDto, 'variants'> {
+  category?: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  variants: PublicProductVariantDto[];
 }
 
 export interface InventoryDto {
@@ -251,7 +267,7 @@ export interface GalleryItemDto {
   isPublished: boolean;
 }
 
-export interface BusinessSettingsDto {
+export interface PublicBusinessSettingsDto {
   businessName: string;
   logoUrl: string;
   whatsappNumber: string;
@@ -261,11 +277,14 @@ export interface BusinessSettingsDto {
   timezone: string;
   currency: string;
   allowInternationalPhones: boolean;
-  allowNegativeInventory: boolean;
   socialLinks: {
     instagram?: string;
     facebook?: string;
     youtube?: string;
   };
+}
+
+export interface BusinessSettingsDto extends PublicBusinessSettingsDto {
+  allowNegativeInventory: boolean;
   updatedAt: string;
 }

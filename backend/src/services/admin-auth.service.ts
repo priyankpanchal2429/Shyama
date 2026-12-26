@@ -12,15 +12,12 @@ import {
 import { AppError } from '../errors/app-error';
 import { toAdminDto } from './mappers';
 import type { PasswordService } from './password.service';
+import { buildPaginationMeta, escapeRegex } from './query-helpers';
 import type { TokenService } from './token.service';
 
 export interface AdminAuthSessionResult {
   admin: AdminDto;
   token: string;
-}
-
-function escapeRegex(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
 /**
@@ -90,12 +87,7 @@ export class AdminAuthService {
 
     return {
       items: docs.map(toAdminDto),
-      meta: {
-        page: params.page,
-        limit: params.limit,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / params.limit)),
-      },
+      meta: buildPaginationMeta(params.page, params.limit, total),
     };
   }
 
