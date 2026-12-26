@@ -1,4 +1,4 @@
-const CACHE_NAME = 'shyama-customer-v7';
+const CACHE_NAME = 'shyama-customer-v8';
 const OFFLINE_URL = '/offline';
 
 const PUBLIC_SHELL_ASSETS = [
@@ -44,6 +44,12 @@ self.addEventListener('activate', (event) => {
       )
       .then(() => self.clients.claim())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') {
+    void self.skipWaiting();
+  }
 });
 
 self.addEventListener('fetch', (event) => {

@@ -1103,7 +1103,7 @@ html {
 
 body {
   overflow-x: clip;
-  overscroll-behavior-y: smooth;
+  overscroll-behavior-y: contain;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1191,10 +1191,23 @@ body {
   animation: shyamaFlipBottomDrop 210ms cubic-bezier(0, 0, 0.2, 1) 185ms forwards;
 }
 
+@keyframes shyamaPtrSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.shyama-ptr-spin {
+  animation: shyamaPtrSpin 700ms linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-shyama-flip-top,
   .animate-shyama-flip-bottom {
     animation: none !important;
     transform: none !important;
+  }
+  .shyama-ptr-spin {
+    animation-duration: 1400ms;
   }
 }

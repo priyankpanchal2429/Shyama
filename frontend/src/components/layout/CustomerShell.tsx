@@ -19,6 +19,7 @@ import { BrandLogo } from '@/components/brand/BrandLogo';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { InstallAppPrompt } from '@/components/pwa/InstallAppPrompt';
 import { OfflineBanner } from '@/components/pwa/OfflineBanner';
+import { PullToRefresh } from '@/components/pwa/PullToRefresh';
 import { NavButton } from '@/components/ui/NavButton';
 import { cx } from '@/utils/cx';
 
@@ -56,9 +57,15 @@ export function CustomerShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen flex-col bg-background-full text-text-primary">
+      {/* Seamless edge-to-edge Deep Forest Green behind iOS Dynamic Island / notch */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-30 h-[env(safe-area-inset-top)] bg-brand-forest md:hidden"
+      />
+
       <header
         className={cx(
-          'sticky top-0 z-40 border-b border-separator-border bg-background-primary-default/90 backdrop-blur-md',
+          'sticky top-0 z-40 border-b border-separator-border bg-background-primary-default/90 pt-[env(safe-area-inset-top)] backdrop-blur-md md:pt-0',
           hideMobileTopBar ? 'hidden md:block' : 'block'
         )}
       >
@@ -118,9 +125,11 @@ export function CustomerShell({ children }: { children: ReactNode }) {
       </header>
 
       <OfflineBanner scope="customer" />
-      <main className="pb-safe-nav w-full min-w-0 flex-1 md:pb-16">
-        <PageTransition>{children}</PageTransition>
-      </main>
+      <PullToRefresh topFill={hideMobileTopBar ? 'forest' : 'surface'}>
+        <main className="pb-safe-nav w-full min-w-0 flex-1 md:pb-16">
+          <PageTransition>{children}</PageTransition>
+        </main>
+      </PullToRefresh>
 
       <footer className="hidden border-t border-separator-border bg-background-secondary-default text-text-primary md:block">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4 px-6 py-6 lg:px-8">
